@@ -1,0 +1,30 @@
+{
+    "id": "/",
+    "name": "JTMK CONNECT",
+    "short_name": "JTMK CONNECT",
+    "description": "Satu Jabatan. Satu Platform. Maklumat Bersepadu.",
+    "lang": "ms",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "theme_color": "#102A43",
+    "background_color": "#102A43",
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "/icons/maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

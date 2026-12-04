@@ -1,0 +1,40 @@
+# Added on the server: HTTPS, restarts and log limits.
+
+x-service: &service
+    restart: unless-stopped
+    logging:
+        driver: json-file
+        options:
+            max-size: 10m
+            max-file: '5'
+
+services:
+    app: *service
+    queue: *service
+    scheduler: *service
+    web: *service
+    db: *service
+
+    caddy:
+        <<: *service
+        image: jtmk-connect-caddy
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+            target: caddy
+        environment:
+            APP_DOMAIN: ${APP_DOMAIN:?Set APP_DOMAIN in .env}
+        ports:
+            - '80:80'
+            - '443:443'
+            - '443:443/udp'
+        volumes:
+            - caddy_data:/data
+            - caddy_config:/config
+        depends_on:
+            web:
+                condition: service_healthy
+
+volumes:
+    caddy_data:
+    caddy_config:

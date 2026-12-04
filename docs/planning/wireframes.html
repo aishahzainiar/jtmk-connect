@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="ms">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>JTMK CONNECT Wireframes</title>
+        <style>
+            :root {
+                --navy: #102a43;
+                --navy2: #1b3a5c;
+                --teal: #0d9488;
+                --teal-d: #0f766e;
+                --teal-l: #ccfbf1;
+                --bg: #f8fafc;
+                --surface: #ffffff;
+                --text: #1e293b;
+                --muted: #64748b;
+                --line: #e2e8f0;
+                --ok: #16a34a;
+                --ok-l: #dcfce7;
+                --warn: #d97706;
+                --warn-l: #fef3c7;
+                --bad: #dc2626;
+                --bad-l: #fee2e2;
+                --page: #e9eef4;
+                --ink: #0f172a;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--page);
+                color: var(--ink);
+                font:
+                    14px/1.45 Inter,
+                    'Segoe UI',
+                    system-ui,
+                    sans-serif;
+            }
+            header.doc {
+                background: var(--navy);
+                color: #fff;
+                padding: 28px 16px;
+            }
+            header.doc .in,
+            main.doc,
+            nav.toc {
+                max-width: 1500px;
+                margin: 0 auto;
+            }
+            header.doc h1 {
+                margin: 0 0 6px;
+                font-size: 24px;
+            }
+            header.doc p {
+                margin: 0;
+                color: #c9d6e3;
+                max-width: 900px;
+            }
+            nav.toc {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                padding: 14px 16px;
+            }
+            nav.toc a {
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 99px;
+                padding: 4px 11px;
+                color: var(--navy);
+                text-decoration: none;
+                font-size: 12.5px;
+            }
+            nav.toc a:hover {
+                border-color: var(--teal);
+            }
+            main.doc {
+                padding: 0 16px 60px;
+            }
+            section.scr {
+                margin: 28px 0 0;
+                padding-top: 8px;
+            }
+            section.scr > h2 {
+                margin: 0;
+                font-size: 19px;
+                color: var(--navy);
+            }
+            section.scr > p.note {
+                margin: 4px 0 12px;
+                color: #475569;
+                max-width: 1000px;
+            }
+            .pair {
+                display: flex;
+                gap: 24px;
+                align-items: flex-start;
+                overflow-x: auto;
+                padding-bottom: 8px;
+            }
+            .lbl {
+                font-size: 11px;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: #64748b;
+                margin: 0 0 5px;
+            }
+            .frame {
+                background: var(--bg);
+                border: 1px solid #cbd5e1;
+                box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+                overflow: hidden;
+                flex: none;
+                color: var(--text);
+            }
+            .frame.phone {
+                width: 360px;
+                border-radius: 26px;
+                border: 8px solid #0f172a;
+            }
+            .frame.desk {
+                width: 1060px;
+                border-radius: 10px;
+            }
+            .desk .chrome {
+                height: 26px;
+                background: #e2e8f0;
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                padding: 0 10px;
+            }
+            .desk .chrome i {
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: #cbd5e1;
+                display: block;
+            }
+            .desk .chrome span {
+                margin-left: 12px;
+                background: #fff;
+                border-radius: 5px;
+                font-size: 11px;
+                color: #64748b;
+                padding: 1px 10px;
+                flex: 1;
+                max-width: 420px;
+            }
+            .app {
+                display: flex;
+                min-height: 640px;
+            }
+            .app.d {
+                min-height: 600px;
+            }
+            .side {
+                width: 216px;
+                background: var(--navy);
+                color: #c9d6e3;
+                padding: 14px 10px;
+                flex: none;
+            }
+            .brand {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                color: #fff;
+                font-weight: 700;
+                font-size: 14px;
+                margin: 0 6px 16px;
+            }
+            .logo {
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+                background: linear-gradient(135deg, var(--teal), #14b8a6);
+                display: grid;
+                place-items: center;
+                color: #fff;
+                font-size: 12px;
+                font-weight: 800;
+                flex: none;
+            }
+            .side .grp {
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                color: #7f94ab;
+                margin: 12px 8px 4px;
+            }
+            .side a {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                padding: 7px 8px;
+                border-radius: 7px;
+                color: #c9d6e3;
+                font-size: 12.5px;
+                text-decoration: none;
+            }
+            .side a.on {
+                background: rgba(13, 148, 136, 0.22);
+                color: #fff;
+                box-shadow: inset 3px 0 0 var(--teal);
+            }
+            .mainc {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                min-width: 0;
+            }
+            .top {
+                height: 52px;
+                background: var(--surface);
+                border-bottom: 1px solid var(--line);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 0 16px;
+            }
+            .top h3 {
+                margin: 0;
+                font-size: 15px;
+                flex: 1;
+                color: var(--navy);
+            }
+            .m .top {
+                background: var(--navy);
+                border: 0;
+                color: #fff;
+                height: 54px;
+            }
+            .m .top h3 {
+                color: #fff;
+                font-size: 15px;
+            }
+            .pill {
+                font-size: 11px;
+                border-radius: 99px;
+                padding: 2px 8px;
+                background: var(--ok-l);
+                color: #166534;
+                white-space: nowrap;
+            }
+            .m .pill {
+                background: rgba(255, 255, 255, 0.14);
+                color: #d1fae5;
+            }
+            .av {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                background: var(--teal-l);
+                color: var(--teal-d);
+                display: grid;
+                place-items: center;
+                font-size: 11px;
+                font-weight: 700;
+                flex: none;
+            }
+            .content {
+                flex: 1;
+                padding: 16px;
+                container-type: inline-size;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .m .content {
+                padding: 12px 12px 16px;
+            }
+            .bnav {
+                display: flex;
+                border-top: 1px solid var(--line);
+                background: var(--surface);
+                height: 62px;
+            }
+            .bnav a {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                font-size: 10.5px;
+                color: var(--muted);
+                text-decoration: none;
+                min-height: 44px;
+            }
+            .bnav a b {
+                width: 22px;
+                height: 22px;
+                border-radius: 6px;
+                background: #e2e8f0;
+                display: block;
+            }
+            .bnav a.on {
+                color: var(--teal-d);
+                font-weight: 600;
+            }
+            .bnav a.on b {
+                background: var(--teal);
+            }
+            .ic {
+                width: 16px;
+                height: 16px;
+                border-radius: 4px;
+                background: currentColor;
+                opacity: 0.35;
+                flex: none;
+                display: inline-block;
+            }
+            /* components */
+            .card {
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 12px;
+            }
+            .card h4 {
+                margin: 0 0 8px;
+                font-size: 13px;
+                color: var(--navy);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+            }
+            .card h4 small {
+                font-weight: 400;
+                color: var(--muted);
+            }
+            .row {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            .sp {
+                flex: 1;
+            }
+            .muted {
+                color: var(--muted);
+            }
+            .sm {
+                font-size: 12px;
+            }
+            .btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                min-height: 40px;
+                padding: 0 14px;
+                border-radius: 9px;
+                background: var(--teal-d);
+                color: #fff;
+                font-weight: 600;
+                font-size: 13px;
+                border: 0;
+                white-space: nowrap;
+            }
+            .btn.sec {
+                background: var(--surface);
+                color: var(--navy);
+                border: 1px solid #cbd5e1;
+            }
+            .btn.ghost {
+                background: transparent;
+                color: var(--teal-d);
+                padding: 0 6px;
+            }
+            .btn.bad {
+                background: var(--bad);
+            }
+            .btn.dis {
+                background: #cbd5e1;
+                color: #64748b;
+            }
+            .btn.full {
+                width: 100%;
+            }
+            .btn.sm {
+                min-height: 32px;
+                padding: 0 10px;
+                font-size: 12px;
+            }
+            .m .btn {
+                min-height: 44px;
+            }
+            .in {
+                border: 1px solid #cbd5e1;
+                border-radius: 9px;
+                background: #fff;
+                min-height: 40px;
+                padding: 9px 11px;
+                color: var(--muted);
+                font-size: 13px;
+                flex: 1;
+                min-width: 120px;
+            }
+            .m .in {
+                min-height: 44px;
+            }
+            .in.err {
+                border-color: var(--bad);
+            }
+            .fld {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                flex: 1;
+                min-width: 140px;
+            }
+            .fld label {
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--text);
+            }
+            .fld .e {
+                font-size: 11.5px;
+                color: var(--bad);
+            }
+            textarea.in {
+                min-height: 90px;
+                resize: none;
+                font-family: inherit;
+            }
+            .chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                border: 1px solid var(--line);
+                background: #fff;
+                border-radius: 99px;
+                padding: 4px 10px;
+                font-size: 12px;
+                color: var(--text);
+                white-space: nowrap;
+            }
+            .chip.on {
+                background: var(--navy);
+                border-color: var(--navy);
+                color: #fff;
+            }
+            .chips {
+                display: flex;
+                gap: 6px;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 2px;
+            }
+            .bd {
+                display: inline-block;
+                font-size: 11px;
+                font-weight: 600;
+                border-radius: 99px;
+                padding: 2px 8px;
+                white-space: nowrap;
+            }
+            .bd.ok {
+                background: var(--ok-l);
+                color: #166534;
+            }
+            .bd.warn {
+                background: var(--warn-l);
+                color: #92400e;
+            }
+            .bd.bad {
+                background: var(--bad-l);
+                color: #991b1b;
+            }
+            .bd.info {
+                background: var(--teal-l);
+                color: #115e59;
+            }
+            .bd.nv {
+                background: #e0e7ff;
+                color: #1e3a8a;
+            }
+            .bd.gr {
+                background: #f1f5f9;
+                color: #475569;
+            }
+            .dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 3px;
+                display: inline-block;
+                flex: none;
+            }
+            .alert {
+                border-radius: 10px;
+                padding: 10px 12px;
+                font-size: 12.5px;
+                border: 1px solid;
+            }
+            .alert.warn {
+                background: var(--warn-l);
+                border-color: #fcd34d;
+                color: #78350f;
+            }
+            .alert.bad {
+                background: var(--bad-l);
+                border-color: #fca5a5;
+                color: #7f1d1d;
+            }
+            .alert.info {
+                background: #f0fdfa;
+                border-color: #99f6e4;
+                color: #134e4a;
+            }
+            .tabs {
+                display: flex;
+                gap: 2px;
+                border-bottom: 1px solid var(--line);
+                overflow-x: auto;
+            }
+            .tabs span {
+                padding: 8px 12px;
+                font-size: 12.5px;
+                color: var(--muted);
+                white-space: nowrap;
+                border-bottom: 2px solid transparent;
+            }
+            .tabs span.on {
+                color: var(--teal-d);
+                border-color: var(--teal);
+                font-weight: 600;
+            }
+            .stats {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .stat {
+                background: var(--surface);
+                border: 1px solid var(--line);
+                border-radius: 12px;
+                padding: 10px;
+                border-left: 4px solid var(--c, #94a3b8);
+            }
+            .stat b {
+                display: block;
+                font-size: 22px;
+                color: var(--navy);
+                line-height: 1.1;
+            }
+            .stat span {
+                font-size: 11.5px;
+                color: var(--muted);
+            }
+            .g2,
+            .g3,
+            .g21 {
+                display: grid;
+                gap: 12px;
+                grid-template-columns: 1fr;
+            }
+            .bars {
+                display: flex;
+                align-items: flex-end;
+                gap: 6px;
+                height: 110px;
+                padding-top: 6px;
+            }
+            .bars i {
+                flex: 1;
+                background: var(--teal);
+                border-radius: 4px 4px 0 0;
+                opacity: 0.85;
+            }
+            .bars i.n {
+                background: var(--navy2);
+            }
+            .legend {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                font-size: 11px;
+                color: var(--muted);
+                margin-top: 6px;
+            }
+            .list > div {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                padding: 9px 0;
+                border-top: 1px solid var(--line);
+            }
+            .list > div:first-child {
+                border-top: 0;
+            }
+            .list .t {
+                flex: 1;
+                min-width: 0;
+            }
+            .list .t b {
+                display: block;
+                font-size: 13px;
+                font-weight: 600;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .list .t span {
+                font-size: 11.5px;
+                color: var(--muted);
+            }
+            table.tbl {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 12.5px;
+            }
+            .tbl th {
+                text-align: left;
+                font-size: 11px;
+                color: var(--muted);
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                padding: 8px;
+                border-bottom: 1px solid var(--line);
+                background: #f8fafc;
+            }
+            .tbl td {
+                padding: 9px 8px;
+                border-bottom: 1px solid var(--line);
+                vertical-align: middle;
+            }
+            .steps {
+                display: flex;
+                gap: 4px;
+                overflow-x: auto;
+            }
+            .steps span {
+                flex: 1;
+                min-width: 58px;
+                font-size: 10.5px;
+                text-align: center;
+                color: var(--muted);
+                padding-top: 6px;
+                border-top: 3px solid var(--line);
+            }
+            .steps span.done {
+                border-color: var(--teal);
+                color: var(--teal-d);
+            }
+            .steps span.on {
+                border-color: var(--navy);
+                color: var(--navy);
+                font-weight: 700;
+            }
+            .wa {
+                background: #e7f5ee;
+                border-radius: 12px;
+                padding: 10px;
+            }
+            .wa pre {
+                margin: 0;
+                background: #fff;
+                border-radius: 8px;
+                padding: 10px;
+                font:
+                    12px/1.5 ui-monospace,
+                    Consolas,
+                    monospace;
+                white-space: pre-wrap;
+                color: #111;
+            }
+            .cal {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 3px;
+            }
+            .cal > div {
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                min-height: 46px;
+                padding: 3px;
+                font-size: 10px;
+                color: var(--muted);
+                overflow: hidden;
+            }
+            .cal > div.h {
+                min-height: 0;
+                border: 0;
+                background: none;
+                text-align: center;
+                font-weight: 600;
+            }
+            .cal > div.x {
+                background: #f1f5f9;
+            }
+            .cal > div.td {
+                outline: 2px solid var(--teal);
+            }
+            .cal em {
+                display: block;
+                font-style: normal;
+                border-radius: 3px;
+                padding: 0 3px;
+                margin-top: 2px;
+                color: #fff;
+                font-size: 9.5px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .tog {
+                width: 34px;
+                height: 20px;
+                border-radius: 99px;
+                background: #cbd5e1;
+                position: relative;
+                flex: none;
+            }
+            .tog::after {
+                content: '';
+                position: absolute;
+                top: 2px;
+                left: 2px;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: #fff;
+            }
+            .tog.on {
+                background: var(--teal);
+            }
+            .tog.on::after {
+                left: 16px;
+            }
+            .drop {
+                border: 2px dashed #94a3b8;
+                border-radius: 12px;
+                padding: 22px;
+                text-align: center;
+                color: var(--muted);
+            }
+            .login {
+                flex: 1;
+                display: grid;
+                place-items: center;
+                padding: 20px;
+                background: linear-gradient(
+                    160deg,
+                    var(--navy) 0%,
+                    #163b5e 55%,
+                    var(--teal-d) 140%
+                );
+            }
+            .login .box {
+                background: #fff;
+                border-radius: 16px;
+                padding: 22px;
+                width: 100%;
+                max-width: 380px;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+            .d-only {
+                display: none;
+            }
+            @container (min-width:600px) {
+                .stats {
+                    grid-template-columns: repeat(5, 1fr);
+                }
+                .g2 {
+                    grid-template-columns: 1fr 1fr;
+                }
+                .g3 {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+                .g21 {
+                    grid-template-columns: 2fr 1fr;
+                }
+                .d-only {
+                    display: revert;
+                }
+                .m-only {
+                    display: none !important;
+                }
+            }
+            @container (max-width:599px) {
+                table.tbl thead {
+                    display: none;
+                }
+                table.tbl,
+                table.tbl tbody,
+                table.tbl tr,
+                table.tbl td {
+                    display: block;
+                    width: 100%;
+                }
+                table.tbl tr {
+                    border: 1px solid var(--line);
+                    border-radius: 10px;
+                    padding: 6px 10px;
+                    margin-bottom: 8px;
+                    background: #fff;
+                }
+                table.tbl td {
+                    border: 0;
+                    padding: 3px 0;
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 10px;
+                    text-align: right;
+                }
+                table.tbl td::before {
+                    content: attr(data-l);
+                    color: var(--muted);
+                    font-size: 11px;
+                    text-align: left;
+                }
+                table.tbl td.k {
+                    font-weight: 600;
+                    font-size: 13.5px;
+                    text-align: left;
+                }
+                table.tbl td.k::before {
+                    display: none;
+                }
+            }
+            footer.doc {
+                max-width: 1500px;
+                margin: 0 auto;
+                padding: 0 16px 40px;
+                color: #64748b;
+                font-size: 12px;
+            }
+        </style>
+    </head>
+    <body>
+        <header class="doc">
+            <div class="in">
+                <h1>JTMK CONNECT V3.0: Wireframes</h1>
+                <p>
+                    Each screen is shown at phone width (360 px, with bottom
+                    navigation) and desktop width (with sidebar). Layout and
+                    content are drawn once and adapt to the width, as the real
+                    app will. All names and numbers are invented. Buttons appear
+                    only where their function is planned in the report.
+                </p>
+            </div>
+        </header>
+        <nav class="toc" id="toc"></nav>
+        <main class="doc" id="out"></main>
+        <footer class="doc">
+            Companion to PLANNING_REPORT.md, sections 6 and 7. Colours follow
+            the brand tokens; white-text buttons use the darker teal #0F766E for
+            readable contrast.
+        </footer>
+
+        <script>
+            const NAV = {
+                admin: [
+                    [
+                        'Utama',
+                        [
+                            ['dash', 'Papan Pemuka'],
+                            ['dir', 'Direktori Staf'],
+                            ['att', 'Kehadiran & Pergerakan'],
+                        ],
+                    ],
+                    [
+                        'Komunikasi',
+                        [
+                            ['ann', 'Hebahan Pintar'],
+                            ['notice', 'Papan Notis'],
+                            ['info', 'Hab Maklumat'],
+                            ['cal', 'Kalendar Jabatan'],
+                        ],
+                    ],
+                    [
+                        'Pentadbiran',
+                        [
+                            ['rep', 'Laporan & Analitik'],
+                            ['users', 'Pengurusan Pengguna'],
+                            ['set', 'Tetapan Sistem'],
+                        ],
+                    ],
+                ],
+                staff: [
+                    [
+                        'Utama',
+                        [
+                            ['dash', 'Papan Pemuka'],
+                            ['dir', 'Direktori Staf'],
+                            ['att', 'Kehadiran & Pergerakan'],
+                        ],
+                    ],
+                    [
+                        'Maklumat',
+                        [
+                            ['notice', 'Papan Notis'],
+                            ['info', 'Hab Maklumat'],
+                            ['cal', 'Kalendar Jabatan'],
+                        ],
+                    ],
+                ],
+            };
+            const BNAV = {
+                admin: [
+                    ['dash', 'Utama'],
+                    ['att', 'Kehadiran'],
+                    ['ann', 'Hebahan'],
+                    ['info', 'Info'],
+                    ['more', 'Lagi'],
+                ],
+                staff: [
+                    ['dash', 'Utama'],
+                    ['att', 'Kehadiran'],
+                    ['notice', 'Notis'],
+                    ['info', 'Info'],
+                    ['more', 'Lagi'],
+                ],
+            };
+            const CAT = {
+                CR: ['Cuti Rehat', '#2563EB'],
+                CS: ['Cuti Sakit', '#DC2626'],
+                CK: ['Cuti Kecemasan', '#EA580C'],
+                KL: ['Kursus / Latihan', '#7C3AED'],
+                MS: ['Mesyuarat', '#0891B2'],
+                UR: ['Urusan Rasmi', '#0D9488'],
+                BL: ['Bertugas di Luar', '#CA8A04'],
+                LL: ['Lain-lain', '#64748B'],
+                HP: ['Hadir di Pejabat', '#16A34A'],
+                BD: ['Belum disahkan', '#D97706'],
+            };
+            const dot = (c) =>
+                `<span class="dot" style="background:${CAT[c][1]}"></span>`;
+            const cb = (c) =>
+                `<span class="bd" style="background:${CAT[c][1]}1A;color:${CAT[c][1]}">${CAT[c][0]}</span>`;
+            function tbl(head, rows) {
+                return `<table class="tbl"><thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows
+                    .map(
+                        (r) =>
+                            `<tr>${r.map((c, i) => `<td data-l="${head[i]}"${i === 0 ? ' class="k"' : ''}>${c}</td>`).join('')}</tr>`,
+                    )
+                    .join('')}</tbody></table>`;
+            }
+            const stat = (n, l, c) =>
+                `<div class="stat" style="--c:${c}"><b>${n}</b><span>${l}</span></div>`;
+            const fld = (l, v, o = {}) =>
+                `<div class="fld"><label>${l}</label><div class="in${o.err ? ' err' : ''}">${v}</div>${o.err ? `<span class="e">${o.err}</span>` : ''}</div>`;
+            const N = [
+                'STAF CONTOH A',
+                'STAF CONTOH B',
+                'STAF CONTOH C',
+                'STAF CONTOH D',
+                'STAF CONTOH E',
+                'STAF CONTOH F',
+            ];
+
+            const S = [];
+            S.push({
+                id: 'login',
+                t: 'Log masuk',
+                shell: false,
+                note: 'No register link. Accounts come by invitation only. Password reset by email. Two-factor code screen follows for Admin and Super Admin. Rate-limited.',
+                body: `<div class="login"><div class="box">
+  <div class="row"><div class="logo">JC</div><div><b style="color:var(--navy)">JTMK CONNECT</b><div class="sm muted">One Department. One Platform. Connected Information.</div></div></div>
+  ${fld('E-mel', 'nama@psis.edu.my')}${fld('Kata laluan', '••••••••')}
+  <div class="row sm"><span class="row"><span class="tog"></span> Ingat saya</span><span class="sp"></span><a class="btn ghost sm">Lupa kata laluan?</a></div>
+  <a class="btn full">Log Masuk</a>
+  <div class="sm muted" style="text-align:center">Tiada akaun? Hubungi setiausaha jabatan untuk jemputan.</div>
+  <div class="row sm" style="justify-content:center"><span class="chip on">BM</span><span class="chip">EN</span></div>
+</div></div>`,
+            });
+
+            S.push({
+                id: 'dash',
+                t: 'Papan Pemuka (Admin)',
+                role: 'admin',
+                a: 'dash',
+                note: 'Every number is calculated from the database for the selected date. Cards always add up to total staff (rule in report section 11). Pending records get their own card and link to the verification list.',
+                body: `<div class="row"><div class="in" style="max-width:170px">04/12/2026 ▾</div><div class="chips"><span class="chip on">Hari ini</span><span class="chip">Bulan ini</span><span class="chip">Semua kategori ▾</span></div></div>
+<div class="stats">${stat(62, 'Jumlah staf', '#102A43')}${stat(41, 'Hadir di pejabat', '#16A34A')}${stat(5, 'Cuti rehat', '#2563EB')}${stat(2, 'Cuti sakit', '#DC2626')}${stat(1, 'Cuti kecemasan', '#EA580C')}${stat(4, 'Kursus / latihan', '#7C3AED')}${stat(3, 'Mesyuarat', '#0891B2')}${stat(2, 'Urusan rasmi', '#0D9488')}${stat(1, 'Bertugas di luar', '#CA8A04')}${stat(3, 'Belum disahkan', '#D97706')}</div>
+<div class="alert warn row"><span class="sp"><b>3 rekod belum disahkan</b> untuk tarikh ini. Staf ini tidak dikira sebagai hadir.</span><a class="btn sec sm">Semak</a></div>
+<div class="card"><h4>Tindakan pantas</h4><div class="row"><a class="btn sm">+ Tambah Kehadiran</a><a class="btn sec sm">Import Excel</a><a class="btn sec sm">Jana Hebahan WhatsApp</a><a class="btn sec sm">+ Notis</a><a class="btn sec sm">Muat Naik Dokumen</a></div></div>
+<div class="g21">
+ <div class="card"><h4>Pergerakan staf hari ini <small>16 rekod</small></h4>${tbl(
+     ['Nama', 'Jawatan', 'Kategori', 'Tarikh', 'Tempoh', 'Catatan'],
+     [
+         [N[0], 'Pensyarah DH44', cb('CR'), '01/12 – 04/12', '4 hari', '—'],
+         [
+             N[1],
+             'Pensyarah DH48',
+             cb('CS'),
+             '04/12',
+             '1 hari',
+             "<span class='muted'>Sulit</span>",
+         ],
+         [
+             N[2],
+             'Pensyarah DH44',
+             cb('KL'),
+             '03/12 – 05/12',
+             '3 hari',
+             'Kursus Keselamatan Siber',
+         ],
+         [
+             N[3],
+             'Ketua Unit',
+             cb('MS'),
+             '04/12',
+             '09:00 – 11:00',
+             'Mesyuarat JKA',
+         ],
+     ],
+ )}</div>
+ <div class="card"><h4>Analitik <small>Disember 2026</small></h4><div class="tabs"><span class="on">Harian</span><span>Bulanan</span><span>Cuti</span><span>Pergerakan</span></div>
+  <div class="bars">${[66, 72, 58, 80, 70, 40, 62, 75, 68, 73].map((h, i) => `<i class="${i % 3 ? '' : 'n'}" style="height:${h}%"></i>`).join('')}</div>
+  <div class="legend"><span>${dot('HP')} Hadir</span><span>${dot('CR')} Cuti</span><span>${dot('KL')} Pergerakan</span></div></div>
+</div>
+<div class="g3">
+ <div class="card"><h4>Notis terkini <a class="btn ghost sm">Semua</a></h4><div class="list"><div><div class="t"><b>Mesyuarat Jabatan Bil. 12/2026</b><span>Dipin · Tinggi</span></div></div><div><div class="t"><b>Penghantaran markah akhir</b><span>Tamat 10/12/2026</span></div></div></div></div>
+ <div class="card"><h4>Acara akan datang</h4><div class="list"><div><div class="t"><b>Hari Inovasi JTMK</b><span>12/12/2026 · Dewan</span></div></div><div><div class="t"><b>Cuti Umum</b><span>25/12/2026</span></div></div></div></div>
+ <div class="card"><h4>Dokumen terbaru</h4><div class="list"><div><span class="bd nv">PDF</span><div class="t"><b>SOP Tuntutan Perjalanan</b><span>Semua staf</span></div></div><div><span class="bd ok">XLSX</span><div class="t"><b>Templat Jadual Bertugas</b><span>Admin sahaja</span></div></div></div></div>
+</div>`,
+            });
+
+            S.push({
+                id: 'dash-staff',
+                t: 'Papan Pemuka (Staf)',
+                role: 'staff',
+                a: 'dash',
+                note: "Same page and URL, but the server sends a reduced data set. No private remarks and no quick actions. With the default setting (Q7), every leave type is merged into one 'Bercuti' count and label, so medical leave cannot be singled out and the cards still add up to total staff.",
+                body: `<div class="row"><div class="in" style="max-width:170px">04/12/2026 ▾</div></div>
+<div class="stats">${stat(62, 'Jumlah staf', '#102A43')}${stat(41, 'Hadir di pejabat', '#16A34A')}${stat(8, 'Bercuti', '#2563EB')}${stat(10, 'Pergerakan rasmi', '#7C3AED')}${stat(3, 'Belum disahkan', '#D97706')}</div>
+<div class="g21">
+ <div class="card"><h4>Pergerakan staf hari ini</h4>${tbl(
+     ['Nama', 'Jawatan', 'Status', 'Tarikh'],
+     [
+         [
+             N[0],
+             'Pensyarah DH44',
+             `<span class="bd" style="background:#2563EB1A;color:#2563EB">Cuti</span>`,
+             '01/12 – 04/12',
+         ],
+         [
+             N[1],
+             'Pensyarah DH48',
+             `<span class="bd" style="background:#2563EB1A;color:#2563EB">Cuti</span>`,
+             '04/12',
+         ],
+         [N[2], 'Pensyarah DH44', cb('KL'), '03/12 – 05/12'],
+         [N[3], 'Ketua Unit', cb('MS'), '09:00 – 11:00'],
+     ],
+ )}</div>
+ <div class="card"><h4>Notis penting</h4><div class="list"><div><span class="bd bad">Tinggi</span><div class="t"><b>Mesyuarat Jabatan Bil. 12/2026</b><span>08/12/2026, 2:30 ptg</span></div></div><div><span class="bd gr">Biasa</span><div class="t"><b>Kemas kini borang tuntutan</b><span>Hab Maklumat</span></div></div></div></div>
+</div>`,
+            });
+
+            S.push({
+                id: 'dir',
+                t: 'Direktori Staf',
+                role: 'admin',
+                a: 'dir',
+                note: 'Search by name or staff ID; filter by unit and designation. Staff users see official contacts only and no archive or edit controls. Archive is a soft delete with a confirmation dialog.',
+                body: `<div class="row"><div class="in">🔍 Cari nama atau no. staf…</div><a class="btn sm">+ Tambah Staf</a><a class="btn sec sm">Import</a><a class="btn sec sm">Eksport</a></div>
+<div class="chips"><span class="chip on">Semua unit</span><span class="chip">Unit Program DIT</span><span class="chip">Unit Program DNS</span><span class="chip">Unit Pentadbiran</span><span class="chip">Jawatan ▾</span><span class="chip">Diarkib</span></div>
+<div class="card">${tbl(
+                    [
+                        'Nama',
+                        'No. staf',
+                        'Jawatan',
+                        'Unit',
+                        'E-mel rasmi',
+                        'Telefon pejabat',
+                        'Akaun',
+                        '',
+                    ],
+                    [
+                        [
+                            `<span class="row"><span class="av">SA</span>${N[0]}</span>`,
+                            'PSIS-0412',
+                            'Pensyarah DH44',
+                            'Program DIT',
+                            'staf.a@…',
+                            '03-xxxx 1201',
+                            `<span class="bd ok">Aktif</span>`,
+                            `<a class="btn ghost sm">Lihat</a>`,
+                        ],
+                        [
+                            `<span class="row"><span class="av">SB</span>${N[1]}</span>`,
+                            'PSIS-0388',
+                            'Pensyarah DH48',
+                            'Program DNS',
+                            'staf.b@…',
+                            '03-xxxx 1207',
+                            `<span class="bd gr">Tiada akaun</span>`,
+                            `<a class="btn ghost sm">Lihat</a>`,
+                        ],
+                        [
+                            `<span class="row"><span class="av">SC</span>${N[2]}</span>`,
+                            'PSIS-0501',
+                            'Pembantu Tadbir N19',
+                            'Pentadbiran',
+                            'staf.c@…',
+                            '03-xxxx 1210',
+                            `<span class="bd warn">Jemputan dihantar</span>`,
+                            `<a class="btn ghost sm">Lihat</a>`,
+                        ],
+                    ],
+                )}
+<div class="row sm muted" style="margin-top:8px"><span>1–20 daripada 62</span><span class="sp"></span><a class="btn sec sm">‹</a><a class="btn sec sm">›</a></div></div>`,
+            });
+
+            S.push({
+                id: 'att',
+                t: 'Kehadiran & Pergerakan',
+                role: 'admin',
+                a: 'att',
+                note: 'Daily view with every record covering the date, including timed movements. Tabs for monthly matrix and the verification queue. Cancelled records stay in history.',
+                body: `<div class="row"><div class="in" style="max-width:170px">04/12/2026 ▾</div><div class="in">🔍 Cari staf…</div><a class="btn sm">+ Tambah Rekod</a><a class="btn sec sm">Import Excel</a></div>
+<div class="tabs"><span class="on">Harian</span><span>Bulanan</span><span>Belum disahkan (3)</span><span>Sejarah</span></div>
+<div class="chips"><span class="chip on">Semua</span>${['CR', 'CS', 'CK', 'KL', 'MS', 'UR', 'BL', 'LL'].map((c) => `<span class="chip">${dot(c)} ${CAT[c][0]}</span>`).join('')}</div>
+<div class="card">${tbl(
+                    [
+                        'Staf',
+                        'Kategori',
+                        'Tarikh',
+                        'Masa',
+                        'Butiran',
+                        'Status',
+                        '',
+                    ],
+                    [
+                        [
+                            N[0],
+                            cb('CR'),
+                            '01/12 – 04/12/2026',
+                            'Sehari',
+                            '—',
+                            `<span class="bd ok">Disahkan</span>`,
+                            `<a class="btn ghost sm">Edit</a>`,
+                        ],
+                        [
+                            N[3],
+                            cb('MS'),
+                            '04/12/2026',
+                            '09:00 – 11:00',
+                            'Mesyuarat JKA',
+                            `<span class="bd ok">Disahkan</span>`,
+                            `<a class="btn ghost sm">Edit</a>`,
+                        ],
+                        [
+                            N[3],
+                            cb('UR'),
+                            '04/12/2026',
+                            '10:30 – 12:00',
+                            'Lawatan industri',
+                            `<span class="bd warn">Belum disahkan</span>`,
+                            `<a class="btn sec sm">Selesaikan</a>`,
+                        ],
+                        [
+                            N[4],
+                            cb('KL'),
+                            '04/12/2026',
+                            'Sehari',
+                            'Bengkel OBE',
+                            `<span class="bd gr">Dibatalkan</span>`,
+                            `<a class="btn ghost sm">Lihat</a>`,
+                        ],
+                    ],
+                )}</div>`,
+            });
+
+            S.push({
+                id: 'att-form',
+                t: 'Tambah / Edit Rekod (dengan konflik)',
+                role: 'admin',
+                a: 'att',
+                note: 'Same validation as the Excel import (one shared action). Times appear only for movement categories. Conflicts are explained before saving. Nothing is overwritten. The details field is visible to staff; private remarks are admin-only.',
+                body: `<div class="card" style="max-width:760px"><h4>Rekod kehadiran baharu</h4>
+<div class="g2">${fld('Staf', N[3] + ' (PSIS-0602)')}${fld('Kategori', dot('UR') + ' Urusan Rasmi')}${fld('Tarikh mula', '04/12/2026')}${fld('Tarikh akhir', '04/12/2026')}${fld('Masa mula (pilihan)', '10:30')}${fld('Masa tamat (pilihan)', '09:00', { err: 'Masa tamat mesti selepas masa mula.' })}</div>
+<div class="fld" style="margin-top:10px"><label>Butiran (boleh dilihat staf)</label><div class="in">Lawatan industri ke syarikat rakan</div></div>
+<div class="fld" style="margin-top:10px"><label>Catatan sulit (admin sahaja)</label><div class="in" style="min-height:60px">—</div></div>
+<div class="alert warn" style="margin-top:12px"><b>Pertindihan dikesan (Peraturan R3).</b> ${N[3]} ada <b>Mesyuarat 09:00–11:00</b> (disahkan) pada 04/12/2026. Rekod ini akan disimpan sebagai <b>Belum disahkan</b>. Rekod sedia ada tidak diubah.</div>
+<div class="row" style="margin-top:12px"><span class="sp"></span><a class="btn sec">Batal</a><a class="btn">Simpan sebagai belum disahkan</a></div></div>`,
+            });
+
+            S.push({
+                id: 'imp-map',
+                t: 'Import Excel: padanan lajur',
+                role: 'admin',
+                a: 'att',
+                note: 'Steps: upload → preview → map → validate → summary → confirm. The last mapping is pre-filled. Files are read on the server; large files are processed in the queue with progress.',
+                body: `<div class="steps"><span class="done">1 Muat naik</span><span class="done">2 Pratonton</span><span class="on">3 Padanan</span><span>4 Semakan</span><span>5 Ringkasan</span><span>6 Sahkan</span></div>
+<div class="alert info">Fail: <b>kehadiran_disember.xlsx</b> · 148 baris · Helaian 1. Padanan terakhir digunakan semula.</div>
+<div class="card">${tbl(
+                    ['Lajur Excel', 'Contoh data', 'Medan sistem'],
+                    [
+                        ['NAMA', N[0], `<div class="in">Nama staf ▾</div>`],
+                        [
+                            'NO STAF',
+                            'PSIS-0412',
+                            `<div class="in">No. staf ▾</div>`,
+                        ],
+                        ['JENIS', 'CR', `<div class="in">Kategori ▾</div>`],
+                        [
+                            'DARI',
+                            '01/12/2026',
+                            `<div class="in">Tarikh mula ▾</div>`,
+                        ],
+                        [
+                            'HINGGA',
+                            '45995',
+                            `<div class="in">Tarikh akhir ▾</div>`,
+                        ],
+                        [
+                            'CATATAN',
+                            'Kursus…',
+                            `<div class="in">Butiran ▾</div>`,
+                        ],
+                    ],
+                )}
+<div class="sm muted" style="margin-top:8px">Ejaan kategori: <span class="chip">"CR" → Cuti Rehat</span> <span class="chip">"MC" → Cuti Sakit</span> <a class="btn ghost sm">+ Tambah padanan</a></div></div>
+<div class="row"><a class="btn sec">Kembali</a><span class="sp"></span><a class="btn">Semak data</a></div>`,
+            });
+
+            S.push({
+                id: 'imp-sum',
+                t: 'Import Excel: ringkasan',
+                role: 'admin',
+                a: 'att',
+                note: 'Nothing is saved until Confirm. Suggested name matches must be chosen by the admin. Valid rows save in one transaction; rejected rows can be downloaded with reasons.',
+                body: `<div class="steps"><span class="done">1 Muat naik</span><span class="done">2 Pratonton</span><span class="done">3 Padanan</span><span class="done">4 Semakan</span><span class="on">5 Ringkasan</span><span>6 Sahkan</span></div>
+<div class="stats">${stat(131, 'Sah', '#16A34A')}${stat(6, 'Pendua', '#64748B')}${stat(3, 'Konflik', '#D97706')}${stat(8, 'Tidak sah', '#DC2626')}${stat(148, 'Jumlah baris', '#102A43')}</div>
+<div class="card"><h4>Perlu tindakan</h4>${tbl(
+                    ['Baris', 'Data', 'Masalah', 'Tindakan'],
+                    [
+                        [
+                            '12',
+                            'STAF CONTOH  F · CR · 02/12',
+                            'Nama tidak tepat',
+                            `<div class="in">Maksudkan: ${N[5]}? ▾</div>`,
+                        ],
+                        [
+                            '27',
+                            'STAF CONTOH B · MS · 31/02/2026',
+                            `<span class="bd bad">Tarikh tidak sah</span>`,
+                            'Ditolak',
+                        ],
+                        [
+                            '40',
+                            N[2] + ' · CR · 04/12',
+                            `<span class="bd warn">Bertindih Kursus</span>`,
+                            `<span class="row"><span class="tog"></span> Simpan sebagai belum disahkan</span>`,
+                        ],
+                    ],
+                )}</div>
+<div class="row"><a class="btn sec">Muat turun baris ditolak (.xlsx)</a><span class="sp"></span><a class="btn sec">Batal import</a><a class="btn">Import 131 baris sah</a></div>`,
+            });
+
+            S.push({
+                id: 'ann',
+                t: 'Hebahan Pintar WhatsApp',
+                role: 'admin',
+                a: 'ann',
+                note: "Built from confirmed records only. Editable before sharing. Share uses the phone's share sheet, else wa.me; Copy is always there. Status only becomes Confirmed when the admin records it.",
+                body: `<div class="g2">
+<div class="card"><h4>Tetapan hebahan</h4>
+ <div class="g2">${fld('Tarikh', '04/12/2026')}${fld('Jenis', 'Kehadiran Harian ▾')}</div>
+ <div class="sm" style="margin:10px 0 4px;font-weight:600">Kategori</div>
+ <div class="chips" style="flex-wrap:wrap"><span class="chip on">✓ Cuti</span><span class="chip on">✓ Kursus / Latihan</span><span class="chip on">✓ Mesyuarat</span><span class="chip on">✓ Urusan Rasmi</span><span class="chip">Bertugas di Luar (tiada)</span></div>
+ <div class="row sm" style="margin-top:10px"><span class="tog on"></span> Abaikan kategori kosong</div>
+ <div class="alert info" style="margin-top:10px">Cuti sakit digabung di bawah "CUTI" (Tetapan). Catatan tidak pernah dimasukkan.</div>
+ <div class="row" style="margin-top:10px"><a class="btn sec full">Jana semula</a></div></div>
+<div class="card"><h4>Pratonton <span class="bd warn">Draf</span></h4><div class="wa"><pre>*SENARAI PENUH KETIDAKHADIRAN &amp; PERGERAKAN STAF JTMK*
+
+🌴 *CUTI* 🌴
+
+• STAF CONTOH A [01/12/2026 - 04/12/2026]
+• STAF CONTOH B [04/12/2026]
+
+📚 *KURSUS / LATIHAN* 📚
+
+• STAF CONTOH C [03/12/2026 - 05/12/2026]
+
+- PKS JTMK -</pre></div>
+ <div class="row" style="margin-top:10px"><a class="btn sec">Edit teks</a><a class="btn sec">Salin</a><span class="sp"></span><a class="btn">Kongsi ke WhatsApp</a></div>
+ <div class="sm muted" style="margin-top:6px">Selepas dikongsi: status "Diserahkan". Tekan "Sahkan dihantar" hanya selepas anda menghantar dalam kumpulan.</div></div>
+</div>
+<div class="card"><h4>Sejarah hebahan</h4>${tbl(
+                    ['Tajuk', 'Tarikh', 'Status', ''],
+                    [
+                        [
+                            'Kehadiran Harian',
+                            '03/12/2026',
+                            `<span class="bd ok">Disahkan dihantar</span>`,
+                            `<a class="btn ghost sm">Lihat</a>`,
+                        ],
+                        [
+                            'Mesyuarat Jabatan',
+                            '02/12/2026',
+                            `<span class="bd info">Diserahkan</span>`,
+                            `<a class="btn sec sm">Sahkan dihantar</a>`,
+                        ],
+                    ],
+                )}</div>`,
+            });
+
+            S.push({
+                id: 'tpl',
+                t: 'Templat Hebahan',
+                role: 'admin',
+                a: 'ann',
+                note: 'Stored in the database; no code change for new templates. Variables are replaced as plain text; unknown variables are flagged before saving.',
+                body: `<div class="g21">
+<div class="card"><h4>Edit templat: Notis Mesyuarat</h4>
+ ${fld('Nama', 'Notis Mesyuarat')}
+ <div class="fld" style="margin-top:10px"><label>Tajuk</label><div class="in">*{{announcement_title}}*</div></div>
+ <div class="fld" style="margin-top:10px"><label>Kandungan</label><div class="in" style="min-height:110px">Assalamualaikum dan salam sejahtera.<br>Mesyuarat akan diadakan pada {{date}}, jam {{meeting_time}} di {{meeting_venue}}.<br>{{meetng_venue}}</div><span class="e" style="font-size:11.5px;color:var(--bad)">Pemboleh ubah tidak dikenali: {{meetng_venue}}</span></div>
+ <div class="row" style="margin-top:10px"><a class="btn sec">Pratonton</a><span class="sp"></span><a class="btn">Simpan</a></div></div>
+<div class="card"><h4>Pemboleh ubah</h4><div class="chips" style="flex-wrap:wrap">${['date', 'staff_name', 'start_date', 'end_date', 'meeting_time', 'meeting_venue', 'announcement_title'].map((v) => `<span class="chip">{{${v}}}</span>`).join('')}</div>
+ <h4 style="margin-top:14px">Templat</h4><div class="list">${['Kehadiran Harian', 'Notis Mesyuarat', 'Program Jabatan', 'Notis Penting', 'Peringatan', 'Maklumat Am', 'Arahan Rasmi', 'Hebahan Tersuai'].map((n, i) => `<div><div class="t"><b>${n}</b><span>${i < 8 ? 'Lalai' : ''}</span></div><a class="btn ghost sm">Edit</a></div>`).join('')}</div></div>
+</div>`,
+            });
+
+            S.push({
+                id: 'info',
+                t: 'Hab Maklumat',
+                role: 'staff',
+                a: 'info',
+                note: 'Staff view. Search covers titles, descriptions and tags. Downloads go through a permission check each time; staff never see Admin-only items, even in counts.',
+                body: `<div class="in">🔍 Cari maklumat, dokumen atau tag…</div>
+<div class="chips"><span class="chip on">Semua</span><span class="chip">A. Maklumat Jabatan</span><span class="chip">B. Maklumat Staf</span><span class="chip">C. Pentadbiran</span><span class="chip">D. Akademik</span><span class="chip">E. Dokumen & Borang</span><span class="chip">F. Hubungan Penting</span></div>
+<div class="card"><h4>📌 Dipin</h4><div class="g3"><div class="card"><b class="sm">Visi & Misi JTMK</b><div class="sm muted">Maklumat Jabatan</div></div><div class="card"><b class="sm">Carta Organisasi</b><div class="sm muted">Maklumat Jabatan</div></div><div class="card"><b class="sm">SOP Mesyuarat Jabatan</b><div class="sm muted">Pentadbiran</div></div></div></div>
+<div class="card"><h4>Dokumen & borang</h4>${tbl(
+                    ['Tajuk', 'Jenis', 'Kategori', 'Kemas kini', ''],
+                    [
+                        [
+                            'Borang Permohonan Cuti',
+                            "<span class='bd nv'>PDF</span>",
+                            'Borang',
+                            '02/12/2026',
+                            `<a class="btn sec sm">Muat turun</a>`,
+                        ],
+                        [
+                            "Garis Panduan PdP <span class='bd bad'>Penting</span>",
+                            "<span class='bd info'>DOCX</span>",
+                            'Akademik',
+                            '28/11/2026',
+                            `<a class="btn sec sm">Muat turun</a>`,
+                        ],
+                        [
+                            'Kalendar Akademik Sesi II',
+                            "<span class='bd nv'>PDF</span>",
+                            'Akademik',
+                            '15/11/2026',
+                            `<a class="btn sec sm">Muat turun</a>`,
+                        ],
+                    ],
+                )}</div>
+<div class="card"><h4>Hubungan penting</h4><div class="list"><div><div class="t"><b>Pejabat JTMK</b><span>Samb. 1200</span></div></div><div><div class="t"><b>Unit ICT PSIS</b><span>Samb. 1450</span></div></div></div></div>`,
+            });
+
+            S.push({
+                id: 'doc-up',
+                t: 'Muat Naik Dokumen',
+                role: 'admin',
+                a: 'info',
+                note: 'Files go to private storage with a generated name. Type is checked by content, not only by extension. Visibility levels: All Staff, Admin Only, Super Admin Only.',
+                body: `<div class="card" style="max-width:760px"><h4>Dokumen baharu</h4>
+<div class="drop">Seret fail ke sini atau <b style="color:var(--teal-d)">pilih fail</b><div class="sm">PDF, DOCX, XLSX, PPTX, JPG, PNG · maksimum 10 MB</div></div>
+<div class="g2" style="margin-top:10px">${fld('Tajuk', 'SOP Tuntutan Perjalanan')}${fld('Kategori', 'C. Pentadbiran ▾')}${fld('Keterlihatan', 'Semua Staf ▾')}${fld('Tag', 'sop, kewangan')}</div>
+<div class="fld" style="margin-top:10px"><label>Penerangan</label><div class="in" style="min-height:60px">Prosedur tuntutan perjalanan dalam negeri.</div></div>
+<div class="row sm" style="margin-top:10px"><span class="tog on"></span> Penting <span class="tog" style="margin-left:14px"></span> Pin</div>
+<div class="row" style="margin-top:12px"><span class="sp"></span><a class="btn sec">Batal</a><a class="btn">Muat naik</a></div></div>`,
+            });
+
+            S.push({
+                id: 'notice',
+                t: 'Papan Notis',
+                role: 'admin',
+                a: 'notice',
+                note: 'Draft, Published, Archived. Expired notices are archived by the scheduler. Pinned notices stay on top. Staff see published notices for their visibility level only.',
+                body: `<div class="row"><div class="in">🔍 Cari notis…</div><a class="btn sm">+ Notis Baharu</a></div>
+<div class="tabs"><span class="on">Diterbitkan</span><span>Draf</span><span>Arkib</span></div>
+<div class="chips"><span class="chip on">Semua</span><span class="chip">Notis Jabatan</span><span class="chip">Mesyuarat</span><span class="chip">Aktiviti</span><span class="chip">Peringatan</span><span class="chip">Arahan Rasmi</span><span class="chip">Program</span></div>
+<div class="g2">
+ <div class="card" style="border-left:4px solid var(--bad)"><div class="row"><span class="bd bad">Tinggi</span><span class="bd gr">📌 Dipin</span><span class="sp"></span><span class="sm muted">Tamat 08/12</span></div><b style="display:block;margin:6px 0 2px">Mesyuarat Jabatan Bil. 12/2026</b><div class="sm muted">Semua staf diwajibkan hadir. Agenda dilampirkan.</div><div class="row sm muted" style="margin-top:6px">📎 agenda.pdf · Setiausaha · 01/12/2026</div></div>
+ <div class="card" style="border-left:4px solid var(--warn)"><div class="row"><span class="bd warn">Sederhana</span><span class="sp"></span><span class="sm muted">Tamat 10/12</span></div><b style="display:block;margin:6px 0 2px">Penghantaran markah akhir</b><div class="sm muted">Sila hantar sebelum tarikh tutup.</div><div class="row sm muted" style="margin-top:6px">Ketua Jabatan · 30/11/2026</div></div>
+</div>`,
+            });
+
+            S.push({
+                id: 'cal',
+                t: 'Kalendar Jabatan',
+                role: 'staff',
+                a: 'cal',
+                note: "Monthly, weekly and daily views. Leave and movements are read live from attendance. In the staff view, all leave types show as one generic 'Cuti' entry (default setting).",
+                body: `<div class="row"><a class="btn sec sm">‹</a><b style="color:var(--navy)">Disember 2026</b><a class="btn sec sm">›</a><span class="sp"></span><div class="tabs" style="border:0"><span class="on">Bulan</span><span>Minggu</span><span>Hari</span></div></div>
+<div class="chips"><span class="chip on">Semua</span><span class="chip">${dot('CR')} Cuti</span><span class="chip">${dot('KL')} Pergerakan</span><span class="chip">${dot('MS')} Mesyuarat</span><span class="chip">Program</span><span class="chip">Tarikh akhir</span><span class="chip">Akademik</span></div>
+<div class="card"><div class="cal">${['Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab', 'Ahd'].map((d) => `<div class="h">${d}</div>`).join('')}${Array.from(
+                    { length: 35 },
+                    (_, i) => {
+                        const d = i + 1;
+                        if (d > 31) return `<div class="x"></div>`;
+                        const we = i % 7 > 4;
+                        let ev = '';
+                        if (d >= 1 && d <= 4)
+                            ev += `<em style="background:${CAT.CR[1]}">Cuti: ${N[0]}</em>`;
+                        if (d >= 3 && d <= 5)
+                            ev += `<em style="background:${CAT.KL[1]}">${N[2]}</em>`;
+                        if (d === 8)
+                            ev += `<em style="background:${CAT.MS[1]}">Mesyuarat Jabatan</em>`;
+                        if (d === 12)
+                            ev += `<em style="background:var(--navy)">Hari Inovasi</em>`;
+                        if (d === 25)
+                            ev += `<em style="background:#64748B">Cuti Umum</em>`;
+                        return `<div class="${we ? 'x' : ''}${d === 4 ? ' td' : ''}">${d}${ev}</div>`;
+                    },
+                ).join('')}</div></div>
+<div class="card"><h4>Akan datang</h4><div class="list"><div><div class="t"><b>Mesyuarat Jabatan Bil. 12/2026</b><span>08/12/2026 · 2:30 ptg · Bilik Mesyuarat JTMK</span></div></div></div></div>`,
+            });
+
+            S.push({
+                id: 'rep',
+                t: 'Laporan & Analitik',
+                role: 'admin',
+                a: 'rep',
+                note: 'Uses the same status calculation as the dashboard, so totals match. Large exports run in the queue; the user gets a download link when ready. PDF uses JTMK branding.',
+                body: `<div class="card"><h4>Jana laporan</h4><div class="g3">${fld('Jenis laporan', 'Laporan Kehadiran Bulanan ▾')}${fld('Bulan', 'Disember 2026 ▾')}${fld('Kategori', 'Semua ▾')}${fld('Staf', 'Semua staf ▾')}${fld('Unit', 'Semua unit ▾')}</div>
+<div class="row" style="margin-top:12px"><span class="sp"></span><a class="btn sec">Pratonton</a><a class="btn sec">Excel</a><a class="btn">PDF</a></div></div>
+<div class="g2"><div class="card"><h4>Statistik cuti <small>2026</small></h4><div class="bars">${[30, 45, 38, 52, 41, 60, 48, 35, 44, 50, 58, 40].map((h) => `<i style="height:${h}%"></i>`).join('')}</div><div class="legend"><span>Jan</span><span class="sp"></span><span>Dis</span></div></div>
+<div class="card"><h4>Eksport terkini</h4><div class="list"><div><div class="t"><b>Kehadiran Bulanan Nov 2026.pdf</b><span>Siap · tamat dalam 6 hari</span></div><a class="btn sec sm">Muat turun</a></div><div><div class="t"><b>Ringkasan Tahunan 2026.xlsx</b><span>Sedang diproses 64%</span></div><span class="bd warn">Proses</span></div></div></div></div>`,
+            });
+
+            S.push({
+                id: 'users',
+                t: 'Pengurusan Pengguna',
+                role: 'admin',
+                sa: true,
+                a: 'users',
+                note: 'Super Admin only by default. Invitations by email with expiry. Role changes and deactivation ask for confirmation and are audited. The last active Super Admin cannot be demoted or deactivated (the control is disabled with a reason).',
+                body: `<div class="row"><div class="in">🔍 Cari pengguna…</div><a class="btn sm">+ Jemput Pengguna</a></div>
+<div class="tabs"><span class="on">Pengguna (24)</span><span>Jemputan (3)</span></div>
+<div class="card">${tbl(
+                    [
+                        'Pengguna',
+                        'Peranan',
+                        'Staf berkaitan',
+                        'Log masuk terakhir',
+                        'Status',
+                        '',
+                    ],
+                    [
+                        [
+                            "Setiausaha Jabatan<br><span class='sm muted'>setiausaha@…</span>",
+                            `<span class="bd nv">Super Admin</span>`,
+                            N[2],
+                            '04/12/2026 08:12',
+                            `<span class="bd ok">Aktif</span>`,
+                            `<span class="sm muted" title="Super Admin terakhir">🔒 Dilindungi</span>`,
+                        ],
+                        [
+                            "Ketua Unit<br><span class='sm muted'>ketua@…</span>",
+                            `<span class="bd info">Admin</span>`,
+                            N[3],
+                            '03/12/2026 16:40',
+                            `<span class="bd ok">Aktif</span>`,
+                            `<a class="btn ghost sm">Urus</a>`,
+                        ],
+                        [
+                            "Staf Contoh A<br><span class='sm muted'>staf.a@…</span>",
+                            `<span class="bd gr">Staf</span>`,
+                            N[0],
+                            '01/12/2026 09:03',
+                            `<span class="bd bad">Dinyahaktif</span>`,
+                            `<a class="btn ghost sm">Aktifkan</a>`,
+                        ],
+                    ],
+                )}</div>`,
+            });
+
+            S.push({
+                id: 'set',
+                t: 'Tetapan Sistem',
+                role: 'admin',
+                sa: true,
+                a: 'set',
+                note: 'Super Admin only. Stored in the database and cached. The audit log is a read-only tab here; it has no edit or delete controls anywhere.',
+                body: `<div class="tabs"><span class="on">Umum</span><span>Kategori Kehadiran</span><span>Hebahan</span><span>Privasi</span><span>Log Audit</span></div>
+<div class="g2">
+<div class="card"><h4>Kategori kehadiran</h4>${tbl(
+                    ['Kategori', 'Kod', 'Sulit', 'Eksklusif', 'WhatsApp'],
+                    [
+                        [dot('CR') + ' Cuti Rehat', 'CR', '—', '✓', '✓'],
+                        [
+                            dot('CS') + ' Cuti Sakit',
+                            'CS',
+                            '✓',
+                            '✓',
+                            '✓ (sebagai CUTI)',
+                        ],
+                        [dot('MS') + ' Mesyuarat', 'MS', '—', '—', '✓'],
+                    ],
+                )}<a class="btn sec sm" style="margin-top:8px">+ Kategori</a></div>
+<div class="card"><h4>Privasi & hebahan</h4>
+ <div class="list"><div><div class="t"><b>Cuti sakit untuk staf biasa</b><span>Papar sebagai "Cuti" (gabung semua cuti) / Sembunyi sepenuhnya</span></div><div class="in" style="max-width:150px;flex:none">Papar sebagai Cuti ▾</div></div>
+ <div><div class="t"><b>Gabung cuti dalam WhatsApp</b><span>Senaraikan semua cuti di bawah "CUTI"</span></div><span class="tog on"></span></div>
+ <div><div class="t"><b>Pengaki hebahan</b><span>- PKS JTMK -</span></div><a class="btn ghost sm">Edit</a></div>
+ <div><div class="t"><b>Hari bekerja</b><span>Isnin – Jumaat</span></div><a class="btn ghost sm">Edit</a></div></div></div>
+</div>
+<div class="card"><h4>Log audit <small>baca sahaja</small></h4>${tbl(
+                    [
+                        'Masa',
+                        'Pengguna',
+                        'Tindakan',
+                        'Rekod',
+                        'IP',
+                        'Perubahan',
+                    ],
+                    [
+                        [
+                            '04/12/2026 08:31',
+                            'Setiausaha',
+                            'Kemas kini',
+                            'Rekod kehadiran #1842',
+                            '10.0.x.x',
+                            `<span class="sm">status: <s>pending</s> → confirmed</span>`,
+                        ],
+                        [
+                            '03/12/2026 17:02',
+                            'Setiausaha',
+                            'Tukar peranan',
+                            'Pengguna: Ketua Unit',
+                            '10.0.x.x',
+                            `<span class="sm">Staf → Admin</span>`,
+                        ],
+                    ],
+                )}</div>`,
+            });
+
+            S.push({
+                id: 'more',
+                t: 'Menu Lagi, Pasang Aplikasi & Luar Talian',
+                role: 'admin',
+                sa: true,
+                a: 'more',
+                mobileOnly: true,
+                note: "Mobile only. 'Lagi' lists the remaining authorised modules. The iPhone guide explains Safari › Share › Add to Home Screen. Offline: submit buttons are disabled with a clear message; staff data is never cached.",
+                body: `<div class="alert bad"><b>Tiada sambungan internet.</b> Anda boleh melihat halaman ini, tetapi perubahan tidak boleh disimpan sehingga sambungan pulih.</div>
+<div class="card"><div class="list">${['Direktori Staf', 'Papan Notis', 'Kalendar Jabatan', 'Laporan & Analitik', 'Pengurusan Pengguna', 'Tetapan Sistem', 'Pasang aplikasi', 'Profil & keselamatan', 'Bahasa: BM / EN', 'Log keluar'].map((n) => `<div><span class="ic" style="color:var(--navy)"></span><div class="t"><b>${n}</b></div><span class="muted">›</span></div>`).join('')}</div></div>
+<div class="card"><h4>Pasang di iPhone</h4><div class="sm">1. Buka dalam <b>Safari</b><br>2. Tekan <b>Kongsi</b> ⬆︎<br>3. Pilih <b>Tambah ke Skrin Utama</b><br>4. Tekan <b>Tambah</b></div></div>
+<a class="btn dis full">Simpan (luar talian)</a>`,
+            });
+
+            function shellDesk(s) {
+                const nav = NAV[s.role]
+                    .map(
+                        ([g, items]) =>
+                            `<div class="grp">${g}</div>${items
+                                .filter(
+                                    ([id]) =>
+                                        s.sa || !['users', 'set'].includes(id),
+                                )
+                                .map(
+                                    ([id, l]) =>
+                                        `<a class="${s.a === id ? 'on' : ''}"><span class="ic"></span>${l}</a>`,
+                                )
+                                .join('')}`,
+                    )
+                    .join('');
+                const who =
+                    s.role === 'staff'
+                        ? 'Staf'
+                        : s.sa
+                          ? 'Super Admin'
+                          : 'Admin';
+                return `<div class="chrome"><i></i><i></i><i></i><span>https://connect.jtmk… / ${s.id}</span></div>
+  <div class="app d"><aside class="side"><div class="brand"><div class="logo">JC</div>JTMK CONNECT</div>${nav}</aside>
+  <div class="mainc"><div class="top"><h3>${s.t}</h3><span class="pill">● Dalam talian</span><span class="chip">BM ▾</span><span class="av">${who.slice(0, 2).toUpperCase()}</span></div><div class="content">${s.body}</div></div></div>`;
+            }
+            function shellPhone(s) {
+                const b = BNAV[s.role]
+                    .map(
+                        ([id, l]) =>
+                            `<a class="${s.a === id ? 'on' : ''}"><b></b>${l}</a>`,
+                    )
+                    .join('');
+                return `<div class="app m" style="flex-direction:column"><div class="top"><div class="logo">JC</div><h3>${s.t}</h3><span class="pill">${s.id === 'more' ? '● Luar talian' : '● Dalam talian'}</span></div><div class="content">${s.body}</div><nav class="bnav">${b}</nav></div>`;
+            }
+            const out = document.getElementById('out'),
+                toc = document.getElementById('toc');
+            for (const s of S) {
+                const roleTxt =
+                    s.shell === false
+                        ? 'Public'
+                        : s.role === 'staff'
+                          ? 'Staff view'
+                          : s.sa
+                            ? 'Super Admin view'
+                            : 'Admin view';
+                toc.insertAdjacentHTML(
+                    'beforeend',
+                    `<a href="#${s.id}">${s.t}</a>`,
+                );
+                const phone =
+                    s.shell === false
+                        ? `<div class="app m">${s.body}</div>`
+                        : shellPhone(s);
+                const desk =
+                    s.shell === false
+                        ? `<div class="chrome"><i></i><i></i><i></i><span>https://connect.jtmk… / login</span></div><div class="app d">${s.body}</div>`
+                        : shellDesk(s);
+                out.insertAdjacentHTML(
+                    'beforeend',
+                    `<section class="scr" id="${s.id}"><h2>${s.t}</h2><p class="note"><b>${roleTxt}.</b> ${s.note}</p>
+   <div class="pair"><div><p class="lbl">Telefon</p><div class="frame phone">${phone}</div></div>
+   ${s.mobileOnly ? '' : `<div><p class="lbl">Desktop</p><div class="frame desk">${desk}</div></div>`}</div></section>`,
+                );
+            }
+        </script>
+    </body>
+</html>
