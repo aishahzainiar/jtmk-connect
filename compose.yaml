@@ -1,5 +1,5 @@
-# Production services. Development runs on Laragon (docs/SETUP.md).
-# On the server, always use both files: see docs/DEPLOYMENT.md.
+# Services shared by a server (with compose.prod.yaml, see docs/DEPLOYMENT.md)
+# and a PC (with compose.local.yaml, see docs/SETUP.md). Always use two files.
 
 name: jtmk-connect
 

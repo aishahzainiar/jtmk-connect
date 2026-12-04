@@ -2,9 +2,9 @@
 
 Staff management and information system for Jabatan Teknologi Maklumat dan Komunikasi (JTMK), Politeknik Sultan Idris Shah. Internal use only.
 
-Laravel 13, React 19 with Inertia, Tailwind CSS 4 and MySQL 8.4. It runs on Laragon for development and Docker Compose in production.
+Laravel 13, React 19 with Inertia, Tailwind CSS 4 and MySQL 8.4. It runs with a few commands or Docker on a PC, and Docker Compose on a server.
 
-- [Set up a development PC](docs/SETUP.md)
+- [Run it on your PC](docs/SETUP.md): what to do after cloning, with Docker or with commands
 - [Deploy to a server](docs/DEPLOYMENT.md)
 - [Planning report and roadmap](docs/planning/PLANNING_REPORT.md)
 
@@ -20,6 +20,12 @@ Phases 1 and 2 of 8 are complete: login with 2FA, roles, invitations, user manag
 
 ```powershell
 .\jtmk test
+```
+
+Or with Docker:
+
+```powershell
+.\jtmk docker
 ```
 
 Run `.\jtmk` to see the rest.

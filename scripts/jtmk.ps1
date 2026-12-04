@@ -1,21 +1,16 @@
-# Development commands for Windows with Laragon. Run ".\jtmk" for the list.
-# Always uses Laragon's PHP 8.5 and Node 24, whatever other versions are installed.
+# Development commands for Windows. Run ".\jtmk" for the list.
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$laragon = if ($env:LARAGON_ROOT) { $env:LARAGON_ROOT } else { 'C:\laragon' }
+Set-Location $root
+
+# Optional folders of PHP, Node and MySQL on this PC. jtmk.local.ps1 sets them and is not committed.
+$php = $node = $mysql = $null
+if (Test-Path 'jtmk.local.ps1') { . (Join-Path $root 'jtmk.local.ps1') }
 
 function Stop-WithMessage([string] $message) {
     Write-Host $message -ForegroundColor Red
     exit 1
-}
-
-function Find-Tool([string] $pattern, [string] $file, [string] $name) {
-    $folder = Get-ChildItem -Path $pattern -Directory -ErrorAction SilentlyContinue |
-        Where-Object { Test-Path (Join-Path $_.FullName $file) } |
-        Sort-Object Name | Select-Object -Last 1
-    if (-not $folder) { Stop-WithMessage "$name was not found in $laragon\bin. See docs\SETUP.md, step 1." }
-    $folder.FullName
 }
 
 function Invoke-Step([string] $file, [string[]] $arguments) {
@@ -23,25 +18,75 @@ function Invoke-Step([string] $file, [string[]] $arguments) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-function Assert-Database {
+function Test-Database {
     $client = New-Object System.Net.Sockets.TcpClient
-    try { $client.Connect('127.0.0.1', 3306) }
-    catch { Stop-WithMessage 'MySQL is not running. Open Laragon, press "Start All", then try again.' }
-    finally { $client.Close() }
+    try { $client.Connect('127.0.0.1', 3306); $true } catch { $false } finally { $client.Close() }
 }
 
-$php = Find-Tool "$laragon\bin\php\php-8.5*" 'php.exe' 'PHP 8.5'
-$node = Find-Tool "$laragon\bin\nodejs\node-v24*" 'node.exe' 'Node 24'
-$env:Path = "$php;$node;$env:Path"
-Set-Location $root
+# MySQL normally runs as a Windows service. With $mysql set, it is started here instead.
+function Assert-Database {
+    if (Test-Database) { return }
+    if (-not $mysql) { Stop-WithMessage 'MySQL is not running on port 3306. Start its Windows service, or see docs\SETUP.md, "Problems".' }
+    if (-not (Test-Path "$mysql\bin\mysqld.exe")) { Stop-WithMessage "mysqld.exe was not found in $mysql\bin. Check jtmk.local.ps1." }
+    Write-Host 'Starting MySQL in a minimised window. To stop it, open that window and press Ctrl+C.'
+    Start-Process "$mysql\bin\mysqld.exe" -WindowStyle Minimized -ArgumentList "--defaults-file=`"$mysql\my.ini`"", '--bind-address=127.0.0.1', '--mysqlx=OFF', '--console'
+    for ($i = 0; $i -lt 60; $i++) {
+        if (Test-Database) { return }
+        Start-Sleep -Milliseconds 500
+    }
+    Stop-WithMessage 'MySQL did not start. Its window shows the reason.'
+}
+
+function Assert-Tools {
+    foreach ($folder in $node, $php) { if ($folder) { $env:Path = "$folder;$env:Path" } }
+    $phpVersion = if (Get-Command php -ErrorAction SilentlyContinue) { & php -r 'echo PHP_VERSION;' } else { 'nothing' }
+    if ($phpVersion -notlike '8.5.*') { Stop-WithMessage "PHP 8.5 is needed, but $phpVersion was found. See docs\SETUP.md, option B, step 1." }
+    $nodeVersion = if (Get-Command node -ErrorAction SilentlyContinue) { & node -v } else { 'nothing' }
+    if ($nodeVersion -notlike 'v24.*') { Stop-WithMessage "Node 24 is needed, but $nodeVersion was found. See docs\SETUP.md, option B, step 1." }
+}
+
+# Creates .env if it is missing and fills in empty secrets. Values that are already there stay.
+function Initialize-DockerSettings {
+    $path = Join-Path $root '.env'
+    if (-not (Test-Path $path)) { Copy-Item '.env.example' $path }
+    $text = [IO.File]::ReadAllText($path)
+    foreach ($name in 'APP_KEY', 'DB_PASSWORD', 'DB_ROOT_PASSWORD') {
+        if ($text -match "(?m)^$name=[^\r\n]") { continue }
+        $bytes = New-Object byte[] 32
+        $random = [Security.Cryptography.RandomNumberGenerator]::Create()
+        $random.GetBytes($bytes)
+        $random.Dispose()
+        $value = if ($name -eq 'APP_KEY') { 'base64:' + [Convert]::ToBase64String($bytes) } else { [BitConverter]::ToString($bytes).Replace('-', '').ToLower() }
+        if ($text -match "(?m)^$name=") { $text = $text -replace "(?m)^$name=", "$name=$value" }
+        else { $text = $text.TrimEnd() + "`n$name=$value`n" }
+    }
+    [IO.File]::WriteAllText($path, $text)
+}
+
+function Start-Docker([string[]] $arguments) {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Stop-WithMessage 'Docker was not found. Install Docker Desktop, open it, then open a new terminal.' }
+    $compose = @('compose', '-f', 'compose.yaml', '-f', 'compose.local.yaml')
+    Initialize-DockerSettings
+    if ($arguments) { Invoke-Step 'docker' ($compose + $arguments); return }
+    $artisan = $compose + @('run', '--rm', 'app', 'php', 'artisan')
+    Invoke-Step 'docker' ($compose + @('build'))
+    Invoke-Step 'docker' ($artisan + @('migrate', '--force'))
+    Invoke-Step 'docker' ($artisan + @('db:seed', '--force'))
+    Invoke-Step 'docker' ($artisan + @('db:seed', '--force', '--class=Database\Seeders\Demo\DemoSeeder'))
+    Invoke-Step 'docker' ($compose + @('up', '-d', '--wait'))
+    Write-Host 'Open http://localhost:8000. Emails: http://localhost:8025. To stop: .\jtmk docker stop' -ForegroundColor Green
+}
 
 $command = $args[0]
 $rest = @($args | Select-Object -Skip 1)
 
+if ($command -in 'setup', 'dev', 'migrate', 'seed', 'test', 'artisan', 'composer', 'npm') { Assert-Tools }
+
 switch ($command) {
+    'docker' { Start-Docker $rest }
     'setup' {
         Assert-Database
-        if (-not (Test-Path '.env')) { Stop-WithMessage 'Create .env first. See docs\SETUP.md, step 3.' }
+        if (-not (Test-Path '.env')) { Stop-WithMessage 'Create .env first. See docs\SETUP.md, option B, step 3.' }
         Invoke-Step 'composer' @('install')
         if (-not (Select-String -Path '.env' -Pattern '^APP_KEY=.+' -Quiet)) { Invoke-Step 'php' @('artisan', 'key:generate') }
         Invoke-Step 'npm' @('ci')
@@ -68,6 +113,8 @@ switch ($command) {
     default {
         Write-Host @'
 Usage: .\jtmk <command>
+
+  docker     Run everything in Docker. Add stop, ps or logs for those
 
   setup      Install packages, create tables and build the frontend
   dev        Start the site, queue, scheduler and Vite together

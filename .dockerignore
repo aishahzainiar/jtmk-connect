@@ -8,6 +8,7 @@ vendor
 docs
 tests
 compose*.yaml
+jtmk.local.ps1
 JTMK_CONNECT_V3_Master_Prompt_Laravel.md
 public/build
 public/hot

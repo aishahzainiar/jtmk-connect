@@ -67,6 +67,28 @@ jobs:
           composer audit
           npm audit --omit=dev --audit-level=high
 
+  docker-on-a-pc:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Start with one command
+        shell: pwsh
+        run: ./scripts/jtmk.ps1 docker
+
+      - name: Check the site and the test inbox
+        run: |
+          curl -fsS http://localhost:8000/login | grep -q 'id="app"'
+          curl -fsS http://localhost:8025/ > /dev/null
+
+      - name: Show logs after a failure
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.local.yaml logs --tail=100
+
   production-images:
     runs-on: ubuntu-latest
 

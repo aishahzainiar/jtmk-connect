@@ -2,7 +2,7 @@
 
 Prepared 4 December 2026 in response to Section 24 of the master prompt. **No application code has been written.** Phase 1 starts only after your approval.
 
-> **Decision, 4 December 2026:** development runs on **Laragon** on this PC. **Docker Compose** is kept for production and for automated checks. This replaces the parts of Section 2A and Rule 21 of the master prompt that require Docker for development. The Docker production requirements are unchanged.
+> **Decision, 4 December 2026:** on a PC, the system runs either with commands (PHP, Node and MySQL installed on Windows) or in Docker. Servers and automated checks use **Docker Compose**. This replaces the parts of Section 2A and Rule 21 of the master prompt that require Docker for development. The Docker production requirements are unchanged.
 
 Companion files:
 
@@ -17,12 +17,11 @@ Every question has a recommended default. If you reply "approved with defaults",
 
 ### Needed before Phase 1
 
-| #   | Question                                                                                                                                                                                 | Recommended default                                                                                                                                                                               |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | **Laragon 8 is not free for commercial use.** Non-commercial use is allowed without a licence, with a reminder popup. Does building an internal system for PSIS count as non-commercial? | Check the [Laragon EULA](https://laragon.org/eula) or ask Laragon. If a licence is needed, buy one, or run the same PHP and MySQL programs without the Laragon application. They are open source. |
-| Q2  | **PHP 8.3 cannot run the current versions of three required packages** (activity log, backup and Pest all need 8.4+). Use PHP 8.5 instead?                                               | Yes, **PHP 8.5**. It satisfies your "8.3 or newer".                                                                                                                                               |
-| Q3  | **Ziggy or Wayfinder for routes in React?** You asked for Ziggy. The official React starter kit now ships with Wayfinder.                                                                | **Wayfinder**. It is already wired in and gives type-checked routes. Running both means two ways to do one job.                                                                                   |
-| Q4  | May I run `git init` in this folder? It is not a repository yet.                                                                                                                         | Yes, local only. Nothing is pushed anywhere unless you ask.                                                                                                                                       |
+| #   | Question                                                                                                                                   | Recommended default                                                                                             |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Q2  | **PHP 8.3 cannot run the current versions of three required packages** (activity log, backup and Pest all need 8.4+). Use PHP 8.5 instead? | Yes, **PHP 8.5**. It satisfies your "8.3 or newer".                                                             |
+| Q3  | **Ziggy or Wayfinder for routes in React?** You asked for Ziggy. The official React starter kit now ships with Wayfinder.                  | **Wayfinder**. It is already wired in and gives type-checked routes. Running both means two ways to do one job. |
+| Q4  | May I run `git init` in this folder? It is not a repository yet.                                                                           | Yes, local only. Nothing is pushed anywhere unless you ask.                                                     |
 
 ### Needed before Phase 2 or 3
 
@@ -51,17 +50,16 @@ Every question has a recommended default. If you reply "approved with defaults",
 
 ## 1. Existing workspace audit
 
-| Item                                        | Finding                                                                                                                | Effect                                                                                                          |
-| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Project folder                              | Contained only the master prompt. No Laravel project, `.env` or Git repository.                                        | New build. No code to reuse.                                                                                    |
-| Master prompt filename                      | You named `JTMK_CONNECT_Master_Prompt_Laravel.md`. The actual file is `JTMK_CONNECT_V3_Master_Prompt_Laravel.md`.      | I used the latter, the only file present.                                                                       |
-| Docker and WSL 2                            | Not installed                                                                                                          | Not needed on this PC. Docker runs on the server and in automated checks.                                       |
-| CPU virtualisation                          | Enabled in firmware                                                                                                    | Ready                                                                                                           |
-| Memory                                      | 8 GB class (7.7 GB usable), about 0.8 GB free when checked                                                             | Workable with Laragon, which is much lighter than Docker with WSL 2. Close heavy applications while developing. |
-| Free disk on C:                             | About 168 GB                                                                                                           | Enough                                                                                                          |
-| Laragon                                     | 8.0, with PHP 8.1 and 8.3, MySQL 8.4.3, Node 22.12, Nginx, Apache and Mailpit                                          | Used for development. **PHP 8.5 must be added.**                                                                |
-| Other host tools                            | `php` in a terminal runs `C:\php` (PHP 8.1). `node` runs 20.17, too old for the current Vite (needs 20.19+ or 22.12+). | The project must use Laragon's PHP 8.5 and Node 24. See "Development setup" in Section 3.                       |
-| Ports 80, 443, 3306, 5173, 8000, 8025, 8080 | Nothing listening                                                                                                      | No conflicts. Laragon uses 80 and 3306 when started.                                                            |
+| Item                                        | Finding                                                                                                                | Effect                                                                                                 |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Project folder                              | Contained only the master prompt. No Laravel project, `.env` or Git repository.                                        | New build. No code to reuse.                                                                           |
+| Master prompt filename                      | You named `JTMK_CONNECT_Master_Prompt_Laravel.md`. The actual file is `JTMK_CONNECT_V3_Master_Prompt_Laravel.md`.      | I used the latter, the only file present.                                                              |
+| Docker and WSL 2                            | Not installed                                                                                                          | Not needed on this PC. Docker runs on the server and in automated checks.                              |
+| CPU virtualisation                          | Enabled in firmware                                                                                                    | Ready                                                                                                  |
+| Memory                                      | 8 GB class (7.7 GB usable), about 0.8 GB free when checked                                                             | Workable without Docker, which needs WSL 2 and more memory. Close heavy applications while developing. |
+| Free disk on C:                             | About 168 GB                                                                                                           | Enough                                                                                                 |
+| Other host tools                            | `php` in a terminal runs `C:\php` (PHP 8.1). `node` runs 20.17, too old for the current Vite (needs 20.19+ or 22.12+). | The project must use PHP 8.5 and Node 24. See "Development setup" in Section 3.                        |
+| Ports 80, 443, 3306, 5173, 8000, 8025, 8080 | Nothing listening                                                                                                      | No conflicts.                                                                                          |
 
 ## 2. Existing data sources
 
@@ -110,8 +108,8 @@ flowchart TB
     S --> F
     Q --> X
     S --> B
-    subgraph DEV["Development PC: Laragon"]
-        LW["Nginx or Apache"]
+    subgraph DEV["Development PC"]
+        LW["php artisan serve"]
         LP["PHP 8.5, Laravel"]
         LD[("MySQL 8.4")]
         LV["Vite dev server, Node 24"]
@@ -127,16 +125,9 @@ flowchart TB
 
 Manual entry and Excel import both call the same `SaveAttendanceRecord` action, so they cannot drift apart.
 
-### Development setup (Laragon)
+### Development setup
 
-| Need                      | How                                                                                                                                                                                                                                                            |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PHP 8.5                   | Extract the official Windows x64 build into `C:\laragon\bin\php`, then select it in the Laragon menu. Enable `curl`, `exif`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `sodium` and `zip`. Existing versions stay for your other projects. |
-| Node 24 LTS               | Extract into `C:\laragon\bin\nodejs`, then select it in Laragon                                                                                                                                                                                                |
-| Database                  | Laragon's MySQL 8.4, with separate `jtmk_connect` and `jtmk_connect_test` databases. Tests never touch the development data.                                                                                                                                   |
-| Terminal                  | Project commands run through `scripts/jtmk.ps1`. It uses the Laragon PHP and Node explicitly and stops if the version is wrong, so `C:\php` (8.1) cannot be used by accident.                                                                                  |
-| Queue, scheduler and Vite | `scripts/jtmk.ps1 dev` starts all three together. They are not automatic as they would be in containers.                                                                                                                                                       |
-| Email testing             | Laragon's Mailpit                                                                                                                                                                                                                                              |
+See [SETUP.md](../SETUP.md). `scripts/jtmk.ps1` checks for PHP 8.5 and Node 24 and stops if it finds another version. `.\jtmk dev` starts the site, queue, scheduler and Vite together, and `.\jtmk docker` runs the production images on the PC with demo data. Tests use a separate database and never touch the development data.
 
 ### Keeping development and production the same
 
@@ -194,14 +185,13 @@ Checked against Packagist, npm, the starter kit repository and endoflife.date on
 
 ### Potential conflicts
 
-| Conflict                                                                                                                                | Resolution                                                                                                                |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Wayfinder runs `php artisan` while assets are built, but a plain Node image has no PHP.                                                 | Not an issue in Laragon. The production asset-build stage uses the PHP image with Node added.                             |
-| The starter kit builds with `vite-plus`, a repackaged Vite. `vite-plugin-pwa` supports Vite 8 but may not have been tested with it.     | Tested early in Phase 1. Fallback: standard Vite 8.                                                                       |
-| A service worker built into `/build/` cannot control the whole site by default.                                                         | Serve it from the site root.                                                                                              |
-| The starter kit uses PHPUnit. You want Pest.                                                                                            | Switch to Pest during setup and keep the kit's tests.                                                                     |
-| Laragon serves only projects inside its own web folder by default. This project is on the Desktop, in a folder with spaces in its name. | Run it with `php artisan serve`, or add a Laragon site pointing to this folder's `public`. The files do not need to move. |
-| Phase 1 needs screens with seeded data, but migrations are in Phase 2.                                                                  | See the roadmap: a small set of core tables moves into Phase 1.                                                           |
+| Conflict                                                                                                                            | Resolution                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Wayfinder runs `php artisan` while assets are built, but a plain Node image has no PHP.                                             | Not an issue without Docker. The production asset-build stage uses the PHP image with Node added. |
+| The starter kit builds with `vite-plus`, a repackaged Vite. `vite-plugin-pwa` supports Vite 8 but may not have been tested with it. | Tested early in Phase 1. Fallback: standard Vite 8.                                               |
+| A service worker built into `/build/` cannot control the whole site by default.                                                     | Serve it from the site root.                                                                      |
+| The starter kit uses PHPUnit. You want Pest.                                                                                        | Switch to Pest during setup and keep the kit's tests.                                             |
+| Phase 1 needs screens with seeded data, but migrations are in Phase 2.                                                              | See the roadmap: a small set of core tables moves into Phase 1.                                   |
 
 ---
 
@@ -643,11 +633,11 @@ JTMK CONNECT V3.0/
 │   └── views/              Root template, PDF and mail templates
 ├── scripts/                jtmk.ps1 (development), deploy.sh (server)
 ├── tests/                  Feature/ per module, Feature/Permissions/, Unit/
-├── compose.yaml  compose.prod.yaml  .github/workflows/
+├── compose.yaml  compose.prod.yaml  compose.local.yaml  .github/workflows/
 └── .dockerignore  .env.example
 ```
 
-`scripts/jtmk.ps1` offers `dev`, `migrate`, `seed`, `test` and `logs`. It replaces the Makefile, which Windows cannot run by default. `compose.override.yaml` is not needed because development does not use Docker. No script will contain a command that deletes Docker volumes or wipes a database.
+`scripts/jtmk.ps1` offers `dev`, `migrate`, `seed`, `test` and `logs`. It replaces the Makefile, which Windows cannot run by default. `.\jtmk docker` runs the system in Docker with `compose.local.yaml`. No script will contain a command that deletes Docker volumes or wipes a database.
 
 ## 9. Migration and seeder plan
 
@@ -829,15 +819,14 @@ Example output with invented names and the default from Q6:
 
 Indicative prices from web searches on 4 December 2026, mostly third-party listings. **Confirm on the provider's site before buying.** Malaysian listings may exclude 8% service tax.
 
-| Item                     | Free or institutional option                                                                                       | Paid option                                                                                                                                                                                                                                                                                           |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Server                   | PSIS server or virtual machine                                                                                     | About RM60 ([Exabytes](https://www.exabytes.my/servers/nvme-vps), "as low as" price) to RM136 ([WebServer.com.my](https://www.whtop.com/plans/webserver.com.my/133182)) per month. DigitalOcean is about [US$24](https://infratally.com/articles/digitalocean-droplet-pricing-guide-2026/) per month. |
-| Domain                   | Subdomain from PSIS                                                                                                | .edu.my or .gov.my listed at about [RM80–100](https://www.shinjiru.com.my/blog/launch-your-online-presence-with-a-my-domain-now-only-rm8/), if eligible                                                                                                                                               |
-| HTTPS certificate        | Let's Encrypt through Caddy                                                                                        | None needed                                                                                                                                                                                                                                                                                           |
-| Email (SMTP)             | PSIS mail server, or [Brevo free plan](https://help.brevo.com/hc/en-us/articles/208580669) with 300 emails per day | Not expected at this size                                                                                                                                                                                                                                                                             |
-| Off-server backups       | PSIS storage                                                                                                       | S3-compatible storage; price depends on provider                                                                                                                                                                                                                                                      |
-| Laragon (development PC) | Non-commercial use without a licence, with a reminder popup                                                        | If a licence is needed (Q1): non-commercial from US$10, commercial from US$49 per year, as [listed](https://laragon.org/pricing)                                                                                                                                                                      |
-| Software packages        | All open source                                                                                                    | None                                                                                                                                                                                                                                                                                                  |
+| Item               | Free or institutional option                                                                                       | Paid option                                                                                                                                                                                                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server             | PSIS server or virtual machine                                                                                     | About RM60 ([Exabytes](https://www.exabytes.my/servers/nvme-vps), "as low as" price) to RM136 ([WebServer.com.my](https://www.whtop.com/plans/webserver.com.my/133182)) per month. DigitalOcean is about [US$24](https://infratally.com/articles/digitalocean-droplet-pricing-guide-2026/) per month. |
+| Domain             | Subdomain from PSIS                                                                                                | .edu.my or .gov.my listed at about [RM80–100](https://www.shinjiru.com.my/blog/launch-your-online-presence-with-a-my-domain-now-only-rm8/), if eligible                                                                                                                                               |
+| HTTPS certificate  | Let's Encrypt through Caddy                                                                                        | None needed                                                                                                                                                                                                                                                                                           |
+| Email (SMTP)       | PSIS mail server, or [Brevo free plan](https://help.brevo.com/hc/en-us/articles/208580669) with 300 emails per day | Not expected at this size                                                                                                                                                                                                                                                                             |
+| Off-server backups | PSIS storage                                                                                                       | S3-compatible storage; price depends on provider                                                                                                                                                                                                                                                      |
+| Software packages  | All open source                                                                                                    | None                                                                                                                                                                                                                                                                                                  |
 
 **Estimate with a Malaysian VPS:** about RM720 to RM1,632 per year for the server, plus tax, domain and backup storage. With PSIS infrastructure, it could be close to zero.
 
@@ -865,16 +854,16 @@ Expect a brief interruption. Deploy outside office hours. Rolling back an image 
 
 Each phase ends with passing tests, a short demonstration and your approval before the next begins.
 
-| Phase                         | Delivers                                                                                                                             | Size | Done when                                                                                                                                               |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | :--: | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1. Foundation and UI**      | Laragon setup, Laravel, theme, layouts, login, role navigation, screens reading seeded data, first Docker files and automated checks |  L   | One command starts development; hot reload works; three demo roles see the right menus; registration is gone; production images build in GitHub Actions |
-| **2. Users and roles**        | Full permissions, invitations, user management, audit log, settings                                                                  |  L   | Every role is tested against every action; the last Super Admin cannot be removed                                                                       |
-| **3. Staff and attendance**   | Directory, manual entry, rules R1–R7, calendar, holidays                                                                             |  L   | Every rule has tests; cards always add up to total staff                                                                                                |
-| **4. Excel**                  | Import wizard, history, rejected rows, templates, exports                                                                            |  L   | Your sample file imports correctly; re-importing creates no duplicates                                                                                  |
-| **5. WhatsApp**               | Generator, templates, share, history                                                                                                 |  M   | Tested on a real Android phone and iPhone                                                                                                               |
-| **6. Information Hub**        | Articles, documents, contacts, notices, events                                                                                       |  L   | Restricted files return 403 even with a direct link                                                                                                     |
-| **7. Reports**                | Analytics, daily, monthly and annual reports, Excel and PDF                                                                          |  M   | Report totals match dashboard totals                                                                                                                    |
-| **8. Testing and deployment** | Security review, PWA, performance, production images, guides                                                                         |  L   | Backup restored successfully into a fresh environment                                                                                                   |
+| Phase                         | Delivers                                                                                                                                 | Size | Done when                                                                                                                                               |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | :--: | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Foundation and UI**      | Development setup, Laravel, theme, layouts, login, role navigation, screens reading seeded data, first Docker files and automated checks |  L   | One command starts development; hot reload works; three demo roles see the right menus; registration is gone; production images build in GitHub Actions |
+| **2. Users and roles**        | Full permissions, invitations, user management, audit log, settings                                                                      |  L   | Every role is tested against every action; the last Super Admin cannot be removed                                                                       |
+| **3. Staff and attendance**   | Directory, manual entry, rules R1–R7, calendar, holidays                                                                                 |  L   | Every rule has tests; cards always add up to total staff                                                                                                |
+| **4. Excel**                  | Import wizard, history, rejected rows, templates, exports                                                                                |  L   | Your sample file imports correctly; re-importing creates no duplicates                                                                                  |
+| **5. WhatsApp**               | Generator, templates, share, history                                                                                                     |  M   | Tested on a real Android phone and iPhone                                                                                                               |
+| **6. Information Hub**        | Articles, documents, contacts, notices, events                                                                                           |  L   | Restricted files return 403 even with a direct link                                                                                                     |
+| **7. Reports**                | Analytics, daily, monthly and annual reports, Excel and PDF                                                                              |  M   | Report totals match dashboard totals                                                                                                                    |
+| **8. Testing and deployment** | Security review, PWA, performance, production images, guides                                                                             |  L   | Backup restored successfully into a fresh environment                                                                                                   |
 
 **Adjustments to your phases**
 
@@ -903,6 +892,6 @@ Each phase ends with passing tests, a short demonstration and your approval befo
 
 ### What happens after approval
 
-1. **You** approve the setup of PHP 8.5 and Node 24 in Laragon, and check the Laragon licence (Q1). No WSL, Docker or restart is needed on this PC.
+1. **You** approve the setup of PHP 8.5 and Node 24. No WSL, Docker or restart is needed on this PC.
 2. **I** confirm the PHP, Node and MySQL versions, then build Phase 1 only.
 3. **You** review Phase 1 before Phase 2 begins.

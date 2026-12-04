@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Production images only. Development runs on Laragon (docs/SETUP.md).
+# Images for servers, and for trying the system on a PC with Docker (docs/SETUP.md).
 
 FROM php:8.5-fpm-trixie AS base
 COPY --from=mlocati/php-extension-installer:2 /usr/bin/install-php-extensions /usr/local/bin/
@@ -19,7 +19,8 @@ ENV COMPOSER_ALLOW_SUPERUSER=1
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist
 COPY . .
-RUN mkdir -p bootstrap/cache storage/app/private storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \n    && composer dump-autoload --no-dev --optimize
+RUN mkdir -p bootstrap/cache storage/app/private storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs \
+    && composer dump-autoload --no-dev --optimize
 
 # The frontend build calls Artisan to generate typed routes, so it needs PHP and Node together.
 FROM vendor AS assets
