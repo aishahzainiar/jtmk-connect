@@ -61,3 +61,6 @@ export function daysBetween(from: string, to: string): string[] {
 export function weekdayNames(days: string[]): string[] {
     return days.slice(0, 7).map((day) => format(parseISO(day), 'EEE', options));
 }
+
+/** Short weekday names, Monday first. 1 January 2024 was a Monday. */
+export const weekdays = weekdayNames(daysBetween('2024-01-01', '2024-01-07'));

@@ -1,6 +1,6 @@
 # Deployment
 
-> **Not ready for real use yet.** The first Super Admin account and 2FA enforcement arrive in Phase 2, and automatic off-server backups in Phase 8. Use this guide for a test server with invented data until then.
+> **Not ready for real use yet.** Automatic off-server backups arrive in Phase 8. Use this guide for a test server with invented data until then.
 
 ## What runs on the server
 
@@ -52,7 +52,21 @@ You need a Linux server with 4 GB RAM, [Docker Engine](https://docs.docker.com/e
     docker compose up -d --wait
     ```
 
-6. Open `https://your-domain/login`.
+6. Create the first Super Admin. The password is typed at a hidden prompt and needs 12 characters with upper and lower case letters, numbers and symbols:
+
+    ```bash
+    docker compose exec app php artisan jtmk:create-super-admin
+    ```
+
+7. Open `https://your-domain/login`, log in and set up two-factor login. Keep the recovery codes in a password manager. Then invite a second Super Admin under **Pengurusan Pengguna**, so one lost phone does not lock everyone out.
+
+## Locked out
+
+If a Super Admin lost both their phone and their recovery codes, another Super Admin can reset their 2FA under **Pengurusan Pengguna**. If there is no other one:
+
+```bash
+docker compose exec app php artisan jtmk:reset-two-factor person@example.com
+```
 
 ## Updates
 

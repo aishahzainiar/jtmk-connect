@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $phone
  * @property string|null $extension
  * @property string|null $email
+ * @property Visibility $visibility
  */
 #[Fillable(['info_category_id', 'name', 'phone', 'extension', 'email', 'visibility'])]
 class Contact extends Model

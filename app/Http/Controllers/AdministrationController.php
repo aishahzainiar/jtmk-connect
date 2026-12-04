@@ -8,17 +8,14 @@ use App\Http\Requests\AttendanceFilterRequest;
 use App\Models\Announcement;
 use App\Models\AnnouncementTemplate;
 use App\Models\AttendanceCategory;
-use App\Models\User;
 use App\Services\Attendance\StaffStatusCalculator;
 use App\Services\Attendance\WorkingDays;
-use App\Support\Settings;
 use Carbon\CarbonImmutable;
-use Illuminate\Support\Arr;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Read-only administrative views. Their actions arrive in Phases 2, 5 and 7.
+ * Read-only administrative views. Their actions arrive in Phases 5 and 7.
  */
 class AdministrationController extends Controller
 {
@@ -69,28 +66,6 @@ class AdministrationController extends Controller
                     'name' => $category->name, 'colour' => $category->colour, 'days' => $perCategory[$category->id] ?? 0,
                 ]),
             'trend' => $months,
-        ]);
-    }
-
-    public function users(): Response
-    {
-        return Inertia::render('users/index', [
-            'users' => User::query()->with(['roles', 'staff'])->orderBy('name')->paginate(20)
-                ->through(fn (User $user): array => [
-                    'name' => $user->name, 'email' => $user->email, 'role' => $user->getRoleNames()->first(),
-                    'staff_name' => $user->staff?->full_name, 'is_active' => $user->is_active,
-                    'two_factor' => $user->hasEnabledTwoFactorAuthentication(),
-                    'last_login_at' => $user->last_login_at?->format('Y-m-d H:i'),
-                ]),
-        ]);
-    }
-
-    public function settings(Settings $settings): Response
-    {
-        return Inertia::render('system/index', [
-            'settings' => Arr::only($settings->all(), array_keys(Settings::DEFAULTS)),
-            'categories' => AttendanceCategory::query()->orderBy('sort_order')
-                ->get(['name', 'code', 'kind', 'colour', 'is_sensitive', 'is_exclusive', 'include_in_whatsapp', 'is_active']),
         ]);
     }
 }

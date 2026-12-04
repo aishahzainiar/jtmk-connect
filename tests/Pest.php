@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)
     ->beforeEach(fn () => $this->seed(DatabaseSeeder::class))
-    ->in('Feature/Access', 'Feature/Attendance', 'Feature/Information', 'Feature/Interface');
+    ->in('Feature/Access', 'Feature/Attendance', 'Feature/Information', 'Feature/Interface', 'Feature/Users');
 
 /** A Wednesday without any holiday in the test data. */
 const WORKING_DAY = '2026-11-18';

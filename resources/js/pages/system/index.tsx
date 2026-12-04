@@ -1,9 +1,16 @@
-import { Head } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 import { CategoryLabel, ToneBadge } from '@/components/badges';
 import { DataTable } from '@/components/data-table';
+import InputError from '@/components/input-error';
 import { Section } from '@/components/section';
-import { weekdayNames } from '@/lib/dates';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
+import { Spinner } from '@/components/ui/spinner';
+import { weekdays } from '@/lib/dates';
 import { t } from '@/lib/i18n';
+import system from '@/routes/system';
 
 type Category = {
     name: string;
@@ -28,54 +35,127 @@ type Props = {
     categories: Category[];
 };
 
-/** 1 January 2024 was a Monday. */
-const weekdays = weekdayNames(
-    Array.from({ length: 7 }, (_, index) => `2024-01-0${index + 1}`),
-);
-
 const yesNo = (value: boolean) => t(value ? 'common.yes' : 'common.no');
 
-export default function SystemIndex({ settings, categories }: Props) {
-    const rows = [
-        {
-            label: t('system.department_name'),
-            value: settings.department_name,
-        },
-        {
-            label: t('system.working_days'),
-            value: settings.working_days
-                .map((day) => weekdays[day - 1])
-                .join(', '),
-        },
-        {
-            label: t('system.medical'),
-            value: t(`system.medical_${settings.medical_leave_visibility}`),
-        },
-        {
-            label: t('system.merge'),
-            value: yesNo(settings.whatsapp_merge_leave),
-        },
-        {
-            label: t('system.announcement_footer'),
-            value: settings.announcement_footer,
-        },
-    ];
+function SettingsForm({ settings }: Pick<Props, 'settings'>) {
+    return (
+        <Form
+            {...system.update.form()}
+            options={{ preserveScroll: true }}
+            className="max-w-2xl space-y-6 rounded-lg border bg-card p-4 md:p-6"
+        >
+            {({ processing, errors }) => (
+                <>
+                    <div className="grid gap-2">
+                        <Label htmlFor="department_name">
+                            {t('system.department_name')}
+                        </Label>
+                        <Input
+                            id="department_name"
+                            name="department_name"
+                            required
+                            maxLength={150}
+                            defaultValue={settings.department_name}
+                        />
+                        <InputError message={errors.department_name} />
+                    </div>
+                    <fieldset
+                        className="grid gap-2"
+                        aria-describedby="working_days_hint"
+                    >
+                        <legend className="mb-2 text-sm font-medium">
+                            {t('system.working_days')}
+                        </legend>
+                        <div className="flex flex-wrap gap-x-5">
+                            {weekdays.map((name, index) => (
+                                <label
+                                    key={name}
+                                    className="flex min-h-11 items-center gap-2 text-sm md:min-h-9"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        name="working_days[]"
+                                        value={index + 1}
+                                        defaultChecked={settings.working_days.includes(
+                                            index + 1,
+                                        )}
+                                        className="size-5 accent-primary md:size-4"
+                                    />
+                                    {name}
+                                </label>
+                            ))}
+                        </div>
+                        <p
+                            id="working_days_hint"
+                            className="text-sm text-muted-foreground"
+                        >
+                            {t('system.working_days_hint')}
+                        </p>
+                        <InputError message={errors.working_days} />
+                    </fieldset>
+                    <div className="grid gap-2">
+                        <Label htmlFor="medical_leave_visibility">
+                            {t('system.medical')}
+                        </Label>
+                        <NativeSelect
+                            id="medical_leave_visibility"
+                            name="medical_leave_visibility"
+                            defaultValue={settings.medical_leave_visibility}
+                        >
+                            <option value="generic">
+                                {t('system.medical_generic')}
+                            </option>
+                            <option value="hidden">
+                                {t('system.medical_hidden')}
+                            </option>
+                        </NativeSelect>
+                        <InputError message={errors.medical_leave_visibility} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="whatsapp_merge_leave">
+                            {t('system.merge')}
+                        </Label>
+                        <NativeSelect
+                            id="whatsapp_merge_leave"
+                            name="whatsapp_merge_leave"
+                            defaultValue={
+                                settings.whatsapp_merge_leave ? '1' : '0'
+                            }
+                        >
+                            <option value="1">{t('common.yes')}</option>
+                            <option value="0">{t('common.no')}</option>
+                        </NativeSelect>
+                        <InputError message={errors.whatsapp_merge_leave} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="announcement_footer">
+                            {t('system.announcement_footer')}
+                        </Label>
+                        <Input
+                            id="announcement_footer"
+                            name="announcement_footer"
+                            required
+                            maxLength={200}
+                            defaultValue={settings.announcement_footer}
+                        />
+                        <InputError message={errors.announcement_footer} />
+                    </div>
+                    <Button type="submit" disabled={processing}>
+                        {processing && <Spinner />}
+                        {t('system.save')}
+                    </Button>
+                </>
+            )}
+        </Form>
+    );
+}
 
+export default function SystemIndex({ settings, categories }: Props) {
     return (
         <div className="space-y-8">
             <Head title={t('nav.system')} />
             <Section title={t('system.general')}>
-                <dl className="divide-y rounded-lg border bg-card text-sm">
-                    {rows.map(({ label, value }) => (
-                        <div
-                            key={label}
-                            className="grid gap-1 p-4 sm:grid-cols-[18rem_1fr] sm:gap-4"
-                        >
-                            <dt className="text-muted-foreground">{label}</dt>
-                            <dd className="whitespace-pre-line">{value}</dd>
-                        </div>
-                    ))}
-                </dl>
+                <SettingsForm settings={settings} />
             </Section>
             <Section title={t('system.categories')}>
                 <DataTable

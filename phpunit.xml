@@ -27,6 +27,7 @@
         <env name="DB_DATABASE" value="jtmk_connect_test" force="true"/>
         <env name="DEMO_USER_PASSWORD" value="password"/>
         <env name="DB_URL" value=""/>
+        <env name="REQUIRE_TWO_FACTOR" value="false" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

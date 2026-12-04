@@ -1,10 +1,12 @@
 import { Form, Head } from '@inertiajs/react';
+import { ShieldAlert } from 'lucide-react';
 import { useRef } from 'react';
 import SecurityController from '@/actions/App/Http/Controllers/Settings/SecurityController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { t } from '@/lib/i18n';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import type { Props as ManageTwoFactorProps } from '@/components/manage-two-factor';
@@ -13,6 +15,8 @@ import ManageTwoFactor from '@/components/manage-two-factor';
 // oxfmt-ignore
 type Props = {
     passwordRules: string;
+    /** The rest of the application is closed until two-factor login is on. */
+    twoFactorRequired: boolean;
 } &
     ManageTwoFactorProps;
 
@@ -23,6 +27,21 @@ export default function Security(props: Props) {
     return (
         <>
             <Head title={t('account.security_settings')} />
+
+            {props.twoFactorRequired && (
+                <Alert>
+                    <ShieldAlert aria-hidden="true" />
+                    <AlertDescription>
+                        {t('account.tfa_required')}
+                    </AlertDescription>
+                </Alert>
+            )}
+
+            <ManageTwoFactor
+                canManageTwoFactor={props.canManageTwoFactor}
+                requiresConfirmation={props.requiresConfirmation}
+                twoFactorEnabled={props.twoFactorEnabled}
+            />
 
             <div className="space-y-6">
                 <Heading
@@ -122,12 +141,6 @@ export default function Security(props: Props) {
                     )}
                 </Form>
             </div>
-
-            <ManageTwoFactor
-                canManageTwoFactor={props.canManageTwoFactor}
-                requiresConfirmation={props.requiresConfirmation}
-                twoFactorEnabled={props.twoFactorEnabled}
-            />
         </>
     );
 }

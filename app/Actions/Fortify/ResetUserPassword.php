@@ -25,5 +25,8 @@ class ResetUserPassword implements ResetsUserPasswords
         $user->forceFill([
             'password' => $input['password'],
         ])->save();
+
+        // Anyone who was using the old password is signed out everywhere.
+        $user->endSessions();
     }
 }

@@ -12,7 +12,7 @@ const itemClass =
 export function BottomNavigation() {
     const { auth } = usePage().props;
     const { setOpenMobile } = useSidebar();
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
         <nav
@@ -20,7 +20,7 @@ export function BottomNavigation() {
             className="fixed inset-x-0 bottom-0 z-20 flex border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
         >
             {bottomNavigationFor(auth.user.permissions).map((item) => {
-                const active = isCurrentUrl(item.href);
+                const active = isCurrentOrParentUrl(item.href);
 
                 return (
                     <Link

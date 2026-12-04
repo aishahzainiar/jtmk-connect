@@ -73,4 +73,12 @@ class Notice extends Model
             ->where(fn (Builder $q) => $q->whereNull('publish_at')->orWhere('publish_at', '<=', now()))
             ->where(fn (Builder $q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
     }
+
+    /** The same rule as the live scope, for one notice. */
+    public function isLive(): bool
+    {
+        return $this->status === PublicationStatus::Published
+            && ($this->publish_at === null || $this->publish_at->lte(now()))
+            && ($this->expires_at === null || $this->expires_at->gt(now()));
+    }
 }

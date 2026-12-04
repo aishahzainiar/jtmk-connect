@@ -89,7 +89,17 @@ The password for all of them is `DEMO_USER_PASSWORD` in `.env`. All names and re
 
 ## Emails
 
-Password reset emails go to Mailpit, which comes with Laragon. Turn it on in Laragon's settings under **Services & Ports**, then open <http://localhost:8025>. No real email is sent.
+Invitations and password reset emails go to Mailpit, which comes with Laragon. Turn it on in Laragon's settings under **Services & Ports**, then open <http://localhost:8025>. No real email is sent. If Mailpit is off, the application says that the email could not be sent, and an invitation is not saved.
+
+## Two-factor login
+
+Super Admins and Admins must use an authenticator app. On a development PC, `REQUIRE_TWO_FACTOR=false` in `.env` lets the demo logins skip this. Change it to `true` and restart `.\jtmk dev` to try it. Production ignores the setting and always requires it.
+
+To remove it from a demo login you can no longer open:
+
+```powershell
+.\jtmk artisan jtmk:reset-two-factor superadmin@jtmk.test
+```
 
 ## Testing the installable app
 

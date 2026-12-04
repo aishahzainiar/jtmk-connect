@@ -886,6 +886,7 @@ Each phase ends with passing tests, a short demonstration and your approval befo
 **Progress**
 
 - 4 December 2026: Phase 1 built and tested on the development PC. The production images have not been built yet. GitHub Actions builds them after the first push.
+- 4 December 2026: Phase 2 built and tested on the development PC, using the recommended defaults for Q11 (only Super Admin invites) and Q12 (2FA required for Super Admin and Admin). Added to the plan: resetting someone's 2FA, and linking an account to a staff record. Left for later: editing attendance categories (Phase 3), and the logo, branding, heading decorations and notification settings, which nothing uses yet.
 
 ### Technical limitations
 

@@ -72,4 +72,11 @@ return [
     'security' => 'Security',
     'invite_only' => 'No account? Ask the department secretary for an invitation.',
     'password_saved' => 'Password updated.',
+    'invitation_title' => 'Accept invitation',
+    'invitation_description' => 'Set a password to activate your account',
+    'invitation_role' => 'You are invited as :role.',
+    'invitation_button' => 'Activate account',
+    'invitation_invalid' => 'This invitation link is not valid, has been used or has expired. Ask an administrator for a new invitation.',
+    'invitation_accepted' => 'Your account is active. Please log in.',
+    'tfa_required' => 'Your role requires two-factor login. Turn it on below to continue using the system. You need an authenticator app such as Google Authenticator on your phone.',
 ];

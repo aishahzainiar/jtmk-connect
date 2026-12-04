@@ -8,6 +8,7 @@ import {
     Library,
     Megaphone,
     Pin,
+    ScrollText,
     Settings,
     ShieldCheck,
     Users,
@@ -17,6 +18,7 @@ import { t } from '@/lib/i18n';
 import { dashboard, install } from '@/routes';
 import announcements from '@/routes/announcements';
 import attendance from '@/routes/attendance';
+import audit from '@/routes/audit';
 import calendar from '@/routes/calendar';
 import info from '@/routes/info';
 import notices from '@/routes/notices';
@@ -75,6 +77,7 @@ const groups: { title: string; items: NavItem[] }[] = [
             item('reports', reports.index(), BarChart3, 'reports.view'),
             item('users', users.index(), ShieldCheck, 'users.view'),
             item('system', system.index(), Settings, 'settings.manage'),
+            item('audit', audit.index(), ScrollText, 'audit.view'),
         ],
     },
 ];

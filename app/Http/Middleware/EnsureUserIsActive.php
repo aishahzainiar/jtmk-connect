@@ -22,7 +22,7 @@ class EnsureUserIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => __('auth.inactive')]);
+            return to_route('login', status: 303)->withErrors(['email' => __('auth.inactive')]);
         }
 
         return $next($request);

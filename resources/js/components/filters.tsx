@@ -2,6 +2,7 @@ import { Search } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import { t } from '@/lib/i18n';
 
 type Option = { value: string; label: string };
@@ -53,10 +54,13 @@ export function DateFilter({
     value,
     onChange,
     type = 'date',
+    clearable = false,
 }: {
     value: string;
     onChange: (value: string) => void;
     type?: 'date' | 'month';
+    /** Emptying the field removes the filter. */
+    clearable?: boolean;
 }) {
     const id = useId();
 
@@ -75,7 +79,10 @@ export function DateFilter({
                 max={type === 'date' ? '2099-12-31' : '2099-12'}
                 onChange={(event) => {
                     // A half-typed date is empty or out of range, so wait for a full one.
-                    if (event.target.value && event.target.validity.valid) {
+                    if (
+                        event.target.validity.valid &&
+                        (event.target.value || clearable)
+                    ) {
                         onChange(event.target.value);
                     }
                 }}
@@ -103,11 +110,10 @@ export function SelectFilter({
     return (
         <div className="grid min-w-0 gap-1.5 md:w-52">
             <Label htmlFor={id}>{label}</Label>
-            <select
+            <NativeSelect
                 id={id}
                 value={value ?? ''}
                 onChange={(event) => onChange(event.target.value)}
-                className="h-11 w-full rounded-md border border-input bg-card px-3 text-base shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 md:h-9 md:text-sm"
             >
                 {allLabel !== null && <option value="">{allLabel}</option>}
                 {options.map((option) => (
@@ -115,7 +121,7 @@ export function SelectFilter({
                         {option.label}
                     </option>
                 ))}
-            </select>
+            </NativeSelect>
         </div>
     );
 }

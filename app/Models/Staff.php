@@ -65,6 +65,21 @@ class Staff extends Model
     }
 
     /**
+     * People who can still be given an account, for choosing in a form.
+     *
+     * @param  int|null  $include  The person already chosen.
+     * @return array<int, array{id: int, name: string, email: string|null}>
+     */
+    public static function withoutAccount(?int $include = null): array
+    {
+        return self::query()
+            ->where(fn ($q) => $q->whereDoesntHave('user')->when($include, fn ($inner) => $inner->orWhere('id', $include)))
+            ->orderBy('full_name')->get()
+            ->map(fn (self $staff): array => ['id' => $staff->id, 'name' => $staff->full_name, 'email' => $staff->email])
+            ->all();
+    }
+
+    /**
      * Staff who are counted on the dashboard.
      *
      * @param  Builder<$this>  $query

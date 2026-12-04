@@ -27,4 +27,7 @@ export type AttendanceRecord = {
     status: AttendanceStatus;
 };
 
+/** A staff member who can be linked to an account. */
+export type StaffOption = { id: number; name: string; email: string | null };
+
 export type Visibility = 'all_staff' | 'admin_only' | 'super_admin_only';

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Enums\AuditEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -26,6 +28,7 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
+        $old = $request->user()->only(['name', 'email']);
         $request->user()->fill($request->validated());
 
         if ($request->user()->isDirty('email')) {
@@ -33,6 +36,12 @@ class ProfileController extends Controller
         }
 
         $request->user()->save();
+
+        $new = array_diff_assoc($request->user()->only(['name', 'email']), $old);
+
+        if ($new !== []) {
+            Audit::record(AuditEvent::ProfileUpdated, $request->user(), array_intersect_key($old, $new), $new);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.profile.saved')]);
 

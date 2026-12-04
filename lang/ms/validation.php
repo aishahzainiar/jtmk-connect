@@ -59,5 +59,10 @@ return [
         'category' => 'kategori',
         'search' => 'carian',
         'status' => 'status',
+        'role' => 'peranan',
+        'staff_id' => 'rekod staf',
+        'department_name' => 'nama jabatan',
+        'announcement_footer' => 'pengaki hebahan',
+        'working_days' => 'hari bekerja',
     ],
 ];

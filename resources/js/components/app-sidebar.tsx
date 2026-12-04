@@ -19,9 +19,9 @@ import { installItem, navigationFor, type NavItem } from '@/lib/navigation';
 import { dashboard } from '@/routes';
 
 function NavLink({ item }: { item: NavItem }) {
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
     const { setOpenMobile } = useSidebar();
-    const active = isCurrentUrl(item.href);
+    const active = isCurrentOrParentUrl(item.href);
 
     return (
         <SidebarMenuItem>

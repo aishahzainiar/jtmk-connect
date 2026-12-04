@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $slug
  * @property string $body
  * @property bool $is_pinned
+ * @property PublicationStatus $status
  * @property Visibility $visibility
  * @property InfoCategory $category
  */

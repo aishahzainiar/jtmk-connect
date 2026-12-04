@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 const STAFF_PAGES = ['dashboard', 'staff.index', 'attendance.index', 'info.index', 'notices.index', 'calendar.index', 'install'];
 const ADMIN_PAGES = ['announcements.index', 'reports.index'];
-const SUPER_ADMIN_PAGES = ['users.index', 'system.index'];
+const SUPER_ADMIN_PAGES = ['users.index', 'users.invitations.create', 'system.index', 'audit.index'];
 
 it('opens exactly the pages each role may see', function (Role $role, array $allowed, array $forbidden) {
     $this->actingAs(userWithRole($role));
@@ -34,7 +34,7 @@ it('gives a signed-in user without a role nothing', function () {
 });
 
 it('protects every route with a permission unless it is listed here', function () {
-    $public = ['/', 'up', 'locale', 'login', 'forgot-password', 'reset-password', 'reset-password/{token}', 'two-factor-challenge'];
+    $public = ['/', 'up', 'locale', 'login', 'forgot-password', 'reset-password', 'reset-password/{token}', 'two-factor-challenge', 'invitation/{token}'];
     $ownAccount = ['logout', 'install', 'settings', 'user/confirm-password', 'user/confirmed-password-status'];
 
     $unprotected = collect(Route::getRoutes()->getRoutes())

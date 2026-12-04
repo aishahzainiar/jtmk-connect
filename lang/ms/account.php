@@ -72,4 +72,11 @@ return [
     'security' => 'Keselamatan',
     'invite_only' => 'Tiada akaun? Hubungi setiausaha jabatan untuk mendapatkan jemputan.',
     'password_saved' => 'Kata laluan dikemas kini.',
+    'invitation_title' => 'Terima jemputan',
+    'invitation_description' => 'Tetapkan kata laluan untuk mengaktifkan akaun anda',
+    'invitation_role' => 'Anda dijemput sebagai :role.',
+    'invitation_button' => 'Aktifkan akaun',
+    'invitation_invalid' => 'Pautan jemputan ini tidak sah, sudah digunakan atau telah tamat tempoh. Minta jemputan baharu daripada pentadbir.',
+    'invitation_accepted' => 'Akaun anda sudah aktif. Sila log masuk.',
+    'tfa_required' => 'Peranan anda memerlukan pengesahan dua faktor. Aktifkannya di bawah untuk terus menggunakan sistem. Anda perlukan aplikasi pengesah seperti Google Authenticator pada telefon.',
 ];
