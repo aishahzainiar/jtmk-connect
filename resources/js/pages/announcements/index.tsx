@@ -1,5 +1,4 @@
 import { Head } from '@inertiajs/react';
-import { Paperclip } from 'lucide-react';
 import {
     AddAnnouncementDialog,
     DeleteAnnouncementButton,
@@ -10,6 +9,7 @@ import type {
     AnnouncementDetails,
     AnnouncementOptions,
 } from '@/components/announcements/announcement-fields';
+import { FileLinks } from '@/components/announcements/file-links';
 import { ToneBadge } from '@/components/badges';
 import { DataTable } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
@@ -30,31 +30,6 @@ type Props = {
         is_default: boolean;
     }[];
 };
-
-function FileLinks({ files }: { files: AnnouncementDetails['files'] }) {
-    return (
-        <ul className="mt-1.5 space-y-1 text-sm">
-            {files.map((file) => (
-                <li key={file.id}>
-                    <a
-                        href={file.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-start gap-1.5 text-primary underline-offset-4 hover:underline"
-                    >
-                        <Paperclip
-                            className="mt-0.5 size-4 shrink-0"
-                            aria-hidden="true"
-                        />
-                        <span className="min-w-0 break-all">
-                            {file.name} ({file.size})
-                        </span>
-                    </a>
-                </li>
-            ))}
-        </ul>
-    );
-}
 
 function ActionFor({ announcement }: { announcement: AnnouncementDetails }) {
     const { action_for: actionFor, staff } = announcement;

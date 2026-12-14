@@ -6,7 +6,7 @@ return [
         'main' => 'Utama', 'communication' => 'Komunikasi', 'administration' => 'Pentadbiran',
         'dashboard' => 'Dashboard Utama', 'staff' => 'Direktori Staf', 'experts' => 'Kenali Staf JTMK', 'facilities' => 'Fasiliti JTMK', 'attendance' => 'Kehadiran & Pergerakan',
         'announcements' => 'Hebahan Pintar', 'notices' => 'Papan Notis', 'information' => 'Hab Maklumat',
-        'calendar' => 'Kalendar Jabatan', 'reports' => 'Laporan & Analitik', 'users' => 'Pengurusan Pengguna', 'system' => 'Tetapan Sistem',
+        'calendar' => 'Kalendar Jabatan', 'notifications' => 'Notifikasi', 'reports' => 'Laporan & Analitik', 'users' => 'Pengurusan Pengguna', 'system' => 'Tetapan Sistem',
         'audit' => 'Log Audit', 'install' => 'Pasang Aplikasi', 'profile' => 'Profil & keselamatan', 'logout' => 'Log keluar', 'language' => 'Bahasa',
         'short' => ['dashboard' => 'Utama', 'attendance' => 'Kehadiran', 'announcements' => 'Hebahan', 'notices' => 'Notis', 'information' => 'Info', 'more' => 'Lagi'],
         'menu' => 'Menu', 'menu_description' => 'Pautan ke semua modul.',
@@ -34,6 +34,17 @@ return [
         'trend_title' => 'Staf tidak di pejabat setiap hari, :month', 'trend_empty' => 'Tiada hari bekerja untuk dipaparkan bagi bulan ini',
     ],
     'slider' => ['label' => 'Gambar jabatan', 'previous' => 'Gambar sebelumnya', 'next' => 'Gambar seterusnya', 'go' => 'Gambar :number daripada :total', 'placeholder' => 'Gambar contoh :number'],
+    'notifications' => [
+        'bell' => 'Notifikasi, :count belum dibaca', 'unread' => 'Belum dibaca', 'none' => 'Tiada notifikasi', 'read_all' => 'Tanda semua sudah dibaca',
+        'waiting' => ':count notis menunggu pengesahan anda',
+        'type' => [
+            'notice_waiting' => 'Notis menunggu pengesahan',
+            'notice_published' => 'Notis anda telah diterbitkan',
+            'notice_refused' => 'Notis anda tidak diterbitkan dan telah dipadam',
+            'notice_new' => 'Notis baharu',
+            'action_required' => 'Tindakan anda diperlukan',
+        ],
+    ],
     'experts' => [
         'track_label' => 'Trek',
         'track' => ['network' => 'Network', 'software' => 'Software and Application Development'],

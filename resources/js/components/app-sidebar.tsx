@@ -9,6 +9,7 @@ import {
     SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
     useSidebar,
@@ -22,6 +23,7 @@ function NavLink({ item }: { item: NavItem }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const { setOpenMobile } = useSidebar();
     const active = isCurrentOrParentUrl(item.href);
+    const { waiting } = usePage().props.notifications;
 
     return (
         <SidebarMenuItem>
@@ -40,6 +42,12 @@ function NavLink({ item }: { item: NavItem }) {
                     <span>{item.title}</span>
                 </Link>
             </SidebarMenuButton>
+            {item.key === 'notices' && waiting > 0 && (
+                <SidebarMenuBadge className="top-3 bg-sidebar-ring font-bold text-sidebar peer-hover/menu-button:text-sidebar peer-data-[active=true]/menu-button:text-sidebar peer-data-[size=default]/menu-button:top-3 md:peer-data-[size=default]/menu-button:top-2">
+                    {waiting}
+                    <span className="sr-only">{t('notices.waiting')}</span>
+                </SidebarMenuBadge>
+            )}
         </SidebarMenuItem>
     );
 }

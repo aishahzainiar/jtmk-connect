@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { NotificationSummary } from '@/types/models';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -12,6 +13,8 @@ declare module '@inertiajs/core' {
             name: string;
             locale: 'ms' | 'en';
             auth: Auth;
+            /** Null for visitors. Pages with the menu always have it. */
+            notifications: NotificationSummary;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

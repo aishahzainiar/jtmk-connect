@@ -13,6 +13,7 @@ use App\Http\Controllers\InformationController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NoticeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\UserController;
@@ -95,6 +96,10 @@ Route::middleware('auth')->group(function () {
     Route::get('system', [SettingController::class, 'edit'])->middleware('can:settings.manage')->name('system.index');
     Route::put('system', [SettingController::class, 'update'])->middleware('can:settings.manage')->name('system.update');
     Route::get('audit', AuditController::class)->middleware('can:audit.view')->name('audit.index');
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('notifications/summary', [NotificationController::class, 'summary'])->middleware('throttle:30,1')->name('notifications.summary');
+    Route::post('notifications/read', [NotificationController::class, 'readAll'])->name('notifications.read');
+    Route::post('notifications/{notification}/open', [NotificationController::class, 'open'])->whereNumber('notification')->name('notifications.open');
     Route::inertia('install', 'install')->name('install');
 });
 

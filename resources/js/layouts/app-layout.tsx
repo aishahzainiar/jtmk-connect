@@ -4,6 +4,7 @@ import { LogoMark } from '@/components/app-logo';
 import { AppSidebar } from '@/components/app-sidebar';
 import { BottomNavigation } from '@/components/bottom-navigation';
 import { ConnectionBanner } from '@/components/connection-banner';
+import { NotificationBell } from '@/components/notification-bell';
 import { LanguageSwitch } from '@/components/language-switch';
 import {
     SidebarInset,
@@ -44,6 +45,7 @@ export default function AppLayout({
                             {title}
                         </h1>
                         <LanguageSwitch className="hidden md:flex" />
+                        <NotificationBell />
                         <UserMenu />
                     </div>
                     <ConnectionBanner />

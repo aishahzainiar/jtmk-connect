@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * One message for one user. Notifier writes them.
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property string $type
+ * @property int $subject_id A notice, or an announcement for ACTION_REQUIRED.
+ * @property string $title
+ * @property string|null $actor The name of the person who caused it.
+ * @property CarbonImmutable|null $read_at
+ * @property CarbonImmutable $created_at
+ */
+#[Fillable(['read_at'])]
+class UserNotification extends Model
+{
+    /** For administrators: a notice waits to be published. */
+    public const string NOTICE_WAITING = 'notice_waiting';
+
+    /** For the author. */
+    public const string NOTICE_PUBLISHED = 'notice_published';
+
+    /** For the author: deleted by someone else before it was published. */
+    public const string NOTICE_REFUSED = 'notice_refused';
+
+    /** For everyone who may read it. */
+    public const string NOTICE_NEW = 'notice_new';
+
+    /** For the people who must act on an announcement. */
+    public const string ACTION_REQUIRED = 'action_required';
+
+    public $timestamps = false;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'read_at' => 'immutable_datetime',
+            'created_at' => 'immutable_datetime',
+        ];
+    }
+
+    /** @param  Builder<$this>  $query */
+    #[Scope]
+    protected function unread(Builder $query): void
+    {
+        $query->whereNull('read_at');
+    }
+
+    /**
+     * The text itself is put together in the browser, in the language of the reader.
+     *
+     * @return array<string, mixed>
+     */
+    public function summary(): array
+    {
+        return [
+            'id' => $this->id,
+            'type' => $this->type,
+            'title' => $this->title,
+            'actor' => $this->actor,
+            'is_read' => $this->read_at !== null,
+            'created_at' => $this->created_at->toIso8601String(),
+        ];
+    }
+}

@@ -6,6 +6,7 @@ use App\Enums\AuditEvent;
 use App\Http\Requests\Announcements\AnnouncementRequest;
 use App\Models\Announcement;
 use App\Models\AnnouncementFile;
+use App\Services\Notifier;
 use App\Support\Audit;
 use App\Support\DocumentFiles;
 use Illuminate\Http\RedirectResponse;
@@ -17,12 +18,15 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** The list itself is shown by AdministrationController. */
 class AnnouncementController extends Controller
 {
+    public function __construct(private readonly Notifier $notifier) {}
+
     public function store(AnnouncementRequest $request): RedirectResponse
     {
         $announcement = DB::transaction(function () use ($request): Announcement {
             $announcement = Announcement::query()->create([...$request->details(), 'created_by' => $request->user()?->id]);
             $this->attach($request, $announcement);
             Audit::record(AuditEvent::AnnouncementCreated, $announcement, new: $this->snapshot($announcement));
+            $this->notifier->actionRequired($announcement);
 
             return $announcement;
         });
@@ -41,6 +45,7 @@ class AnnouncementController extends Controller
 
             if ($changed !== []) {
                 Audit::record(AuditEvent::AnnouncementUpdated, $announcement, Arr::only($before, $changed), Arr::only($after, $changed));
+                $this->notifier->actionRequired($announcement);
             }
         });
 
@@ -52,6 +57,7 @@ class AnnouncementController extends Controller
         DB::transaction(function () use ($announcement): void {
             // The row is removed for good, so the log keeps what it said.
             Audit::record(AuditEvent::AnnouncementDeleted, $announcement, old: $this->snapshot($announcement));
+            $this->notifier->announcementDeleted($announcement);
             $announcement->delete();
         });
 

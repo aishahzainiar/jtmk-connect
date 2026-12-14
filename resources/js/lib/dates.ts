@@ -1,4 +1,10 @@
-import { addMonths, eachDayOfInterval, format, parseISO } from 'date-fns';
+import {
+    addMonths,
+    eachDayOfInterval,
+    format,
+    formatDistanceToNow,
+    parseISO,
+} from 'date-fns';
 import { enGB, ms } from 'date-fns/locale';
 import { locale, t } from '@/lib/i18n';
 
@@ -37,6 +43,14 @@ export function formatRange(start: string, end: string): string {
 /** 04/12/2026, 09:30 for a full timestamp */
 export function formatDateTime(value: string): string {
     return format(parseISO(value), 'dd/MM/yyyy, HH:mm');
+}
+
+/** 5 minit yang lalu */
+export function formatAgo(value: string): string {
+    return formatDistanceToNow(parseISO(value), {
+        ...options,
+        addSuffix: true,
+    });
 }
 
 export function formatTimes(start: string | null, end: string | null): string {

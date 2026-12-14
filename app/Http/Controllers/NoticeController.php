@@ -6,6 +6,7 @@ use App\Enums\AuditEvent;
 use App\Enums\PublicationStatus;
 use App\Http\Requests\Notices\NoticeRequest;
 use App\Models\Notice;
+use App\Services\Notifier;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
@@ -16,11 +17,14 @@ use Inertia\Inertia;
 /** Everyone may write a notice, and an administrator publishes it. The board itself is shown by InformationController. */
 class NoticeController extends Controller
 {
+    public function __construct(private readonly Notifier $notifier) {}
+
     public function store(NoticeRequest $request): RedirectResponse
     {
         $notice = DB::transaction(function () use ($request): Notice {
             $notice = Notice::query()->create([...$request->details(), 'status' => PublicationStatus::Draft, 'author_id' => $request->user()?->id])->refresh();
             Audit::record(AuditEvent::NoticeCreated, $notice, new: $this->snapshot($notice));
+            $this->notifier->noticeWaiting($notice);
 
             return $notice;
         });
@@ -42,6 +46,10 @@ class NoticeController extends Controller
             if ($changed !== []) {
                 Audit::record(AuditEvent::NoticeUpdated, $notice, Arr::only($before, $changed), Arr::only($after, $changed));
             }
+
+            if ($checkAgain) {
+                $this->notifier->noticeWaiting($notice);
+            }
         });
 
         return $this->saved($notice, $checkAgain ? 'ui.notices.updated_waiting' : 'ui.notices.updated');
@@ -57,6 +65,7 @@ class NoticeController extends Controller
             DB::transaction(function () use ($notice): void {
                 $notice->update(['status' => PublicationStatus::Published, 'publish_at' => now()]);
                 Audit::record(AuditEvent::NoticePublished, $notice);
+                $this->notifier->noticePublished($notice);
             });
         }
 
@@ -68,6 +77,7 @@ class NoticeController extends Controller
         DB::transaction(function () use ($notice): void {
             $notice->delete();
             Audit::record(AuditEvent::NoticeDeleted, $notice);
+            $this->notifier->noticeDeleted($notice);
         });
 
         return $this->saved($notice, 'ui.notices.deleted');

@@ -6,7 +6,7 @@ return [
         'main' => 'Main', 'communication' => 'Communication', 'administration' => 'Administration',
         'dashboard' => 'Dashboard', 'staff' => 'Staff Directory', 'experts' => 'Meet the JTMK Staff', 'facilities' => 'JTMK Facilities', 'attendance' => 'Attendance & Movement',
         'announcements' => 'Smart Announcement', 'notices' => 'Notice Board', 'information' => 'Information Hub',
-        'calendar' => 'Department Calendar', 'reports' => 'Reports & Analytics', 'users' => 'User Management', 'system' => 'System Settings',
+        'calendar' => 'Department Calendar', 'notifications' => 'Notifications', 'reports' => 'Reports & Analytics', 'users' => 'User Management', 'system' => 'System Settings',
         'audit' => 'Audit Log', 'install' => 'Install App', 'profile' => 'Profile & security', 'logout' => 'Log out', 'language' => 'Language',
         'short' => ['dashboard' => 'Home', 'attendance' => 'Attendance', 'announcements' => 'Announce', 'notices' => 'Notices', 'information' => 'Info', 'more' => 'More'],
         'menu' => 'Menu', 'menu_description' => 'Links to every module.',
@@ -34,6 +34,17 @@ return [
         'trend_title' => 'Staff away from the office each day, :month', 'trend_empty' => 'No working days to show for this month',
     ],
     'slider' => ['label' => 'Department pictures', 'previous' => 'Previous picture', 'next' => 'Next picture', 'go' => 'Picture :number of :total', 'placeholder' => 'Sample picture :number'],
+    'notifications' => [
+        'bell' => 'Notifications, :count unread', 'unread' => 'Unread', 'none' => 'No notifications', 'read_all' => 'Mark all as read',
+        'waiting' => ':count notices wait for your approval',
+        'type' => [
+            'notice_waiting' => 'Notice waiting for approval',
+            'notice_published' => 'Your notice was published',
+            'notice_refused' => 'Your notice was not published and was deleted',
+            'notice_new' => 'New notice',
+            'action_required' => 'You need to act',
+        ],
+    ],
     'experts' => [
         'track_label' => 'Track',
         'track' => ['network' => 'Network', 'software' => 'Software and Application Development'],

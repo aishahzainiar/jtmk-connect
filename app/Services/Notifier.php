@@ -1,0 +1,119 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\PublicationStatus;
+use App\Models\Announcement;
+use App\Models\Notice;
+use App\Models\User;
+use App\Models\UserNotification;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+
+/**
+ * Tells users what happened. Nobody is told about what they did themselves.
+ * Call it inside the transaction of the change.
+ */
+class Notifier
+{
+    private const int KEEP_DAYS = 90;
+
+    /** How many are listed under the bell. */
+    private const int LATEST = 6;
+
+    public function noticeWaiting(Notice $notice): void
+    {
+        // It may have been on the board before.
+        $this->forget($notice->id, [UserNotification::NOTICE_WAITING, UserNotification::NOTICE_PUBLISHED, UserNotification::NOTICE_NEW]);
+        $this->send(UserNotification::NOTICE_WAITING, $notice->id, $notice->title, $this->users()->filter(fn (User $user): bool => $user->can('publish', $notice)));
+    }
+
+    public function noticePublished(Notice $notice): void
+    {
+        $this->forget($notice->id, [UserNotification::NOTICE_WAITING]);
+        [$author, $readers] = $this->users()->partition(fn (User $user): bool => $user->id === $notice->author_id);
+
+        $this->send(UserNotification::NOTICE_PUBLISHED, $notice->id, $notice->title, $author);
+        $this->send(UserNotification::NOTICE_NEW, $notice->id, $notice->title, $readers->filter(fn (User $user): bool => $user->can('view', $notice)));
+    }
+
+    public function noticeDeleted(Notice $notice): void
+    {
+        $this->forget($notice->id, [UserNotification::NOTICE_WAITING, UserNotification::NOTICE_PUBLISHED, UserNotification::NOTICE_NEW]);
+
+        if ($notice->status === PublicationStatus::Draft) {
+            $this->send(UserNotification::NOTICE_REFUSED, $notice->id, $notice->title, $this->users()->where('id', $notice->author_id));
+        }
+    }
+
+    /** For a new announcement and after a change: only people who were not told yet receive it. */
+    public function actionRequired(Announcement $announcement): void
+    {
+        $people = match ($announcement->action_for) {
+            'all' => $this->users()->filter(fn (User $user): bool => $user->staff_id !== null),
+            'selected' => $this->users()->whereIn('staff_id', $announcement->staff()->pluck('staff.id')),
+            default => new Collection,
+        };
+
+        $told = fn () => UserNotification::query()->where('type', UserNotification::ACTION_REQUIRED)->where('subject_id', $announcement->id);
+        $told()->whereNotIn('user_id', $people->pluck('id'))->delete();
+        $told()->update(['title' => Str::limit($announcement->title, 250)]);
+
+        $this->send(UserNotification::ACTION_REQUIRED, $announcement->id, $announcement->title, $people->whereNotIn('id', $told()->pluck('user_id')));
+    }
+
+    public function announcementDeleted(Announcement $announcement): void
+    {
+        $this->forget($announcement->id, [UserNotification::ACTION_REQUIRED]);
+    }
+
+    /**
+     * What the bell shows.
+     *
+     * @return array{unread: int, waiting: int, latest: list<array<string, mixed>>}
+     */
+    public function summaryFor(User $user): array
+    {
+        $mine = fn () => UserNotification::query()->where('user_id', $user->id);
+
+        return [
+            'unread' => $mine()->unread()->count(),
+            // Notices that this user can publish. They stay here until someone decides.
+            'waiting' => $user->can('notices.manage') ? Notice::query()->visibleTo($user)->where('status', PublicationStatus::Draft)->count() : 0,
+            'latest' => array_values($mine()->latest('id')->limit(self::LATEST)->get()->map(fn (UserNotification $item): array => $item->summary())->all()),
+        ];
+    }
+
+    /**
+     * @return Collection<int, User>
+     */
+    private function users(): Collection
+    {
+        return User::query()->where('is_active', true)->with(['roles', 'permissions'])->get()->toBase();
+    }
+
+    /**
+     * @param  list<string>  $types
+     */
+    private function forget(int $subjectId, array $types): void
+    {
+        UserNotification::query()->where('subject_id', $subjectId)->whereIn('type', $types)->delete();
+    }
+
+    /**
+     * @param  Collection<int, User>  $users
+     */
+    private function send(string $type, int $subjectId, string $title, Collection $users): void
+    {
+        $actor = Auth::user();
+        $rows = $users->reject(fn (User $user): bool => $user->id === $actor?->id)->map(fn (User $user): array => [
+            'user_id' => $user->id, 'type' => $type, 'subject_id' => $subjectId, 'title' => Str::limit($title, 250),
+            'actor' => $actor?->name, 'created_at' => now(),
+        ])->values()->all();
+
+        // One query for everyone.
+        UserNotification::query()->insert($rows);
+        UserNotification::query()->where('created_at', '<', now()->subDays(self::KEEP_DAYS))->delete();
+    }
+}

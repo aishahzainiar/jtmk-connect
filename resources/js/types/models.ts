@@ -31,3 +31,25 @@ export type AttendanceRecord = {
 export type StaffOption = { id: number; name: string; email: string | null };
 
 export type Visibility = 'all_staff' | 'admin_only' | 'super_admin_only';
+
+/** See UserNotification. */
+export type NotificationItem = {
+    id: number;
+    type:
+        | 'notice_waiting'
+        | 'notice_published'
+        | 'notice_refused'
+        | 'notice_new'
+        | 'action_required';
+    title: string;
+    actor: string | null;
+    is_read: boolean;
+    created_at: string;
+};
+
+export type NotificationSummary = {
+    unread: number;
+    /** Notices that this user can publish. */
+    waiting: number;
+    latest: NotificationItem[];
+};

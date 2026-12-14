@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Announcement;
+use App\Models\AnnouncementFile;
+use App\Models\User;
+use App\Models\UserNotification;
+use App\Services\Notifier;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Number;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** Every user sees and changes only their own notifications. */
+class NotificationController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $page = UserNotification::query()->where('user_id', $this->user($request)->id)->latest('id')->paginate(20);
+
+        // Staff cannot open the page of announcements, so the text is shown here.
+        $announcements = Announcement::query()->with('files')
+            ->whereIn('id', $page->getCollection()->where('type', UserNotification::ACTION_REQUIRED)->pluck('subject_id'))
+            ->get()->keyBy('id');
+
+        return Inertia::render('notifications', [
+            'items' => $page->through(function (UserNotification $item) use ($announcements): array {
+                $announcement = $item->type === UserNotification::ACTION_REQUIRED ? $announcements->get($item->subject_id) : null;
+
+                return [...$item->summary(), 'announcement' => $announcement === null ? null : [
+                    'date' => $announcement->announcement_date->toDateString(),
+                    'body' => $announcement->body,
+                    'files' => $announcement->files->map(fn (AnnouncementFile $file): array => [
+                        'id' => $file->id, 'name' => $file->original_name, 'size' => Number::fileSize($file->size_bytes), 'url' => route('announcements.file', $file),
+                    ]),
+                ]];
+            }),
+        ]);
+    }
+
+    /** The bell asks for this every minute. */
+    public function summary(Request $request, Notifier $notifier): JsonResponse
+    {
+        return response()->json($notifier->summaryFor($this->user($request)));
+    }
+
+    /** Marks one as read and goes to what it is about. */
+    public function open(Request $request, int $notification): RedirectResponse
+    {
+        $item = UserNotification::query()->where('user_id', $this->user($request)->id)->findOrFail($notification);
+        $item->update(['read_at' => $item->read_at ?? now()]);
+
+        return to_route(in_array($item->type, [UserNotification::ACTION_REQUIRED, UserNotification::NOTICE_REFUSED], true) ? 'notifications.index' : 'notices.index');
+    }
+
+    public function readAll(Request $request): RedirectResponse
+    {
+        UserNotification::query()->where('user_id', $this->user($request)->id)->unread()->update(['read_at' => now()]);
+
+        return back(fallback: route('notifications.index'));
+    }
+
+    private function user(Request $request): User
+    {
+        return $request->user() ?? abort(401);
+    }
+}
