@@ -23,12 +23,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $publish_at
  * @property CarbonImmutable|null $expires_at
  * @property bool $is_pinned
+ * @property int|null $author_id
  * @property User|null $author
  */
 #[Fillable(['title', 'description', 'category', 'priority', 'visibility', 'status', 'publish_at', 'expires_at', 'is_pinned', 'document_id', 'author_id'])]
 class Notice extends Model
 {
     use SoftDeletes;
+
+    /** In the order of the form. Each one needs a label in lang/{ms,en}/ui.php under notices. */
+    public const array CATEGORIES = ['department', 'meeting', 'activity', 'reminder', 'instruction', 'programme', 'update'];
+
+    public const array PRIORITIES = ['high', 'normal', 'low'];
 
     /**
      * @return array<string, string>

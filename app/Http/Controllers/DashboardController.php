@@ -2,20 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\CategoryKind;
-use App\Enums\DayStatus;
-use App\Enums\RecordStatus;
 use App\Http\Requests\AttendanceFilterRequest;
-use App\Models\AttendanceRecord;
 use App\Models\CalendarEvent;
 use App\Models\Document;
 use App\Models\Notice;
 use App\Models\User;
 use App\Services\Attendance\AttendanceViewer;
-use App\Services\Attendance\DailyRecords;
-use App\Services\Attendance\StaffDay;
 use App\Services\Attendance\StaffStatusCalculator;
 use App\Services\Attendance\WorkingDays;
+use App\Services\Birthdays;
 use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Inertia\Inertia;
@@ -23,11 +18,14 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
+    /** How many events and birthdays are listed. */
+    private const int EVENTS = 6;
+
     public function __construct(
         private readonly StaffStatusCalculator $calculator,
         private readonly WorkingDays $workingDays,
         private readonly Settings $settings,
-        private readonly DailyRecords $dailyRecords,
+        private readonly Birthdays $birthdays,
     ) {}
 
     public function __invoke(AttendanceFilterRequest $request): Response
@@ -38,49 +36,14 @@ class DashboardController extends Controller
         $days = $this->calculator->forDate($date);
 
         return Inertia::render('dashboard', [
-            'filters' => ['date' => $date->toDateString(), 'category' => $request->validated('category')],
+            'filters' => ['date' => $date->toDateString()],
             'isWorkingDay' => $this->workingDays->isWorkingDay($date),
             'isFuture' => $date->isFuture(),
             'cards' => $viewer->cards($days),
-            'categories' => $viewer->categories(),
-            'movements' => $this->dailyRecords->query($viewer, $date, $days, $request->validated('category'))
-                ->whereHas('category', fn ($query) => $query->where('kind', '!=', CategoryKind::Present))
-                ->where('status', RecordStatus::Confirmed)
-                ->get()
-                ->map(fn (AttendanceRecord $record): array => $viewer->record($record))
-                ->values(),
-            'daily' => $this->dailyTrend($viewer, $date),
             'notices' => $this->notices($user),
             'events' => $this->events($user),
             'documents' => $this->documents($user),
         ]);
-    }
-
-    /**
-     * Counts for each working day of the month, up to today.
-     *
-     * @return list<array<string, int|string>>
-     */
-    private function dailyTrend(AttendanceViewer $viewer, CarbonImmutable $date): array
-    {
-        $start = $date->startOfMonth();
-        $end = $date->endOfMonth()->min(CarbonImmutable::today());
-
-        if ($end->lt($start)) {
-            return [];
-        }
-
-        $rows = [];
-        foreach ($this->calculator->forDates($this->workingDays->between($start, $end)) as $day => $statuses) {
-            $statuses = $viewer->visibleDays($statuses);
-            $row = ['date' => $day];
-            foreach (DayStatus::cases() as $status) {
-                $row[$status->value] = count(array_filter($statuses, fn (StaffDay $item): bool => $item->status === $status));
-            }
-            $rows[] = $row;
-        }
-
-        return $rows;
     }
 
     /**
@@ -98,17 +61,29 @@ class DashboardController extends Controller
     }
 
     /**
+     * What comes next on the calendar, together with the birthdays of staff.
+     *
      * @return list<array<string, mixed>>
      */
     private function events(User $user): array
     {
-        return array_values(CalendarEvent::query()->visibleTo($user)->where('end_at', '>=', now())->orderBy('start_at')->limit(4)->get()
+        $today = CarbonImmutable::today();
+        $events = array_values(CalendarEvent::query()->visibleTo($user)->where('end_at', '>=', now())->orderBy('start_at')->limit(self::EVENTS)->get()
             ->map(fn (CalendarEvent $event): array => [
                 'title' => $event->title,
                 'date' => $event->start_at->toDateString(),
                 'time' => $event->is_all_day ? null : $event->start_at->format('H:i'),
                 'location' => $event->location,
+                'is_birthday' => false,
             ])->all());
+
+        foreach ($this->birthdays->between($today, $today->addYear()->subDay()) as $birthday) {
+            $events[] = ['title' => __('ui.calendar.birthday_of', ['name' => $birthday['name']]), 'date' => $birthday['date'], 'time' => null, 'location' => null, 'is_birthday' => true];
+        }
+
+        usort($events, fn (array $a, array $b): int => $a['date'] <=> $b['date']);
+
+        return array_slice($events, 0, self::EVENTS);
     }
 
     /**

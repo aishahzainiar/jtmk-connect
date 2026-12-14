@@ -26,7 +26,7 @@ export function UserMenu() {
                 className="flex size-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring md:size-9"
             >
                 <Avatar className="size-9">
-                    <AvatarFallback className="bg-teal-100 text-sm font-semibold text-teal-900">
+                    <AvatarFallback className="bg-accent text-sm font-semibold text-accent-foreground">
                         {initials(user.name)}
                     </AvatarFallback>
                 </Avatar>

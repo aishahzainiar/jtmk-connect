@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property int $id
  * @property string $title
+ * @property int $info_category_id
  * @property string $slug
  * @property string $body
  * @property bool $is_pinned

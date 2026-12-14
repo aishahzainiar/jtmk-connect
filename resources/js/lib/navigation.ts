@@ -1,9 +1,11 @@
 import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     BarChart3,
+    Building2,
     CalendarDays,
     ClipboardCheck,
     Download,
+    GraduationCap,
     LayoutDashboard,
     Library,
     Megaphone,
@@ -15,7 +17,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { t } from '@/lib/i18n';
-import { dashboard, install } from '@/routes';
+import { dashboard, facilities, install } from '@/routes';
 import announcements from '@/routes/announcements';
 import attendance from '@/routes/attendance';
 import audit from '@/routes/audit';
@@ -56,6 +58,8 @@ const groups: { title: string; items: NavItem[] }[] = [
             ),
             item('calendar', calendar.index(), CalendarDays, 'calendar.view'),
             item('staff', staff.index(), Users, 'staff.view'),
+            item('experts', staff.experts(), GraduationCap, 'staff.view'),
+            item('facilities', facilities(), Building2, 'dashboard.view'),
         ],
     },
     {

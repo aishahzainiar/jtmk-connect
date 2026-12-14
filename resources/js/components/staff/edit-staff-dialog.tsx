@@ -1,5 +1,6 @@
 import { Pencil } from 'lucide-react';
 import { FormDialog } from '@/components/form-dialog';
+import { PhotoField } from '@/components/staff/photo-field';
 import {
     StaffFields,
     type StaffDetails,
@@ -30,11 +31,18 @@ export function EditStaffDialog({ staff, options }: Props) {
             noValidate
         >
             {(errors) => (
-                <StaffFields
-                    options={{ ...options, units }}
-                    errors={errors}
-                    staff={staff}
-                />
+                <>
+                    <PhotoField
+                        name={staff.full_name}
+                        photo={staff.photo}
+                        errors={errors}
+                    />
+                    <StaffFields
+                        options={{ ...options, units }}
+                        errors={errors}
+                        staff={staff}
+                    />
+                </>
             )}
         </FormDialog>
     );

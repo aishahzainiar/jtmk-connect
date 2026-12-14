@@ -28,6 +28,7 @@ class StoreStaffRequest extends FormRequest
         $this->merge([
             'staff_no' => Str::upper($this->string('staff_no')->toString()),
             'email' => $this->filled('email') ? Str::lower($this->string('email')->toString()) : null,
+            'official_email' => $this->filled('official_email') ? Str::lower($this->string('official_email')->toString()) : null,
         ]);
     }
 
@@ -47,8 +48,10 @@ class StoreStaffRequest extends FormRequest
             'unit_id' => ['nullable', 'required_without:unit_name', 'integer', Rule::exists(Unit::class, 'id')->where(fn (Builder $q) => $q->where('is_active', true)->orWhere('id', $staff?->unit_id))],
             'unit_name' => ['nullable', 'prohibits:unit_id', 'string', 'min:2', 'max:255', Rule::unique(Unit::class, 'name')],
             'email' => ['nullable', 'string', 'email', 'max:255', Rule::unique(Staff::class)->ignore($staff)->withoutTrashed()],
+            'official_email' => ['nullable', 'string', 'email', 'max:255', Rule::unique(Staff::class)->ignore($staff)->withoutTrashed()],
             // 7 to 15 digits, with spaces, dashes and brackets in between.
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?(?:[\s()\-]*\d){7,15}$/'],
+            'date_of_birth' => ['nullable', 'date_format:Y-m-d', 'after:1920-01-01', 'before:today'],
         ];
     }
 
@@ -79,7 +82,9 @@ class StoreStaffRequest extends FormRequest
             'unit_id' => __('ui.staff.unit'),
             'unit_name' => __('ui.staff.unit'),
             'email' => __('ui.staff.email'),
+            'official_email' => __('ui.staff.official_email'),
             'phone' => __('ui.staff.phone'),
+            'date_of_birth' => __('ui.staff.date_of_birth'),
         ]);
     }
 }

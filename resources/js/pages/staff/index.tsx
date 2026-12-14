@@ -7,6 +7,7 @@ import { EmailLink, PersonCell, PhoneLink } from '@/components/person-cell';
 import { AddStaffDialog } from '@/components/staff/add-staff-dialog';
 import { DeleteStaffButton } from '@/components/staff/delete-staff-button';
 import { EditStaffDialog } from '@/components/staff/edit-staff-dialog';
+import { StaffAvatar } from '@/components/staff/staff-avatar';
 import type {
     StaffDetails,
     StaffOptions,
@@ -16,7 +17,7 @@ import { t } from '@/lib/i18n';
 import staffRoutes from '@/routes/staff';
 import type { Paginated } from '@/types';
 
-type Staff = Omit<StaffDetails, 'unit_id'> & { unit: string };
+type Staff = Omit<StaffDetails, 'unit_id' | 'date_of_birth'> & { unit: string };
 
 /** What people who may edit staff receive. */
 type ManagedStaff = StaffDetails & {
@@ -43,12 +44,17 @@ const columns: Column<Staff>[] = [
         header: t('common.name'),
         primary: true,
         cell: (row) => (
-            <PersonCell
-                name={row.full_name}
-                note={[row.position, row.designation]
-                    .filter(Boolean)
-                    .join(', ')}
-            />
+            <div className="flex items-start gap-3">
+                <StaffAvatar name={row.full_name} photo={row.photo} />
+                <div className="min-w-0">
+                    <PersonCell
+                        name={row.full_name}
+                        note={[row.position, row.designation]
+                            .filter(Boolean)
+                            .join(', ')}
+                    />
+                </div>
+            </div>
         ),
     },
     {
@@ -58,8 +64,15 @@ const columns: Column<Staff>[] = [
     },
     { header: t('staff.unit'), cell: (row) => row.unit },
     {
-        header: t('staff.email'),
-        cell: (row) => <EmailLink email={row.email} />,
+        header: t('staff.emails'),
+        cell: (row) => (
+            <div className="grid gap-1">
+                {(row.email || !row.official_email) && (
+                    <EmailLink email={row.email} />
+                )}
+                {row.official_email && <EmailLink email={row.official_email} />}
+            </div>
+        ),
     },
     {
         header: t('staff.phone'),

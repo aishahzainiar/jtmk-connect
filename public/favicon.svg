@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#0D9488"/><path d="M24 25 24 12M24 25 13 33M24 25 35 33" stroke="#fff" stroke-width="3" stroke-linecap="round"/><g fill="#fff"><circle cx="24" cy="25" r="5.5"/><circle cx="24" cy="11.5" r="4"/><circle cx="12.5" cy="33.5" r="4"/><circle cx="35.5" cy="33.5" r="4"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<defs>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2A1260"/><stop offset="1" stop-color="#0B0618"/></linearGradient>
+<linearGradient id="h" x1="8" y1="10" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#21E6F7"/><stop offset=".5" stop-color="#7A4BFF"/><stop offset="1" stop-color="#FF3DDB"/></linearGradient>
+</defs>
+<path d="M10 0H46L48 2V38L38 48H2L0 46V10Z" fill="url(#t)"/>
+<path d="M32 10.6 24 6 8.4 15V33L24 42 39.6 33V20" fill="none" stroke="url(#h)" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="square"/>
+<g fill="#FF3DDB"><path d="M35.5 11H39.5V15H35.5Z"/><path d="M40.5 6.5H43.5V9.5H40.5Z" opacity=".8"/></g>
+<path d="M24 25V17M24 25 17 30M24 25 31 30" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+<g fill="#fff"><circle cx="24" cy="16.5" r="3.7"/><circle cx="16.8" cy="30.2" r="3.7"/><circle cx="31.2" cy="30.2" r="3.7"/></g>
+</svg>

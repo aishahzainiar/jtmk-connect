@@ -29,7 +29,7 @@ function NavLink({ item }: { item: NavItem }) {
                 asChild
                 isActive={active}
                 tooltip={{ children: item.title }}
-                className="h-11 data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground md:h-9"
+                className="h-11 data-[active=true]:bg-sidebar-primary/15 data-[active=true]:text-sidebar-primary data-[active=true]:shadow-[inset_3px_0_0_var(--sidebar-primary)] md:h-9"
             >
                 <Link
                     href={item.href}
@@ -56,7 +56,7 @@ export function AppSidebar() {
                 >
                     <LogoMark className="group-data-[collapsible=icon]:size-8" />
                     <span className="grid group-data-[collapsible=icon]:hidden">
-                        <span className="font-semibold tracking-tight text-white">
+                        <span className="font-display text-lg leading-tight font-bold text-white">
                             {name}
                         </span>
                         <span className="text-xs">

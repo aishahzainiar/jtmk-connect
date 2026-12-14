@@ -4,7 +4,10 @@ namespace App\Actions\Staff;
 
 use App\Enums\AuditEvent;
 use App\Models\Staff;
+use App\Models\StaffPhoto;
 use App\Support\Audit;
+use App\Support\SquarePhoto;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -19,15 +22,36 @@ class UpdateStaff
     {
         DB::transaction(function () use ($staff, $details): void {
             $before = $this->snapshot($staff);
-            $staff->update($this->withUnit($details));
+            $staff->update($this->withUnit(Arr::except($details, ['photo', 'remove_photo'])));
             $after = $this->snapshot($staff->load('unit'));
 
             $changed = array_keys(array_filter($after, fn (?string $value, string $field): bool => $value !== $before[$field], ARRAY_FILTER_USE_BOTH));
 
-            if ($changed !== []) {
-                Audit::record(AuditEvent::StaffUpdated, $staff, Arr::only($before, $changed), Arr::only($after, $changed));
+            $photo = $this->changePhoto($staff, $details);
+
+            if ($changed !== [] || $photo !== null) {
+                Audit::record(AuditEvent::StaffUpdated, $staff, Arr::only($before, $changed), [...Arr::only($after, $changed), ...($photo === null ? [] : ['photo' => $photo])]);
             }
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $details
+     * @return string|null What happened, for the audit log.
+     */
+    private function changePhoto(Staff $staff, array $details): ?string
+    {
+        $file = $details['photo'] ?? null;
+
+        if ($file instanceof UploadedFile) {
+            $photo = StaffPhoto::query()->updateOrCreate(['staff_id' => $staff->id], ['data' => base64_encode(SquarePhoto::from($file))]);
+
+            return $photo->wasRecentlyCreated ? 'added' : 'replaced';
+        }
+
+        $removed = ($details['remove_photo'] ?? false) && StaffPhoto::query()->whereKey($staff->id)->delete() > 0;
+
+        return $removed ? 'removed' : null;
     }
 
     /**
@@ -42,7 +66,9 @@ class UpdateStaff
             'position' => $staff->position,
             'unit' => $staff->unit->name,
             'email' => $staff->email,
+            'official_email' => $staff->official_email,
             'phone' => $staff->phone,
+            'date_of_birth' => $staff->date_of_birth?->toDateString(),
         ];
     }
 }

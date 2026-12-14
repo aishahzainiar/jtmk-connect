@@ -22,8 +22,14 @@ export type StaffDetails = {
     designation: string;
     position: string | null;
     unit_id: number;
+    /** Microsoft 365. */
     email: string | null;
+    /** MyGovUC. */
+    official_email: string | null;
     phone: string | null;
+    date_of_birth: string | null;
+    /** The address of the photo. */
+    photo: string | null;
 };
 
 /** An existing unit, or a new one when it is not in the list yet. */
@@ -205,12 +211,27 @@ export function StaffFields({
                 type="email"
             />
             <TextField
+                name="official_email"
+                defaultValue={staff?.official_email ?? ''}
+                label={t('staff.official_email')}
+                errors={errors}
+                type="email"
+            />
+            <TextField
                 name="phone"
                 defaultValue={staff?.phone ?? ''}
                 label={t('staff.phone')}
                 errors={errors}
                 type="tel"
                 maxLength={30}
+            />
+            <TextField
+                name="date_of_birth"
+                defaultValue={staff?.date_of_birth ?? ''}
+                label={t('staff.date_of_birth')}
+                hint={t('staff.date_of_birth_hint')}
+                errors={errors}
+                type="date"
             />
         </>
     );

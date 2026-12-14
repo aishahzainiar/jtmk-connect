@@ -12,6 +12,21 @@ class UpdateStaffRequest extends StoreStaffRequest
         return $this->user()?->can('update', $this->editing()) ?? false;
     }
 
+    public function rules(): array
+    {
+        return [
+            ...parent::rules(),
+            // The browser makes the photo small first, so these limits are only reached without it.
+            'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:max_width=4096,max_height=4096'],
+            'remove_photo' => ['nullable', 'boolean'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [...parent::messages(), 'photo.*' => __('ui.staff.invalid.photo')];
+    }
+
     protected function editing(): ?Staff
     {
         $staff = $this->route('staff');

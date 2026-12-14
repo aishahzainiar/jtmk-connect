@@ -26,7 +26,8 @@ class SecurityHeaders
         $response->headers->set('Cache-Control', 'no-store, private');
 
         // The Vite dev server needs a websocket and its own origin, so the policy applies to built assets only.
-        if (! Vite::isRunningHot()) {
+        // An uploaded file brings its own, stricter policy.
+        if (! Vite::isRunningHot() && ! $response->headers->has('Content-Security-Policy')) {
             $response->headers->set('Content-Security-Policy', implode('; ', [
                 "default-src 'self'",
                 "script-src 'self' 'nonce-{$nonce}'",

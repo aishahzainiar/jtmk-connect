@@ -36,7 +36,7 @@ export default function AppLayout({
             </a>
             <AppSidebar />
             <SidebarInset className="min-w-0 overflow-x-clip">
-                <header className="sticky top-0 z-10 border-b bg-card pt-[env(safe-area-inset-top)]">
+                <header className="sticky top-0 z-10 border-b bg-card/95 pt-[env(safe-area-inset-top)]">
                     <div className="flex h-16 items-center gap-3 px-4 md:px-6">
                         <LogoMark className="size-8 md:hidden" />
                         <SidebarTrigger className="-ml-2 hidden md:inline-flex md:size-9" />

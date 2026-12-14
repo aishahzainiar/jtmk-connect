@@ -26,6 +26,32 @@ function formatValue(field: string, value: AuditValue): string {
         return t(`roles.${String(value)}`);
     }
 
+    if (field === 'photo') {
+        return t(`staff.photo_change.${String(value)}`);
+    }
+
+    if (field === 'event_type') {
+        return t(`calendar.type.${String(value)}`);
+    }
+
+    if (field === 'announcement_action_for') {
+        return t(`announcements.action_for.${String(value)}`);
+    }
+
+    if (field === 'announcement_type') {
+        return t(`announcements.type.${String(value)}`);
+    }
+
+    if (
+        ['notice_category', 'notice_priority', 'notice_status'].includes(field)
+    ) {
+        return t(`notices.${field.replace('notice_', '')}.${String(value)}`);
+    }
+
+    if (field.endsWith('_visibility') && !field.startsWith('medical')) {
+        return t(`visibility.${String(value)}`);
+    }
+
     if (field === 'medical_leave_visibility') {
         return t(`system.medical_${String(value)}`);
     }

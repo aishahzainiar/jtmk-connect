@@ -100,21 +100,30 @@ export function StatusChart({
                         margin={{ top: 4, right: 0, bottom: 0, left: -20 }}
                         accessibilityLayer={false}
                     >
-                        <CartesianGrid vertical={false} stroke="#e2e8f0" />
+                        <CartesianGrid
+                            vertical={false}
+                            stroke="var(--border)"
+                        />
                         <XAxis
                             dataKey="tick"
                             tickLine={false}
-                            axisLine={{ stroke: '#cbd5e1' }}
-                            tick={{ fill: '#52627a', fontSize: 12 }}
+                            axisLine={{ stroke: 'var(--input)' }}
+                            tick={{
+                                fill: 'var(--muted-foreground)',
+                                fontSize: 12,
+                            }}
                         />
                         <YAxis
                             allowDecimals={false}
                             tickLine={false}
                             axisLine={false}
-                            tick={{ fill: '#52627a', fontSize: 12 }}
+                            tick={{
+                                fill: 'var(--muted-foreground)',
+                                fontSize: 12,
+                            }}
                         />
                         <Tooltip
-                            cursor={{ fill: '#f1f5f9' }}
+                            cursor={{ fill: 'var(--accent)' }}
                             content={<ChartTooltip />}
                             isAnimationActive={false}
                         />
@@ -124,7 +133,7 @@ export function StatusChart({
                                 dataKey={key}
                                 stackId="away"
                                 fill={colour}
-                                stroke="#ffffff"
+                                stroke="var(--card)"
                                 strokeWidth={1}
                                 maxBarSize={24}
                                 radius={

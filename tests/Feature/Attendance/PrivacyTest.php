@@ -25,7 +25,6 @@ dataset('attendance pages', [
 
 it('never sends leave types, leave details, remarks or pending names to staff', function (string $url) {
     $this->actingAs(userWithRole(Role::Staff))->get($url)->assertOk()
-        ->assertSee('STAF SAKIT')
         ->assertDontSee(['Cuti Sakit', 'Cuti Rehat', 'Cuti Kecemasan', 'Butiran klinik', 'Urusan keluarga', 'Catatan sulit', 'STAF MENUNGGU']);
 })->with('attendance pages');
 
@@ -34,6 +33,10 @@ it('never sends private remarks, even to administrators', function (string $url)
         ->assertSee('Cuti Sakit')
         ->assertDontSee('Catatan sulit');
 })->with('attendance pages');
+
+it('shows staff who is away, without the reason', function () {
+    $this->actingAs(userWithRole(Role::Staff))->get(route('attendance.index', ['date' => WORKING_DAY]))->assertSee('STAF SAKIT');
+});
 
 it('does not let staff find medical leave through a filter', function () {
     $this->actingAs(userWithRole(Role::Staff))

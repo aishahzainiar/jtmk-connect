@@ -1,15 +1,16 @@
 import { Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { neon } from '@/lib/colours';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { AttendanceStatus, Category, Visibility } from '@/types';
 
 const tones = {
-    neutral: 'border-slate-300 bg-slate-50 text-slate-700',
-    good: 'border-green-300 bg-green-50 text-green-800',
-    warning: 'border-amber-300 bg-amber-50 text-amber-900',
-    danger: 'border-red-300 bg-red-50 text-red-800',
+    neutral: 'border-violet-300 bg-violet-50 text-violet-900',
+    good: 'border-emerald-300 bg-emerald-50 text-emerald-800',
+    warning: 'border-amber-400 bg-amber-50 text-amber-900',
+    danger: 'border-rose-300 bg-rose-50 text-rose-800',
 };
 
 export type Tone = keyof typeof tones;
@@ -38,7 +39,7 @@ export function CategoryLabel({
         <span className="inline-flex items-center gap-2">
             <span
                 className="size-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: category.colour }}
+                style={{ backgroundColor: neon(category.colour) }}
                 aria-hidden="true"
             />
             {category.name}

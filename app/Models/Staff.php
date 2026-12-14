@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EmploymentStatus;
+use Carbon\CarbonImmutable;
 use Database\Factories\StaffFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -21,14 +22,17 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $designation
  * @property string|null $position
  * @property int $unit_id
- * @property string|null $email
+ * @property string|null $email Microsoft 365
+ * @property string|null $official_email MyGovUC
  * @property string|null $phone
+ * @property CarbonImmutable|null $date_of_birth
  * @property EmploymentStatus $employment_status
- * @property string|null $photo_path
+ * @property string|null $photo_path Not used. See StaffPhoto.
  * @property Unit $unit
  * @property User|null $user
+ * @property StaffPhoto|null $photo
  */
-#[Fillable(['staff_no', 'full_name', 'designation', 'position', 'unit_id', 'email', 'phone', 'employment_status', 'photo_path'])]
+#[Fillable(['staff_no', 'full_name', 'designation', 'position', 'unit_id', 'email', 'official_email', 'phone', 'date_of_birth', 'employment_status', 'photo_path'])]
 class Staff extends Model
 {
     /** @use HasFactory<StaffFactory> */
@@ -43,6 +47,7 @@ class Staff extends Model
     {
         return [
             'employment_status' => EmploymentStatus::class,
+            'date_of_birth' => 'immutable_date:Y-m-d',
         ];
     }
 
@@ -56,6 +61,24 @@ class Staff extends Model
     public function user(): HasOne
     {
         return $this->hasOne(User::class);
+    }
+
+    /** @return HasOne<StaffPhoto, $this> */
+    public function photo(): HasOne
+    {
+        return $this->hasOne(StaffPhoto::class);
+    }
+
+    /** The address changes with the photo, so browsers never show an old one. */
+    public function photoUrl(): ?string
+    {
+        return $this->photo === null ? null : route('staff.photo', ['staff' => $this, 'v' => $this->photo->updated_at?->timestamp], absolute: false);
+    }
+
+    /** @return HasMany<StaffExpertise, $this> */
+    public function expertise(): HasMany
+    {
+        return $this->hasMany(StaffExpertise::class)->orderBy('id');
     }
 
     /** @return HasMany<AttendanceRecord, $this> */

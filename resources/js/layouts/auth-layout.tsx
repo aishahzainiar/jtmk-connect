@@ -20,20 +20,18 @@ export default function AuthLayout({
     useOfflineGuard();
 
     return (
-        <div className="grid min-h-svh grid-rows-[auto_1fr] bg-card lg:grid-cols-[5fr_7fr] lg:grid-rows-1">
-            <div className="flex flex-col justify-between gap-6 bg-navy px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-6 text-white lg:p-12">
+        <div className="grid min-h-svh grid-rows-[auto_1fr] lg:grid-cols-[5fr_7fr] lg:grid-rows-1">
+            <div className="flex flex-col justify-between gap-6 border-b bg-sidebar px-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-6 text-white lg:border-r lg:border-b-0 lg:p-12">
                 <div className="flex items-center gap-3">
                     <LogoMark className="size-11" />
                     <div>
-                        <p className="text-lg font-semibold tracking-tight">
-                            {name}
-                        </p>
+                        <p className="font-display text-lg font-bold">{name}</p>
                         <p className="text-sm text-sidebar-foreground">
                             JTMK, Politeknik Sultan Idris Shah
                         </p>
                     </div>
                 </div>
-                <p className="hidden max-w-[16ch] text-4xl leading-tight font-semibold tracking-tight text-balance lg:block">
+                <p className="neon-split hidden max-w-[16ch] font-display text-5xl leading-tight font-bold text-balance lg:block">
                     {t('tagline')}
                 </p>
             </div>

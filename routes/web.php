@@ -1,16 +1,28 @@
 <?php
 
 use App\Http\Controllers\AdministrationController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuditController;
+use App\Http\Controllers\CalendarEventController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\InfoArticleController;
 use App\Http\Controllers\InformationController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\UserController;
+use App\Models\Announcement;
+use App\Models\CalendarEvent;
+use App\Models\Contact;
+use App\Models\Document;
+use App\Models\InfoArticle;
 use App\Models\Invitation;
+use App\Models\Notice;
 use App\Models\Staff;
 use Illuminate\Support\Facades\Route;
 
@@ -26,14 +38,42 @@ Route::middleware(['guest', 'throttle:20,1'])->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
     Route::get('staff', [StaffController::class, 'index'])->middleware('can:staff.view')->name('staff.index');
+    Route::get('experts', [StaffController::class, 'experts'])->middleware('can:staff.view')->name('staff.experts');
+    Route::inertia('facilities', 'facilities')->middleware('can:dashboard.view')->name('facilities');
     Route::post('staff', [StaffController::class, 'store'])->middleware(['can:create,'.Staff::class, 'throttle:30,1'])->name('staff.store');
     Route::put('staff/{staff}', [StaffController::class, 'update'])->whereNumber('staff')->middleware(['can:update,staff', 'throttle:30,1'])->name('staff.update');
+    Route::get('staff/{staff}/photo', [StaffController::class, 'photo'])->whereNumber('staff')->middleware('can:view,staff')->name('staff.photo');
     Route::delete('staff/{staff}', [StaffController::class, 'destroy'])->whereNumber('staff')->middleware(['can:delete,staff', 'throttle:30,1'])->name('staff.destroy');
     Route::get('attendance', AttendanceController::class)->middleware('can:attendance.view')->name('attendance.index');
     Route::get('information', [InformationController::class, 'hub'])->middleware('can:info.view')->name('info.index');
+    Route::get('information/documents/{document}/view', [DocumentController::class, 'view'])->whereNumber('document')->middleware('can:view,document')->name('info.documents.view');
+    Route::get('information/documents/{document}/download', [DocumentController::class, 'download'])->whereNumber('document')->middleware('can:download,document')->name('info.documents.download');
+    Route::prefix('information')->name('info.')->middleware('throttle:30,1')->group(function () {
+        Route::post('articles', [InfoArticleController::class, 'store'])->middleware('can:create,'.InfoArticle::class)->name('articles.store');
+        Route::put('articles/{article}', [InfoArticleController::class, 'update'])->whereNumber('article')->middleware('can:update,article')->name('articles.update');
+        Route::delete('articles/{article}', [InfoArticleController::class, 'destroy'])->whereNumber('article')->middleware('can:delete,article')->name('articles.destroy');
+        Route::post('documents', [DocumentController::class, 'store'])->middleware('can:create,'.Document::class)->name('documents.store');
+        Route::put('documents/{document}', [DocumentController::class, 'update'])->whereNumber('document')->middleware('can:update,document')->name('documents.update');
+        Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->whereNumber('document')->middleware('can:delete,document')->name('documents.destroy');
+        Route::post('contacts', [ContactController::class, 'store'])->middleware('can:create,'.Contact::class)->name('contacts.store');
+        Route::put('contacts/{contact}', [ContactController::class, 'update'])->whereNumber('contact')->middleware('can:update,contact')->name('contacts.update');
+        Route::delete('contacts/{contact}', [ContactController::class, 'destroy'])->whereNumber('contact')->middleware('can:delete,contact')->name('contacts.destroy');
+    });
     Route::get('notices', [InformationController::class, 'notices'])->middleware('can:notices.view')->name('notices.index');
+    Route::post('notices', [NoticeController::class, 'store'])->middleware(['can:create,'.Notice::class, 'throttle:30,1'])->name('notices.store');
+    Route::put('notices/{notice}', [NoticeController::class, 'update'])->whereNumber('notice')->middleware(['can:update,notice', 'throttle:30,1'])->name('notices.update');
+    Route::patch('notices/{notice}/publish', [NoticeController::class, 'publish'])->whereNumber('notice')->middleware(['can:publish,notice', 'throttle:30,1'])->name('notices.publish');
+    Route::delete('notices/{notice}', [NoticeController::class, 'destroy'])->whereNumber('notice')->middleware(['can:delete,notice', 'throttle:30,1'])->name('notices.destroy');
     Route::get('calendar', [InformationController::class, 'calendar'])->middleware('can:calendar.view')->name('calendar.index');
+    Route::post('calendar', [CalendarEventController::class, 'store'])->middleware(['can:create,'.CalendarEvent::class, 'throttle:30,1'])->name('calendar.store');
+    Route::put('calendar/{event}', [CalendarEventController::class, 'update'])->whereNumber('event')->middleware(['can:update,event', 'throttle:30,1'])->name('calendar.update');
+    Route::delete('calendar/{event}', [CalendarEventController::class, 'destroy'])->whereNumber('event')->middleware(['can:delete,event', 'throttle:30,1'])->name('calendar.destroy');
     Route::get('announcements', [AdministrationController::class, 'announcements'])->middleware('can:announcements.view')->name('announcements.index');
+    Route::post('announcements', [AnnouncementController::class, 'store'])->middleware(['can:create,'.Announcement::class, 'throttle:30,1'])->name('announcements.store');
+    // Every signed-in user: staff open it from a link in WhatsApp.
+    Route::get('announcements/files/{file}', [AnnouncementController::class, 'file'])->name('announcements.file');
+    Route::put('announcements/{announcement}', [AnnouncementController::class, 'update'])->whereNumber('announcement')->middleware(['can:update,announcement', 'throttle:30,1'])->name('announcements.update');
+    Route::delete('announcements/{announcement}', [AnnouncementController::class, 'destroy'])->whereNumber('announcement')->middleware(['can:delete,announcement', 'throttle:30,1'])->name('announcements.destroy');
     Route::get('reports', [AdministrationController::class, 'reports'])->middleware('can:reports.view')->name('reports.index');
     Route::get('users', [UserController::class, 'index'])->middleware('can:users.view')->name('users.index');
     Route::get('users/{user}', [UserController::class, 'show'])->whereNumber('user')->middleware('can:view,user')->name('users.show');

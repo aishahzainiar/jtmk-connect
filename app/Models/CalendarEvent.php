@@ -41,6 +41,17 @@ class CalendarEvent extends Model
 
     public const string PUBLIC_HOLIDAY = 'public_holiday';
 
+    /** In the order of the form. Each one needs a label in lang/{ms,en}/ui.php under calendar.type. */
+    public const array TYPES = ['meeting', 'programme', 'deadline', 'academic', 'important_date', self::PUBLIC_HOLIDAY];
+
+    /** Null when the event lasts until the end of the day. */
+    public function endTime(): ?string
+    {
+        $time = $this->end_at->format('H:i');
+
+        return $this->is_all_day || $time === '23:59' ? null : $time;
+    }
+
     /**
      * Only rows whose visibility level the user may see.
      *

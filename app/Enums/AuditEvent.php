@@ -27,5 +27,18 @@ enum AuditEvent: string
     case StaffUpdated = 'staff_updated';
     case StaffDeleted = 'staff_deleted';
     case StaffLinked = 'staff_linked';
+    case EventCreated = 'event_created';
+    case EventUpdated = 'event_updated';
+    case EventDeleted = 'event_deleted';
+    case AnnouncementCreated = 'announcement_created';
+    case AnnouncementUpdated = 'announcement_updated';
+    case AnnouncementDeleted = 'announcement_deleted';
+    case NoticeCreated = 'notice_created';
+    case NoticeUpdated = 'notice_updated';
+    case NoticePublished = 'notice_published';
+    case NoticeDeleted = 'notice_deleted';
+    case InfoCreated = 'info_created';
+    case InfoUpdated = 'info_updated';
+    case InfoDeleted = 'info_deleted';
     case SettingsUpdated = 'settings_updated';
 }

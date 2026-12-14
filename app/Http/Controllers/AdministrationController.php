@@ -6,28 +6,46 @@ use App\Enums\CategoryKind;
 use App\Enums\DayStatus;
 use App\Http\Requests\AttendanceFilterRequest;
 use App\Models\Announcement;
+use App\Models\AnnouncementFile;
 use App\Models\AnnouncementTemplate;
 use App\Models\AttendanceCategory;
+use App\Models\Staff;
 use App\Services\Attendance\StaffStatusCalculator;
 use App\Services\Attendance\WorkingDays;
+use App\Support\DocumentFiles;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Number;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Read-only administrative views. Their actions arrive in Phases 5 and 7.
+ * Administrative views. Announcements are changed by AnnouncementController.
  */
 class AdministrationController extends Controller
 {
     public function announcements(): Response
     {
         return Inertia::render('announcements/index', [
-            'announcements' => Announcement::query()->with('author')->latest('announcement_date')->latest('id')->paginate(15)
+            'announcements' => Announcement::query()->with(['author', 'files', 'staff'])->latest('announcement_date')->latest('id')->paginate(15)
                 ->through(fn (Announcement $item): array => [
-                    'title' => $item->title, 'type' => $item->type, 'date' => $item->announcement_date->toDateString(),
-                    'status' => $item->status->value, 'author' => $item->author?->name,
+                    'id' => $item->id, 'title' => $item->title, 'type' => $item->type, 'date' => $item->announcement_date->toDateString(),
+                    'body' => $item->body, 'author' => $item->author?->name, 'action_for' => $item->action_for,
+                    'staff' => $item->staff->map(fn (Staff $person): array => ['id' => $person->id, 'name' => $person->full_name]),
+                    'files' => $item->files->map(fn (AnnouncementFile $file): array => [
+                        'id' => $file->id, 'name' => $file->original_name, 'size' => Number::fileSize($file->size_bytes), 'url' => route('announcements.file', $file),
+                    ]),
                 ]),
             'templates' => AnnouncementTemplate::query()->orderBy('id')->get(['name', 'heading', 'body', 'is_default']),
+            'options' => [
+                'types' => Announcement::TYPES,
+                'today' => CarbonImmutable::today()->toDateString(),
+                'action_for' => Announcement::ACTION_FOR,
+                'staff' => Staff::query()->active()->orderBy('full_name')->get(['id', 'full_name'])
+                    ->map(fn (Staff $person): array => ['id' => $person->id, 'name' => $person->full_name]),
+                'extensions' => DocumentFiles::EXTENSIONS,
+                'max_files' => Announcement::MAX_FILES,
+                'max_kilobytes' => DocumentFiles::MAX_KILOBYTES,
+            ],
         ]);
     }
 

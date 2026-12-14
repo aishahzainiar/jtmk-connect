@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 
 export function RequiredMark() {
     return (
-        <span aria-hidden="true" className="text-destructive">
+        <span aria-hidden="true" className="text-danger">
             *
         </span>
     );

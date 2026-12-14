@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 /**
  * @property int $id
  * @property string $name
+ * @property int|null $info_category_id
  * @property string|null $phone
  * @property string|null $extension
  * @property string|null $email

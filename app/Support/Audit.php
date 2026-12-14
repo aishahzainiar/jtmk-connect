@@ -3,7 +3,13 @@
 namespace App\Support;
 
 use App\Enums\AuditEvent;
+use App\Models\Announcement;
+use App\Models\CalendarEvent;
+use App\Models\Contact;
+use App\Models\Document;
+use App\Models\InfoArticle;
 use App\Models\Invitation;
+use App\Models\Notice;
 use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +31,8 @@ class Audit
             $subject instanceof User => $subject->name,
             $subject instanceof Invitation => $subject->email,
             $subject instanceof Staff => $subject->full_name,
+            $subject instanceof CalendarEvent, $subject instanceof Announcement, $subject instanceof Notice, $subject instanceof InfoArticle, $subject instanceof Document => $subject->title,
+            $subject instanceof Contact => $subject->name,
             default => null,
         };
 

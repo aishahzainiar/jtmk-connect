@@ -27,6 +27,11 @@ class AnnouncementPolicy
         return $user->can('announcements.update');
     }
 
+    public function delete(User $user, Announcement $announcement): bool
+    {
+        return $user->can('announcements.update');
+    }
+
     public function share(User $user, Announcement $announcement): bool
     {
         return $user->can('announcements.share');

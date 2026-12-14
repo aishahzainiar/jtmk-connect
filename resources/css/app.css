@@ -2,6 +2,26 @@
 @import 'tw-animate-css';
 @import '@fontsource-variable/inter';
 
+/* Chakra Petch, for headings and buttons. See resources/fonts/LICENSE. */
+@font-face {
+    font-family: 'Chakra Petch';
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/chakra-petch-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Chakra Petch';
+    font-weight: 600;
+    font-display: swap;
+    src: url('../fonts/chakra-petch-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Chakra Petch';
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/chakra-petch-latin-700-normal.woff2') format('woff2');
+}
+
 @source '../views';
 
 @custom-variant dark (&:is(.dark *));
@@ -10,6 +30,7 @@
     --font-sans:
         'Inter Variable', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+    --font-display: 'Chakra Petch', 'Inter Variable', ui-sans-serif, sans-serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -31,6 +52,8 @@
     --color-accent-foreground: var(--accent-foreground);
     --color-destructive: var(--destructive);
     --color-destructive-foreground: var(--destructive-foreground);
+    --color-danger: var(--danger);
+    --color-magenta: var(--magenta);
     --color-warning: var(--warning);
     --color-warning-soft: var(--warning-soft);
     --color-border: var(--border);
@@ -48,62 +71,54 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Soft cream pages beside a dark neon sidebar. Violet is for what can be pressed, and magenta for accents and focus. */
 :root {
-    /* PURPLE BRAND COLORS */
-    --navy: #32105a;
-    --teal: #7c3aed;
+    color-scheme: light;
 
-    /* MAIN BACKGROUND */
-    --background: #faf7ff;
-    --foreground: #241638;
+    --background: #fbf4e4;
+    --foreground: #2a1a3f;
 
-    /* CARDS */
-    --card: #ffffff;
-    --card-foreground: #241638;
+    /* Headings */
+    --navy: #260c4d;
+    /* Bars */
+    --teal: #0d9488;
 
-    /* POPOVER */
-    --popover: #ffffff;
-    --popover-foreground: #241638;
+    --card: #fffdf7;
+    --card-foreground: #2a1a3f;
+    --popover: #fffdf7;
+    --popover-foreground: #2a1a3f;
 
-    /* PRIMARY PURPLE */
-    --primary: #7c3aed;
+    --primary: #6a1bd1;
     --primary-foreground: #ffffff;
+    --secondary: #f1e4f7;
+    --secondary-foreground: #4a1390;
+    --muted: #f5ecda;
+    --muted-foreground: #6b5b78;
+    --accent: #f0e3f8;
+    --accent-foreground: #5a14b4;
 
-    /* SECONDARY */
-    --secondary: #f3e8ff;
-    --secondary-foreground: #581c87;
-
-    /* MUTED */
-    --muted: #f5f0fc;
-    --muted-foreground: #756586;
-
-    /* ACCENT */
-    --accent: #ede3ff;
-    --accent-foreground: #6d28d9;
-
-    /* STATUS */
-    --destructive: #b91c1c;
+    --destructive: #c2185b;
     --destructive-foreground: #ffffff;
+    /* Red text */
+    --danger: #b3154f;
+    --warning: #8a4b08;
+    --warning-soft: #fff0cc;
 
-    --warning: #92400e;
-    --warning-soft: #fffbeb;
-
-    /* BORDERS & INPUTS */
-    --border: #e5d8f5;
-    --input: #d8c7ee;
-    --ring: #8b5cf6;
+    --border: #e6d8bf;
+    --input: #9c84b4;
+    --ring: #c4149f;
+    --magenta: #c4149f;
 
     --radius: 0.625rem;
 
-    /* PURPLE SIDEBAR */
-    --sidebar: #32105a;
-    --sidebar-foreground: #f3e8ff;
-    --sidebar-primary: #a78bfa;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #4c1d75;
+    --sidebar: #10081f;
+    --sidebar-foreground: #c9bdec;
+    --sidebar-primary: #21e6f7;
+    --sidebar-primary-foreground: #08111f;
+    --sidebar-accent: #24144a;
     --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #573477;
-    --sidebar-ring: #c4b5fd;
+    --sidebar-border: #3a2468;
+    --sidebar-ring: #ff4fd8;
 }
 
 @layer base {
@@ -115,10 +130,16 @@
         @apply bg-background text-foreground;
     }
 
+    h1,
+    h2 {
+        font-family: var(--font-display);
+    }
+
     /* Loading screen */
     #app:empty {
         min-height: 100svh;
-        background: var(--navy) url('/Logo.png') center / 72px no-repeat;
+        background: var(--background) url('/favicon.svg') center / 80px
+            no-repeat;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -129,5 +150,79 @@
             animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
         }
+    }
+}
+
+/* A faint grid with light from two corners, behind every page. */
+body,
+[data-slot='sidebar-inset'] {
+    background-image:
+        radial-gradient(
+            60rem 34rem at 100% 0%,
+            rgb(255 61 219 / 0.09),
+            transparent 70%
+        ),
+        radial-gradient(
+            52rem 34rem at 0% 100%,
+            rgb(33 200 225 / 0.1),
+            transparent 70%
+        ),
+        linear-gradient(rgb(120 70 170 / 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(120 70 170 / 0.06) 1px, transparent 1px);
+    background-size:
+        auto,
+        auto,
+        44px 44px,
+        44px 44px;
+    background-attachment: fixed;
+}
+
+/* Two cut corners. Browsers without corner-shape draw them round. */
+.rounded-lg.border,
+[data-slot='dialog-content'] {
+    border-radius: 14px 3px;
+    corner-shape: bevel;
+}
+
+[data-slot='button']:not(.rounded-full) {
+    border-radius: 9px 2px;
+    corner-shape: bevel;
+    font-family: var(--font-display);
+    font-weight: 600;
+}
+
+[data-slot='button'].bg-primary:hover {
+    box-shadow: 0 0 22px -4px var(--primary);
+}
+
+[data-slot='dialog-content'] {
+    border-color: var(--input);
+    box-shadow:
+        0 0 50px -22px var(--magenta),
+        0 24px 60px rgb(38 12 77 / 0.3);
+}
+
+/* Colours printed slightly apart, like a bad signal. Only for the one large heading of a page. */
+.neon-split {
+    text-shadow:
+        1.5px 0 rgb(255 61 219 / 0.75),
+        -1.5px 0 rgb(33 230 247 / 0.65);
+}
+
+.neon-number {
+    font-family: var(--font-display);
+    color: var(--primary);
+    text-shadow: 2px 0 rgb(33 230 247 / 0.55);
+}
+
+@media (forced-colors: active), print {
+    body,
+    [data-slot='sidebar-inset'] {
+        background-image: none;
+    }
+
+    .neon-split,
+    .neon-number {
+        text-shadow: none;
     }
 }

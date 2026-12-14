@@ -24,6 +24,8 @@ class AttendanceCategorySeeder extends Seeder
             ['UR', 'Urusan Rasmi', $movement, '#0F766E', 'briefcase', 21, false, false, true, '💼'],
             ['BL', 'Bertugas di Luar', $movement, '#A16207', 'map-pin', 22, false, false, true, '📍'],
             ['LL', 'Lain-lain', $movement, '#475569', 'circle-ellipsis', 30, false, false, false, null],
+            ['CTR', 'Cuti Tanpa Rekod', $leave, '#BE185D', 'file-x', 13, false, true, true, '📄'],
+            ['CG', 'Cuti Gantian', $leave, '#0369A1', 'repeat', 14, false, true, true, '🔄'],
         ];
 
         foreach ($rows as $order => [$code, $name, $kind, $colour, $icon, $priority, $sensitive, $exclusive, $whatsapp, $decoration]) {
