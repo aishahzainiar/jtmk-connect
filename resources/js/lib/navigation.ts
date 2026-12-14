@@ -5,6 +5,7 @@ import {
     CalendarDays,
     ClipboardCheck,
     Download,
+    FileCheck2,
     FolderOpen,
     GraduationCap,
     LayoutDashboard,
@@ -21,6 +22,7 @@ import { t } from '@/lib/i18n';
 import { dashboard, facilities, install } from '@/routes';
 import announcements from '@/routes/announcements';
 import attendance from '@/routes/attendance';
+import attendanceReports from '@/routes/attendance-reports';
 import audit from '@/routes/audit';
 import calendar from '@/routes/calendar';
 import info from '@/routes/info';
@@ -76,6 +78,12 @@ const groups: { title: string; items: NavItem[] }[] = [
             item('notices', notices.index(), Pin, 'notices.view'),
             item('information', info.index(), Library, 'info.view'),
             item('links', links.index(), FolderOpen, 'info.view'),
+            item(
+                'attendance_reports',
+                attendanceReports.index(),
+                FileCheck2,
+                'attendance.view',
+            ),
         ],
     },
     {

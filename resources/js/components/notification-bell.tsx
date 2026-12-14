@@ -12,11 +12,13 @@ import {
 import { useNotifications } from '@/hooks/use-notifications';
 import { t } from '@/lib/i18n';
 import attendance from '@/routes/attendance';
+import attendanceReports from '@/routes/attendance-reports';
 import notices from '@/routes/notices';
 import { index, open, read } from '@/routes/notifications';
 
 export function NotificationBell() {
-    const { unread, waiting, waiting_attendance, latest } = useNotifications();
+    const { unread, waiting, waiting_attendance, waiting_reports, latest } =
+        useNotifications();
     const tasks = [
         {
             text: 'notifications.waiting',
@@ -27,6 +29,11 @@ export function NotificationBell() {
             text: 'notifications.waiting_attendance',
             count: waiting_attendance,
             href: attendance.index(),
+        },
+        {
+            text: 'notifications.waiting_reports',
+            count: waiting_reports,
+            href: attendanceReports.index(),
         },
     ].filter(({ count }) => count > 0);
 

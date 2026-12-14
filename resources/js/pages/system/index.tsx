@@ -31,13 +31,16 @@ type Props = {
         whatsapp_merge_leave: boolean;
         /** ISO weekdays: 1 is Monday and 7 is Sunday. */
         working_days: number[];
+        /** Who signs attendance reports, or 0 for nobody. */
+        head_staff_id: number;
     };
+    staff: { id: number; name: string }[];
     categories: Category[];
 };
 
 const yesNo = (value: boolean) => t(value ? 'common.yes' : 'common.no');
 
-function SettingsForm({ settings }: Pick<Props, 'settings'>) {
+function SettingsForm({ settings, staff }: Pick<Props, 'settings' | 'staff'>) {
     return (
         <Form
             {...system.update.form()}
@@ -58,6 +61,31 @@ function SettingsForm({ settings }: Pick<Props, 'settings'>) {
                             defaultValue={settings.department_name}
                         />
                         <InputError message={errors.department_name} />
+                    </div>
+                    <div className="grid gap-2">
+                        <Label htmlFor="head_staff_id">
+                            {t('system.head')}
+                        </Label>
+                        <NativeSelect
+                            id="head_staff_id"
+                            name="head_staff_id"
+                            defaultValue={settings.head_staff_id || ''}
+                            aria-describedby="head_staff_id_hint"
+                        >
+                            <option value="">{t('common.none')}</option>
+                            {staff.map((person) => (
+                                <option key={person.id} value={person.id}>
+                                    {person.name}
+                                </option>
+                            ))}
+                        </NativeSelect>
+                        <p
+                            id="head_staff_id_hint"
+                            className="text-sm text-muted-foreground"
+                        >
+                            {t('system.head_hint')}
+                        </p>
+                        <InputError message={errors.head_staff_id} />
                     </div>
                     <fieldset
                         className="grid gap-2"
@@ -150,12 +178,12 @@ function SettingsForm({ settings }: Pick<Props, 'settings'>) {
     );
 }
 
-export default function SystemIndex({ settings, categories }: Props) {
+export default function SystemIndex({ settings, staff, categories }: Props) {
     return (
         <div className="space-y-8">
             <Head title={t('nav.system')} />
             <Section title={t('system.general')}>
-                <SettingsForm settings={settings} />
+                <SettingsForm settings={settings} staff={staff} />
             </Section>
             <Section title={t('system.categories')}>
                 <DataTable

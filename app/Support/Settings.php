@@ -24,6 +24,8 @@ class Settings
         'medical_leave_visibility' => self::MEDICAL_GENERIC,
         'whatsapp_merge_leave' => true,
         'working_days' => [1, 2, 3, 4, 5],
+        // The staff record of the person who signs attendance reports, or 0 for nobody.
+        'head_staff_id' => 0,
     ];
 
     public function get(string $key): mixed

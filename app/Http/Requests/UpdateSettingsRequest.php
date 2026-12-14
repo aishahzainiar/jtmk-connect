@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\EmploymentStatus;
 use App\Support\Settings;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +27,7 @@ class UpdateSettingsRequest extends FormRequest
             'whatsapp_merge_leave' => ['required', 'boolean'],
             'working_days' => ['required', 'array', 'min:1'],
             'working_days.*' => ['integer', 'between:1,7', 'distinct'],
+            'head_staff_id' => ['nullable', 'integer', Rule::exists('staff', 'id')->where(fn (Builder $q) => $q->where('employment_status', EmploymentStatus::Active->value)->whereNull('deleted_at'))],
         ];
     }
 
@@ -42,6 +45,7 @@ class UpdateSettingsRequest extends FormRequest
             'medical_leave_visibility' => $this->validated('medical_leave_visibility'),
             'whatsapp_merge_leave' => $this->boolean('whatsapp_merge_leave'),
             'working_days' => $days,
+            'head_staff_id' => (int) $this->validated('head_staff_id'),
         ];
     }
 }

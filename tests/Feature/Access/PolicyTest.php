@@ -9,6 +9,7 @@ use App\Enums\Visibility;
 use App\Models\Announcement;
 use App\Models\AnnouncementTemplate;
 use App\Models\AttendanceRecord;
+use App\Models\AttendanceReport;
 use App\Models\CalendarEvent;
 use App\Models\Contact;
 use App\Models\Document;
@@ -34,6 +35,8 @@ function accessMatrix(): array
         [new Staff(['employment_status' => EmploymentStatus::Active]), $managed(['updateProfile' => ADMINS, 'restore' => ADMINS, 'export' => ADMINS])],
         [new AttendanceRecord(['status' => RecordStatus::Confirmed]), $managed(['create' => EVERYONE, 'update' => OWNERS, 'delete' => OWNERS])],
         [new AttendanceRecord(['status' => RecordStatus::Pending]), $managed(['view' => OWNERS, 'create' => EVERYONE, 'update' => OWNERS, 'delete' => OWNERS, 'verify' => OWNERS])],
+        // Only the head of department signs, and that is a person and not a role. See AttendanceReportTest.
+        [new AttendanceReport, ['viewAny' => EVERYONE, 'viewEvery' => ADMINS, 'view' => ADMINS, 'create' => EVERYONE, 'update' => OWNERS, 'delete' => OWNERS, 'sign' => []]],
         [new Announcement(['status' => AnnouncementStatus::Draft]), ['viewAny' => ADMINS, 'view' => ADMINS, 'create' => ADMINS, 'update' => ADMINS, 'delete' => ADMINS, 'share' => ADMINS]],
         [new AnnouncementTemplate, ['viewAny' => ADMINS, 'create' => ADMINS, 'update' => ADMINS, 'delete' => ADMINS]],
         [new Document($public), $managed(['download' => EVERYONE])],

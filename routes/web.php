@@ -4,6 +4,7 @@ use App\Http\Controllers\AdministrationController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceRecordController;
+use App\Http\Controllers\AttendanceReportController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\CalendarEventController;
 use App\Http\Controllers\ContactController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\StaffProfileController;
 use App\Http\Controllers\UserController;
 use App\Models\Announcement;
 use App\Models\AttendanceRecord;
+use App\Models\AttendanceReport;
 use App\Models\CalendarEvent;
 use App\Models\Contact;
 use App\Models\Document;
@@ -59,6 +61,16 @@ Route::middleware('auth')->group(function () {
     Route::put('attendance/{record}', [AttendanceRecordController::class, 'update'])->whereNumber('record')->middleware(['can:update,record', 'throttle:30,1'])->name('attendance.update');
     Route::patch('attendance/{record}/verify', [AttendanceRecordController::class, 'verify'])->whereNumber('record')->middleware(['can:verify,record', 'throttle:30,1'])->name('attendance.verify');
     Route::delete('attendance/{record}', [AttendanceRecordController::class, 'destroy'])->whereNumber('record')->middleware(['can:delete,record', 'throttle:30,1'])->name('attendance.destroy');
+    Route::prefix('attendance-reports')->name('attendance-reports.')->group(function () {
+        Route::get('/', [AttendanceReportController::class, 'index'])->middleware('can:viewAny,'.AttendanceReport::class)->name('index');
+        Route::post('/', [AttendanceReportController::class, 'store'])->middleware(['can:create,'.AttendanceReport::class, 'throttle:30,1'])->name('store');
+        Route::put('{report}', [AttendanceReportController::class, 'update'])->whereNumber('report')->middleware(['can:update,report', 'throttle:30,1'])->name('update');
+        Route::delete('{report}', [AttendanceReportController::class, 'destroy'])->whereNumber('report')->middleware(['can:delete,report', 'throttle:30,1'])->name('destroy');
+        Route::get('{report}/view', [AttendanceReportController::class, 'view'])->whereNumber('report')->middleware('can:view,report')->name('view');
+        Route::get('{report}/download', [AttendanceReportController::class, 'download'])->whereNumber('report')->middleware('can:view,report')->name('download');
+        // The limit also stops somebody who tries passwords.
+        Route::post('{report}/sign', [AttendanceReportController::class, 'sign'])->whereNumber('report')->middleware(['can:sign,report', 'throttle:10,1'])->name('sign');
+    });
     Route::get('information', [InformationController::class, 'hub'])->middleware('can:info.view')->name('info.index');
     Route::get('information/documents/{document}/view', [DocumentController::class, 'view'])->whereNumber('document')->middleware('can:view,document')->name('info.documents.view');
     Route::get('information/documents/{document}/download', [DocumentController::class, 'download'])->whereNumber('document')->middleware('can:download,document')->name('info.documents.download');

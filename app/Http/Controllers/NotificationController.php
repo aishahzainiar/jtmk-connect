@@ -56,6 +56,7 @@ class NotificationController extends Controller
 
         return match ($item->type) {
             UserNotification::ACTION_REQUIRED, UserNotification::NOTICE_REFUSED, UserNotification::ATTENDANCE_REFUSED => to_route('notifications.index'),
+            UserNotification::REPORT_WAITING, UserNotification::REPORT_SIGNED => to_route('attendance-reports.index'),
             UserNotification::ATTENDANCE_WAITING => to_route('attendance.index'),
             // The list shows one day, so go to the day of the record.
             UserNotification::ATTENDANCE_VERIFIED => to_route('attendance.index', array_filter(['date' => AttendanceRecord::query()->find($item->subject_id)?->start_date->toDateString()])),

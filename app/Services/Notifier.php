@@ -6,6 +6,7 @@ use App\Enums\PublicationStatus;
 use App\Enums\RecordStatus;
 use App\Models\Announcement;
 use App\Models\AttendanceRecord;
+use App\Models\AttendanceReport;
 use App\Models\Notice;
 use App\Models\User;
 use App\Models\UserNotification;
@@ -90,10 +91,28 @@ class Notifier
         }
     }
 
+    /** For a new report, and after a change that needs a new signature. */
+    public function reportWaiting(AttendanceReport $report): void
+    {
+        $this->reportDeleted($report);
+        $this->send(UserNotification::REPORT_WAITING, $report->id, $report->label(), $this->users()->filter(fn (User $user): bool => $user->can('sign', $report)));
+    }
+
+    public function reportSigned(AttendanceReport $report): void
+    {
+        $this->reportDeleted($report);
+        $this->send(UserNotification::REPORT_SIGNED, $report->id, $report->label(), $this->users()->filter(fn (User $user): bool => $user->staff_id === $report->staff_id || $user->id === $report->uploaded_by));
+    }
+
+    public function reportDeleted(AttendanceReport $report): void
+    {
+        $this->forget($report->id, [UserNotification::REPORT_WAITING, UserNotification::REPORT_SIGNED]);
+    }
+
     /**
      * What the bell shows.
      *
-     * @return array{unread: int, waiting: int, waiting_attendance: int, latest: list<array<string, mixed>>}
+     * @return array{unread: int, waiting: int, waiting_attendance: int, waiting_reports: int, latest: list<array<string, mixed>>}
      */
     public function summaryFor(User $user): array
     {
@@ -105,6 +124,8 @@ class Notifier
             'waiting' => $user->can('notices.manage') ? Notice::query()->visibleTo($user)->where('status', PublicationStatus::Draft)->count() : 0,
             // Attendance records that this user can verify.
             'waiting_attendance' => $user->can('attendance.verify') ? AttendanceRecord::query()->waiting()->count() : 0,
+            // Attendance reports that this user can sign.
+            'waiting_reports' => $user->can('sign', new AttendanceReport) ? AttendanceReport::query()->whereNull('signed_at')->count() : 0,
             'latest' => array_values($mine()->latest('id')->limit(self::LATEST)->get()->map(fn (UserNotification $item): array => $item->summary())->all()),
         ];
     }

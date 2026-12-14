@@ -44,7 +44,9 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         const urlString = toUrl(urlToCheck);
 
         const comparePath = (path: string): boolean =>
-            startsWith ? urlToCompare.startsWith(path) : path === urlToCompare;
+            path === urlToCompare ||
+            // With the slash, /attendance is not the parent of /attendance-reports.
+            (startsWith && urlToCompare.startsWith(`${path}/`));
 
         if (!urlString.startsWith('http')) {
             return comparePath(urlString);

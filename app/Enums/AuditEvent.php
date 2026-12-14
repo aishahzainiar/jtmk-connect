@@ -48,6 +48,10 @@ enum AuditEvent: string
     case LinkCreated = 'link_created';
     case LinkUpdated = 'link_updated';
     case LinkDeleted = 'link_deleted';
+    case ReportCreated = 'report_created';
+    case ReportUpdated = 'report_updated';
+    case ReportSigned = 'report_signed';
+    case ReportDeleted = 'report_deleted';
     case RoomUpdated = 'room_updated';
     case SettingsUpdated = 'settings_updated';
 }

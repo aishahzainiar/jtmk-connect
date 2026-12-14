@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\AuditEvent;
 use App\Models\Announcement;
 use App\Models\AttendanceRecord;
+use App\Models\AttendanceReport;
 use App\Models\CalendarEvent;
 use App\Models\Contact;
 use App\Models\Document;
@@ -35,6 +36,7 @@ class Audit
             $subject instanceof Invitation => $subject->email,
             $subject instanceof Staff => $subject->full_name,
             $subject instanceof CalendarEvent, $subject instanceof Announcement, $subject instanceof Notice, $subject instanceof InfoArticle, $subject instanceof Document, $subject instanceof DocumentLink => $subject->title,
+            $subject instanceof AttendanceReport => $subject->label(),
             $subject instanceof AttendanceRecord => $subject->staff->full_name,
             $subject instanceof Contact, $subject instanceof Room => $subject->name,
             default => null,

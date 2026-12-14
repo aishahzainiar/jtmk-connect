@@ -23,10 +23,15 @@ function NavLink({ item }: { item: NavItem }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const { setOpenMobile } = useSidebar();
     const active = isCurrentOrParentUrl(item.href);
-    const { waiting, waiting_attendance } = usePage().props.notifications;
+    const { waiting, waiting_attendance, waiting_reports } =
+        usePage().props.notifications;
     // What this user still has to approve there.
     const count =
-        { notices: waiting, attendance: waiting_attendance }[item.key] ?? 0;
+        {
+            notices: waiting,
+            attendance: waiting_attendance,
+            attendance_reports: waiting_reports,
+        }[item.key] ?? 0;
 
     return (
         <SidebarMenuItem>
