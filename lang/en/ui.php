@@ -228,7 +228,7 @@ return [
         'changed' => 'This report was changed. Load the page again and check the new file.',
         'no_head' => 'No Head of Department was chosen, so nobody can sign reports. Choose one in', 'no_account' => ':name (Head of Department) has no active account yet, so reports cannot be signed. Add an account and link it to this staff record.',
         'sign' => 'Sign', 'sign_title' => 'Sign report: :name',
-        'sign_description' => 'Your signature, name, position and the date are placed in the bottom right corner of the last page.',
+        'sign_description' => 'Your signature, name, position and the date are placed in the bottom right corner of every page.',
         'read_first' => 'Read the report first', 'signature' => 'Your signature', 'pad' => 'Area to draw your signature. You can also choose a picture of it.',
         'clear' => 'Clear', 'use_picture' => 'Use a picture of my signature', 'picture_failed' => 'This picture cannot be opened. Choose a PNG or JPG.',
         'no_signature' => 'Draw your signature or choose a picture of it.', 'unreadable' => 'This report cannot be signed. The file may be damaged or locked. Ask for a new PDF.',

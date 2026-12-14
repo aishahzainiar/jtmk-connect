@@ -4,6 +4,7 @@ import {
     rgb,
     StandardFonts,
     type PDFFont,
+    type PDFImage,
     type PDFPage,
 } from 'pdf-lib';
 
@@ -56,18 +57,13 @@ function viewOf(page: PDFPage) {
     };
 }
 
-/** Puts the signature in the bottom right corner of the last page. */
-export async function signPdf(
-    file: ArrayBuffer,
-    /** PNG with a transparent background */
-    signature: ArrayBuffer,
+/** Puts the signature in the bottom right corner of a page. */
+function stampPage(
+    page: PDFPage,
+    image: PDFImage,
+    { regular, bold }: { regular: PDFFont; bold: PDFFont },
     stamp: Stamp,
-): Promise<Uint8Array> {
-    const pdf = await PDFDocument.load(file);
-    const image = await pdf.embedPng(signature);
-    const regular = await pdf.embedFont(StandardFonts.Helvetica);
-    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
-    const page = pdf.getPage(pdf.getPageCount() - 1);
+) {
     const view = viewOf(page);
     // Scanned pages can be much larger than A4, and the signature grows with them.
     const scale = Math.min(view.width, view.height) / 595;
@@ -110,6 +106,23 @@ export async function signPdf(
         ...size,
         rotate: view.rotate,
     });
+}
+
+/** Signs every page, so a printed page is never without a signature. */
+export async function signPdf(
+    file: ArrayBuffer,
+    /** PNG with a transparent background */
+    signature: ArrayBuffer,
+    stamp: Stamp,
+): Promise<Uint8Array> {
+    const pdf = await PDFDocument.load(file);
+    const image = await pdf.embedPng(signature);
+    const regular = await pdf.embedFont(StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+
+    for (const page of pdf.getPages()) {
+        stampPage(page, image, { regular, bold }, stamp);
+    }
 
     return pdf.save();
 }

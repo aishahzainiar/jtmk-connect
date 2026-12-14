@@ -228,7 +228,7 @@ return [
         'changed' => 'Laporan ini telah ditukar. Muat semula halaman dan semak fail yang baharu.',
         'no_head' => 'Ketua Jabatan belum dipilih, jadi tiada sesiapa boleh menandatangani laporan. Pilih di', 'no_account' => ':name (Ketua Jabatan) belum mempunyai akaun aktif, jadi laporan belum boleh ditandatangani. Tambah akaun dan pautkan dengan rekod stafnya.',
         'sign' => 'Tandatangan', 'sign_title' => 'Tandatangan laporan: :name',
-        'sign_description' => 'Tandatangan, nama, jawatan dan tarikh diletakkan di penjuru kanan bawah halaman terakhir.',
+        'sign_description' => 'Tandatangan, nama, jawatan dan tarikh diletakkan di penjuru kanan bawah setiap halaman.',
         'read_first' => 'Baca laporan dahulu', 'signature' => 'Tandatangan anda', 'pad' => 'Ruang untuk melukis tandatangan. Anda juga boleh memilih gambar tandatangan.',
         'clear' => 'Kosongkan', 'use_picture' => 'Guna gambar tandatangan', 'picture_failed' => 'Gambar ini tidak dapat dibuka. Pilih PNG atau JPG.',
         'no_signature' => 'Lukis tandatangan anda atau pilih gambar tandatangan.', 'unreadable' => 'Laporan ini tidak dapat ditandatangani. Fail mungkin rosak atau dikunci. Minta PDF yang baharu.',
