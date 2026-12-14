@@ -5,7 +5,7 @@ use App\Models\User;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 
-const STAFF_PAGES = ['dashboard', 'staff.index', 'staff.experts', 'facilities', 'attendance.index', 'info.index', 'notices.index', 'calendar.index', 'notifications.index', 'install'];
+const STAFF_PAGES = ['dashboard', 'staff.index', 'staff.experts', 'facilities', 'attendance.index', 'info.index', 'links.index', 'notices.index', 'calendar.index', 'notifications.index', 'install'];
 const ADMIN_PAGES = ['announcements.index', 'reports.index'];
 const SUPER_ADMIN_PAGES = ['users.index', 'system.index', 'audit.index'];
 

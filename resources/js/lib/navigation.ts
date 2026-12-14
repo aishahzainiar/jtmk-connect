@@ -5,6 +5,7 @@ import {
     CalendarDays,
     ClipboardCheck,
     Download,
+    FolderOpen,
     GraduationCap,
     LayoutDashboard,
     Library,
@@ -23,6 +24,7 @@ import attendance from '@/routes/attendance';
 import audit from '@/routes/audit';
 import calendar from '@/routes/calendar';
 import info from '@/routes/info';
+import links from '@/routes/links';
 import notices from '@/routes/notices';
 import reports from '@/routes/reports';
 import staff from '@/routes/staff';
@@ -73,6 +75,7 @@ const groups: { title: string; items: NavItem[] }[] = [
             ),
             item('notices', notices.index(), Pin, 'notices.view'),
             item('information', info.index(), Library, 'info.view'),
+            item('links', links.index(), FolderOpen, 'info.view'),
         ],
     },
     {

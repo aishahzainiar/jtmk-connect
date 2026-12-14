@@ -12,6 +12,7 @@ use App\Models\AttendanceRecord;
 use App\Models\CalendarEvent;
 use App\Models\Contact;
 use App\Models\Document;
+use App\Models\DocumentLink;
 use App\Models\InfoArticle;
 use App\Models\Invitation;
 use App\Models\Notice;
@@ -43,6 +44,7 @@ function accessMatrix(): array
         [new Notice([...$public, 'status' => PublicationStatus::Published, 'expires_at' => now()->subDay()]), $managed(['view' => ADMINS, 'create' => EVERYONE])],
         [new CalendarEvent($public), $managed()],
         [new Contact($public), $managed()],
+        [new DocumentLink($public), ['viewAny' => EVERYONE, 'create' => ADMINS, 'update' => ADMINS, 'delete' => ADMINS]],
         [new Invitation(['role' => Role::Staff]), ['create' => OWNERS, 'update' => OWNERS, 'delete' => OWNERS]],
     ];
 }
