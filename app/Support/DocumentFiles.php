@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\ActionPlanDocument;
 use App\Models\AnnouncementFile;
 use App\Models\AttendanceReportFile;
 use App\Models\Document;
@@ -42,7 +43,7 @@ class DocumentFiles
     }
 
     /** Call this inside a transaction: an old file is replaced. */
-    public static function put(Document|AnnouncementFile|AttendanceReportFile $document, UploadedFile $file): void
+    public static function put(Document|AnnouncementFile|AttendanceReportFile|ActionPlanDocument $document, UploadedFile $file): void
     {
         $document->chunks()->delete();
         $handle = fopen($file->getRealPath(), 'rb') ?: throw new RuntimeException('The uploaded file cannot be read.');
@@ -58,12 +59,12 @@ class DocumentFiles
         fclose($handle);
     }
 
-    public static function isViewable(Document|AnnouncementFile|AttendanceReportFile $document): bool
+    public static function isViewable(Document|AnnouncementFile|AttendanceReportFile|ActionPlanDocument $document): bool
     {
         return in_array($document->mime_type, self::VIEWABLE, true);
     }
 
-    public static function respond(Document|AnnouncementFile|AttendanceReportFile $document, bool $inline): StreamedResponse
+    public static function respond(Document|AnnouncementFile|AttendanceReportFile|ActionPlanDocument $document, bool $inline): StreamedResponse
     {
         $positions = $document->chunks()->orderBy('position')->pluck('id');
         abort_if($positions->isEmpty() || ($inline && ! self::isViewable($document)), 404);

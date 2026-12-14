@@ -3,7 +3,9 @@ import {
     CircleX,
     ClipboardList,
     Hourglass,
+    ListChecks,
     Pin,
+    Undo2,
     type LucideIcon,
 } from 'lucide-react';
 import { formatAgo } from '@/lib/dates';
@@ -22,6 +24,11 @@ const looks: Record<NotificationItem['type'], [LucideIcon, string]> = {
     attendance_refused: [CircleX, 'bg-rose-100 text-rose-800'],
     report_waiting: [Hourglass, 'bg-amber-100 text-amber-900'],
     report_signed: [BadgeCheck, 'bg-emerald-100 text-emerald-800'],
+    plan_assigned: [ClipboardList, 'bg-fuchsia-100 text-fuchsia-900'],
+    plan_submitted: [Hourglass, 'bg-amber-100 text-amber-900'],
+    plan_verified: [BadgeCheck, 'bg-emerald-100 text-emerald-800'],
+    plan_returned: [Undo2, 'bg-rose-100 text-rose-800'],
+    plan_progress: [ListChecks, 'bg-accent text-accent-foreground'],
 };
 
 /** What happened, to what, by whom and when. Unread ones are bold and have a dot. */

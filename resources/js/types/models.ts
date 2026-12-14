@@ -43,7 +43,12 @@ export type NotificationItem = {
         | 'attendance_verified'
         | 'attendance_refused'
         | 'report_waiting'
-        | 'report_signed';
+        | 'report_signed'
+        | 'plan_assigned'
+        | 'plan_submitted'
+        | 'plan_verified'
+        | 'plan_returned'
+        | 'plan_progress';
     title: string;
     actor: string | null;
     is_read: boolean;
@@ -58,5 +63,9 @@ export type NotificationSummary = {
     waiting_attendance: number;
     /** Attendance reports that this user can sign. */
     waiting_reports: number;
+    /** Proposals and reports of programs that this user can verify. */
+    waiting_plans: number;
+    /** Programs for which this user has to do something. */
+    plan_tasks: number;
     latest: NotificationItem[];
 };

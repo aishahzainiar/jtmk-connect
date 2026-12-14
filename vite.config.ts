@@ -33,8 +33,8 @@ export default defineConfig({
                 // Static files only. Pages and Inertia responses carry staff
                 // information, so nothing from Laravel is ever cached.
                 globDirectory: 'public',
-                // Only the head of department needs it, so it is not stored on every phone.
-                globIgnores: ['**/sign-pdf-*.js'],
+                // Only for signing and for the PDF report, so it is not stored on every phone.
+                globIgnores: ['**/{sign-pdf,action-plan-pdf,pdf-text}-*.js'],
                 globPatterns: [
                     'build/assets/*.{js,css}',
                     'build/assets/inter-latin-wght*.woff2',

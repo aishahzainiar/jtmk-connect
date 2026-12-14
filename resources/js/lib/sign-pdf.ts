@@ -7,6 +7,7 @@ import {
     type PDFImage,
     type PDFPage,
 } from 'pdf-lib';
+import { plain } from '@/lib/pdf-text';
 
 export type Stamp = {
     name: string;
@@ -19,10 +20,6 @@ export type Stamp = {
 const WIDTH = 190;
 const MARGIN = 32;
 const INK = rgb(0.1, 0.1, 0.15);
-
-/** The fonts of every PDF reader have Latin letters only. */
-const plain = (text: string) =>
-    text.normalize('NFKD').replace(/[^\x20-\x7E]/g, '');
 
 /**
  * Draws as the reader sees the page: from the bottom left corner, also when the

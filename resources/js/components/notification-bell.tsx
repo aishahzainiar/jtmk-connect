@@ -11,14 +11,22 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useNotifications } from '@/hooks/use-notifications';
 import { t } from '@/lib/i18n';
+import actionPlans from '@/routes/action-plans';
 import attendance from '@/routes/attendance';
 import attendanceReports from '@/routes/attendance-reports';
 import notices from '@/routes/notices';
 import { index, open, read } from '@/routes/notifications';
 
 export function NotificationBell() {
-    const { unread, waiting, waiting_attendance, waiting_reports, latest } =
-        useNotifications();
+    const {
+        unread,
+        waiting,
+        waiting_attendance,
+        waiting_reports,
+        waiting_plans,
+        plan_tasks,
+        latest,
+    } = useNotifications();
     const tasks = [
         {
             text: 'notifications.waiting',
@@ -34,6 +42,16 @@ export function NotificationBell() {
             text: 'notifications.waiting_reports',
             count: waiting_reports,
             href: attendanceReports.index(),
+        },
+        {
+            text: 'notifications.waiting_plans',
+            count: waiting_plans,
+            href: actionPlans.index({ query: { show: 'waiting' } }),
+        },
+        {
+            text: 'notifications.plan_tasks',
+            count: plan_tasks,
+            href: actionPlans.index({ query: { show: 'tasks' } }),
         },
     ].filter(({ count }) => count > 0);
 

@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property int $user_id
  * @property string $type
- * @property int $subject_id A notice, an attendance record, an attendance report, or an announcement for ACTION_REQUIRED.
+ * @property int $subject_id A notice, an attendance record, an attendance report, a program, or an announcement for ACTION_REQUIRED.
  * @property string $title
  * @property string|null $actor The name of the person who caused it.
  * @property CarbonImmutable|null $read_at
@@ -52,6 +52,24 @@ class UserNotification extends Model
 
     /** For the person whose report it is, and the one who uploaded it. */
     public const string REPORT_SIGNED = 'report_signed';
+
+    /** For the people in charge of a program in the action plan. */
+    public const string PLAN_ASSIGNED = 'plan_assigned';
+
+    /** For Super Admins: a proposal or report waits to be verified. */
+    public const string PLAN_SUBMITTED = 'plan_submitted';
+
+    /** For the people in charge. */
+    public const string PLAN_VERIFIED = 'plan_verified';
+
+    /** For the people in charge: a new file is needed. */
+    public const string PLAN_RETURNED = 'plan_returned';
+
+    /** For Super Admins: a program took place, has a new date or was cancelled. */
+    public const string PLAN_PROGRESS = 'plan_progress';
+
+    /** Everything about a program. */
+    public const array PLAN_TYPES = [self::PLAN_ASSIGNED, self::PLAN_SUBMITTED, self::PLAN_VERIFIED, self::PLAN_RETURNED, self::PLAN_PROGRESS];
 
     public $timestamps = false;
 

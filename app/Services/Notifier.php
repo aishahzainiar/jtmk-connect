@@ -2,8 +2,12 @@
 
 namespace App\Services;
 
+use App\Enums\PlanDocumentKind;
+use App\Enums\PlanDocumentStatus;
 use App\Enums\PublicationStatus;
 use App\Enums\RecordStatus;
+use App\Models\ActionPlan;
+use App\Models\ActionPlanDocument;
 use App\Models\Announcement;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceReport;
@@ -109,10 +113,48 @@ class Notifier
         $this->forget($report->id, [UserNotification::REPORT_WAITING, UserNotification::REPORT_SIGNED]);
     }
 
+    /** @param  list<int>  $staffIds  The people who are new on this program. */
+    public function planAssigned(ActionPlan $plan, array $staffIds): void
+    {
+        $this->send(UserNotification::PLAN_ASSIGNED, $plan->id, $plan->title, $this->users()->whereIn('staff_id', $staffIds));
+    }
+
+    /** @param  list<int>  $staffIds  The people who were taken off this program. They cannot open it any more. */
+    public function planLeft(ActionPlan $plan, array $staffIds): void
+    {
+        UserNotification::query()->where('subject_id', $plan->id)
+            ->whereIn('type', [UserNotification::PLAN_ASSIGNED, UserNotification::PLAN_VERIFIED, UserNotification::PLAN_RETURNED])
+            ->whereIn('user_id', User::query()->whereIn('staff_id', $staffIds)->select('id'))
+            ->delete();
+    }
+
+    public function planSubmitted(ActionPlan $plan, PlanDocumentKind $kind): void
+    {
+        $this->send(UserNotification::PLAN_SUBMITTED, $plan->id, $kind->label().': '.$plan->title, $this->users()->filter(fn (User $user): bool => $user->can('update', $plan)));
+    }
+
+    public function planReviewed(ActionPlan $plan, PlanDocumentKind $kind, bool $isVerified): void
+    {
+        // The other document of this program may still wait, so only this one goes.
+        UserNotification::query()->where('subject_id', $plan->id)->where('type', UserNotification::PLAN_SUBMITTED)->where('title', Str::limit($kind->label().': '.$plan->title, 250))->delete();
+        $this->send($isVerified ? UserNotification::PLAN_VERIFIED : UserNotification::PLAN_RETURNED, $plan->id, $kind->label().': '.$plan->title, $this->users()->whereIn('staff_id', $plan->staff->modelKeys()));
+    }
+
+    public function planProgress(ActionPlan $plan): void
+    {
+        $this->forget($plan->id, [UserNotification::PLAN_PROGRESS]);
+        $this->send(UserNotification::PLAN_PROGRESS, $plan->id, __("ui.action_plans.status.{$plan->status->value}").': '.$plan->title, $this->users()->filter(fn (User $user): bool => $user->can('update', $plan)));
+    }
+
+    public function planDeleted(ActionPlan $plan): void
+    {
+        $this->forget($plan->id, UserNotification::PLAN_TYPES);
+    }
+
     /**
      * What the bell shows.
      *
-     * @return array{unread: int, waiting: int, waiting_attendance: int, waiting_reports: int, latest: list<array<string, mixed>>}
+     * @return array{unread: int, waiting: int, waiting_attendance: int, waiting_reports: int, waiting_plans: int, plan_tasks: int, latest: list<array<string, mixed>>}
      */
     public function summaryFor(User $user): array
     {
@@ -126,8 +168,23 @@ class Notifier
             'waiting_attendance' => $user->can('attendance.verify') ? AttendanceRecord::query()->waiting()->count() : 0,
             // Attendance reports that this user can sign.
             'waiting_reports' => $user->can('sign', new AttendanceReport) ? AttendanceReport::query()->whereNull('signed_at')->count() : 0,
+            // Proposals and reports of programs that this user can verify.
+            'waiting_plans' => $user->can('action-plans.manage') ? ActionPlanDocument::query()->where('status', PlanDocumentStatus::Submitted)->has('plan')->count() : 0,
+            'plan_tasks' => $this->planTasks($user),
             'latest' => array_values($mine()->latest('id')->limit(self::LATEST)->get()->map(fn (UserNotification $item): array => $item->summary())->all()),
         ];
+    }
+
+    /** The programs that this user is in charge of and has to do something for. */
+    private function planTasks(User $user): int
+    {
+        if ($user->staff_id === null || ! $user->can('action-plans.view')) {
+            return 0;
+        }
+
+        return ActionPlan::query()->with('documents')
+            ->whereHas('staff', fn ($staff) => $staff->whereKey($user->staff_id)->active())
+            ->get()->filter(fn (ActionPlan $plan): bool => $plan->tasks() !== [])->count();
     }
 
     /**

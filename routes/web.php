@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\ActionPlanController;
+use App\Http\Controllers\ActionPlanDocumentController;
 use App\Http\Controllers\AdministrationController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
@@ -22,6 +24,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffProfileController;
 use App\Http\Controllers\UserController;
+use App\Models\ActionPlan;
 use App\Models\Announcement;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceReport;
@@ -70,6 +73,21 @@ Route::middleware('auth')->group(function () {
         Route::get('{report}/download', [AttendanceReportController::class, 'download'])->whereNumber('report')->middleware('can:view,report')->name('download');
         // The limit also stops somebody who tries passwords.
         Route::post('{report}/sign', [AttendanceReportController::class, 'sign'])->whereNumber('report')->middleware(['can:sign,report', 'throttle:10,1'])->name('sign');
+    });
+    Route::prefix('action-plans')->name('action-plans.')->group(function () {
+        Route::get('/', [ActionPlanController::class, 'index'])->middleware('can:viewAny,'.ActionPlan::class)->name('index');
+        Route::get('report', [ActionPlanController::class, 'report'])->middleware(['can:export,'.ActionPlan::class, 'throttle:30,1'])->name('report');
+        Route::post('/', [ActionPlanController::class, 'store'])->middleware(['can:create,'.ActionPlan::class, 'throttle:30,1'])->name('store');
+        Route::put('{plan}', [ActionPlanController::class, 'update'])->whereNumber('plan')->middleware(['can:update,plan', 'throttle:30,1'])->name('update');
+        Route::patch('{plan}/progress', [ActionPlanController::class, 'progress'])->whereNumber('plan')->middleware(['can:respond,plan', 'throttle:30,1'])->name('progress');
+        Route::delete('{plan}', [ActionPlanController::class, 'destroy'])->whereNumber('plan')->middleware(['can:delete,plan', 'throttle:30,1'])->name('destroy');
+        Route::prefix('{plan}/documents/{kind}')->name('documents.')->whereNumber('plan')->group(function () {
+            Route::get('/', [ActionPlanDocumentController::class, 'show'])->middleware('can:view,plan')->name('show');
+            Route::post('/', [ActionPlanDocumentController::class, 'store'])->middleware(['can:respond,plan', 'throttle:30,1'])->name('store');
+            Route::patch('verify', [ActionPlanDocumentController::class, 'verify'])->middleware(['can:update,plan', 'throttle:60,1'])->name('verify');
+            Route::patch('return', [ActionPlanDocumentController::class, 'sendBack'])->middleware(['can:update,plan', 'throttle:60,1'])->name('sendBack');
+            Route::patch('hardcopy', [ActionPlanDocumentController::class, 'hardcopy'])->middleware(['can:update,plan', 'throttle:60,1'])->name('hardcopy');
+        });
     });
     Route::get('information', [InformationController::class, 'hub'])->middleware('can:info.view')->name('info.index');
     Route::get('information/documents/{document}/view', [DocumentController::class, 'view'])->whereNumber('document')->middleware('can:view,document')->name('info.documents.view');

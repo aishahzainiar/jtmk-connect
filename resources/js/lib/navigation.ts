@@ -10,6 +10,7 @@ import {
     GraduationCap,
     LayoutDashboard,
     Library,
+    ListChecks,
     Megaphone,
     Pin,
     ScrollText,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import { t } from '@/lib/i18n';
 import { dashboard, facilities, install } from '@/routes';
+import actionPlans from '@/routes/action-plans';
 import announcements from '@/routes/announcements';
 import attendance from '@/routes/attendance';
 import attendanceReports from '@/routes/attendance-reports';
@@ -83,6 +85,12 @@ const groups: { title: string; items: NavItem[] }[] = [
                 attendanceReports.index(),
                 FileCheck2,
                 'attendance.view',
+            ),
+            item(
+                'action_plans',
+                actionPlans.index(),
+                ListChecks,
+                'action-plans.view',
             ),
         ],
     },

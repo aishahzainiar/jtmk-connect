@@ -52,6 +52,13 @@ enum AuditEvent: string
     case ReportUpdated = 'report_updated';
     case ReportSigned = 'report_signed';
     case ReportDeleted = 'report_deleted';
+    case PlanCreated = 'plan_created';
+    case PlanUpdated = 'plan_updated';
+    case PlanDeleted = 'plan_deleted';
+    case PlanDocumentSubmitted = 'plan_document_submitted';
+    case PlanDocumentVerified = 'plan_document_verified';
+    case PlanDocumentReturned = 'plan_document_returned';
+    case PlanExported = 'plan_exported';
     case RoomUpdated = 'room_updated';
     case SettingsUpdated = 'settings_updated';
 }

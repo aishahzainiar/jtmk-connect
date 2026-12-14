@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActionPlan;
 use App\Models\Announcement;
 use App\Models\AnnouncementFile;
 use App\Models\AttendanceRecord;
@@ -53,6 +54,12 @@ class NotificationController extends Controller
     {
         $item = UserNotification::query()->where('user_id', $this->user($request)->id)->findOrFail($notification);
         $item->update(['read_at' => $item->read_at ?? now()]);
+
+        if (in_array($item->type, UserNotification::PLAN_TYPES, true)) {
+            $plan = ActionPlan::query()->find($item->subject_id);
+
+            return to_route('action-plans.index', $plan === null ? [] : ['year' => $plan->start_date->year, 'search' => $plan->title]);
+        }
 
         return match ($item->type) {
             UserNotification::ACTION_REQUIRED, UserNotification::NOTICE_REFUSED, UserNotification::ATTENDANCE_REFUSED => to_route('notifications.index'),

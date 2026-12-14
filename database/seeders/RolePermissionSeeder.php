@@ -17,7 +17,7 @@ class RolePermissionSeeder extends Seeder
     /** Granted to every role. */
     private const array EVERYONE = [
         'dashboard.view', 'staff.view', 'attendance.view', 'attendance.create', 'info.view',
-        'documents.view', 'documents.download', 'notices.view', 'calendar.view',
+        'documents.view', 'documents.download', 'notices.view', 'calendar.view', 'action-plans.view',
     ];
 
     /** Granted to Admin and Super Admin. */
@@ -35,7 +35,7 @@ class RolePermissionSeeder extends Seeder
     private const array SUPER_ADMIN = [
         'users.view', 'users.invite', 'users.deactivate', 'users.manage-admins',
         'settings.manage', 'audit.view',
-        'attendance.update', 'attendance.cancel', 'attendance.verify',
+        'attendance.update', 'attendance.cancel', 'attendance.verify', 'action-plans.manage',
     ];
 
     public function run(): void
