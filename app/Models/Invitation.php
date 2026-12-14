@@ -48,6 +48,19 @@ class Invitation extends Model
         return hash('sha256', $token);
     }
 
+    /**
+     * The roles this user may give to a new account.
+     *
+     * @return list<Role>
+     */
+    public static function rolesFor(User $user): array
+    {
+        return array_values(array_filter(
+            [Role::Staff, Role::Admin, Role::SuperAdmin],
+            fn (Role $role): bool => $user->can('create', [self::class, $role]),
+        ));
+    }
+
     /** @return BelongsTo<Staff, $this> */
     public function staff(): BelongsTo
     {

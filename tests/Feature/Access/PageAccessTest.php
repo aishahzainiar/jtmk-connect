@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 const STAFF_PAGES = ['dashboard', 'staff.index', 'attendance.index', 'info.index', 'notices.index', 'calendar.index', 'install'];
 const ADMIN_PAGES = ['announcements.index', 'reports.index'];
-const SUPER_ADMIN_PAGES = ['users.index', 'users.invitations.create', 'system.index', 'audit.index'];
+const SUPER_ADMIN_PAGES = ['users.index', 'system.index', 'audit.index'];
 
 it('opens exactly the pages each role may see', function (Role $role, array $allowed, array $forbidden) {
     $this->actingAs(userWithRole($role));

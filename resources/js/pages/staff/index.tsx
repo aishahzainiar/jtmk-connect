@@ -4,6 +4,7 @@ import { DataTable, type Column } from '@/components/data-table';
 import { FilterBar, SearchFilter, SelectFilter } from '@/components/filters';
 import { Pagination } from '@/components/pagination';
 import { EmailLink, PersonCell, PhoneLink } from '@/components/person-cell';
+import { AddStaffDialog } from '@/components/staff/add-staff-dialog';
 import { useFilters } from '@/hooks/use-filters';
 import { t } from '@/lib/i18n';
 import staffRoutes from '@/routes/staff';
@@ -31,6 +32,8 @@ type Props = {
     units: { id: number; name: string }[];
     designations: string[];
     isManager: boolean;
+    canCreate: boolean;
+    statuses: string[];
     staff: Paginated<Staff>;
 };
 
@@ -84,6 +87,8 @@ export default function StaffIndex({
     units,
     designations,
     isManager,
+    canCreate,
+    statuses,
     staff,
 }: Props) {
     const unit = filters.unit?.toString();
@@ -95,31 +100,40 @@ export default function StaffIndex({
     return (
         <div className="space-y-5">
             <Head title={t('nav.staff')} />
-            <FilterBar>
-                <SearchFilter
-                    label={t('staff.search')}
-                    value={filters.search}
-                    onChange={(search) => apply({ search }, 350)}
-                />
-                <SelectFilter
-                    label={t('staff.unit')}
-                    value={unit}
-                    options={units.map(({ id, name }) => ({
-                        value: String(id),
-                        label: name,
-                    }))}
-                    onChange={(value) => apply({ unit: value })}
-                />
-                <SelectFilter
-                    label={t('staff.designation')}
-                    value={filters.designation}
-                    options={designations.map((name) => ({
-                        value: name,
-                        label: name,
-                    }))}
-                    onChange={(designation) => apply({ designation })}
-                />
-            </FilterBar>
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                <FilterBar>
+                    <SearchFilter
+                        label={t('staff.search')}
+                        value={filters.search}
+                        onChange={(search) => apply({ search }, 350)}
+                    />
+                    <SelectFilter
+                        label={t('staff.unit')}
+                        value={unit}
+                        options={units.map(({ id, name }) => ({
+                            value: String(id),
+                            label: name,
+                        }))}
+                        onChange={(value) => apply({ unit: value })}
+                    />
+                    <SelectFilter
+                        label={t('staff.designation')}
+                        value={filters.designation}
+                        options={designations.map((name) => ({
+                            value: name,
+                            label: name,
+                        }))}
+                        onChange={(designation) => apply({ designation })}
+                    />
+                </FilterBar>
+                {canCreate && (
+                    <AddStaffDialog
+                        units={units}
+                        designations={designations}
+                        statuses={statuses}
+                    />
+                )}
+            </div>
             <DataTable
                 caption={t('nav.staff')}
                 rows={staff.data}

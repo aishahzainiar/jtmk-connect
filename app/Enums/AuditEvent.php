@@ -17,9 +17,11 @@ enum AuditEvent: string
     case InvitationRevoked = 'invitation_revoked';
     case InvitationAccepted = 'invitation_accepted';
     case SuperAdminCreated = 'super_admin_created';
+    case UserCreated = 'user_created';
     case RoleChanged = 'role_changed';
     case UserActivated = 'user_activated';
     case UserDeactivated = 'user_deactivated';
+    case StaffCreated = 'staff_created';
     case StaffLinked = 'staff_linked';
     case SettingsUpdated = 'settings_updated';
 }

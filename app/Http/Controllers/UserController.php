@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Actions\Users\ChangeUserRole;
 use App\Actions\Users\ChangeUserStatus;
+use App\Actions\Users\CreateUser;
 use App\Enums\AuditEvent;
 use App\Enums\Role;
+use App\Http\Requests\Users\StoreUserRequest;
 use App\Models\AuditLog;
 use App\Models\Invitation;
 use App\Models\Staff;
@@ -18,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -39,7 +42,12 @@ class UserController extends Controller
 
         return Inertia::render('users/index', [
             'filters' => ['search' => $filters['search'] ?? null, 'role' => $role, 'status' => $status],
-            'canInvite' => $actor->can('create', Invitation::class),
+            'accountForm' => $actor->can('create', Invitation::class) ? [
+                'roles' => Invitation::rolesFor($actor),
+                'staff' => Staff::withoutAccount(),
+                'passwordRules' => PasswordRule::defaults()->toPasswordRulesString(),
+                'hours' => Invitation::VALID_HOURS,
+            ] : null,
             'invitations' => Invitation::query()->waiting()->with(['staff', 'inviter'])->latest('id')->get()
                 ->map(fn (Invitation $invitation): array => [
                     'id' => $invitation->id, 'email' => $invitation->email, 'role' => $invitation->role->value,
@@ -54,6 +62,21 @@ class UserController extends Controller
                 ->orderBy('name')->orderBy('id')->paginate(20)->withQueryString()
                 ->through($this->details(...)),
         ]);
+    }
+
+    public function store(StoreUserRequest $request, CreateUser $action): RedirectResponse
+    {
+        $user = $action->handle(
+            $request->validated('name'),
+            $request->validated('email'),
+            $request->validated('password'),
+            Role::from($request->validated('role')),
+            $request->filled('staff_id') ? $request->integer('staff_id') : null,
+        );
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.users.created', ['name' => $user->name])]);
+
+        return back(fallback: route('users.index'));
     }
 
     public function show(Request $request, User $user): Response

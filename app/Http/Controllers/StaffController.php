@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Staff\CreateStaff;
+use App\Enums\EmploymentStatus;
+use App\Http\Requests\Staff\StoreStaffRequest;
 use App\Models\Staff;
 use App\Models\Unit;
 use App\Support\Sql;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class StaffController extends Controller
 {
-    public function __invoke(Request $request): Response
+    public function index(Request $request): Response
     {
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
@@ -51,7 +55,18 @@ class StaffController extends Controller
             'units' => Unit::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name']),
             'designations' => $base()->distinct()->orderBy('designation')->pluck('designation'),
             'isManager' => $isManager,
+            'canCreate' => $request->user()?->can('create', Staff::class) ?? false,
+            'statuses' => array_column(EmploymentStatus::cases(), 'value'),
             'staff' => $staff,
         ]);
+    }
+
+    public function store(StoreStaffRequest $request, CreateStaff $action): RedirectResponse
+    {
+        $staff = $action->handle($request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.staff.created', ['name' => $staff->full_name])]);
+
+        return back(fallback: route('staff.index'));
     }
 }

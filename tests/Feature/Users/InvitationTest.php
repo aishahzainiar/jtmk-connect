@@ -154,9 +154,9 @@ it('saves nothing and says so when the mail server fails', function () {
     Notification::swap(new ChannelManager(app()));
     config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1]);
 
-    $this->actingAs(userWithRole(Role::SuperAdmin))->from(route('users.invitations.create'))
+    $this->actingAs(userWithRole(Role::SuperAdmin))->from(route('users.index', ['search' => 'a']))
         ->post(route('users.invitations.store'), ['email' => 'baharu@example.com', 'role' => 'staff'])
-        ->assertStatus(303)->assertRedirect(route('users.invitations.create'));
+        ->assertStatus(303)->assertRedirect(route('users.index', ['search' => 'a']));
 
     expect(Invitation::query()->count())->toBe(0)
         ->and(AuditLog::query()->where('event', AuditEvent::InvitationSent)->count())->toBe(0);

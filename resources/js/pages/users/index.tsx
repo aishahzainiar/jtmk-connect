@@ -1,5 +1,4 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import { UserPlus } from 'lucide-react';
 import { ToneBadge } from '@/components/badges';
 import { ConfirmButton } from '@/components/confirm-button';
 import { DataTable } from '@/components/data-table';
@@ -8,12 +7,14 @@ import { Pagination } from '@/components/pagination';
 import { PersonCell } from '@/components/person-cell';
 import { Section } from '@/components/section';
 import { Button } from '@/components/ui/button';
+import { AddUserDialog } from '@/components/users/add-user-dialog';
+import { InviteUserDialog } from '@/components/users/invite-user-dialog';
 import { useFilters } from '@/hooks/use-filters';
 import { formatDateTime } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import users from '@/routes/users';
 import invitations from '@/routes/users/invitations';
-import type { Paginated, Role } from '@/types';
+import type { Paginated, Role, StaffOption } from '@/types';
 
 export type UserDetails = {
     id: number;
@@ -43,7 +44,13 @@ type Props = {
         role: string | null;
         status: string | null;
     };
-    canInvite: boolean;
+    /** Null for people who may not add accounts. */
+    accountForm: {
+        roles: Role[];
+        staff: StaffOption[];
+        passwordRules: string;
+        hours: number;
+    } | null;
     invitations: Invitation[];
     users: Paginated<UserDetails>;
 };
@@ -133,7 +140,7 @@ function PendingInvitations({ rows }: { rows: Invitation[] }) {
 
 export default function UsersIndex({
     filters,
-    canInvite,
+    accountForm,
     invitations: pending,
     users: page,
 }: Props) {
@@ -173,13 +180,19 @@ export default function UsersIndex({
                             onChange={(status) => apply({ status })}
                         />
                     </FilterBar>
-                    {canInvite && (
-                        <Button asChild>
-                            <Link href={invitations.create()}>
-                                <UserPlus aria-hidden="true" />
-                                {t('users.invite')}
-                            </Link>
-                        </Button>
+                    {accountForm && (
+                        <div className="flex flex-wrap gap-3 lg:shrink-0">
+                            <InviteUserDialog
+                                roles={accountForm.roles}
+                                staff={accountForm.staff}
+                                hours={accountForm.hours}
+                            />
+                            <AddUserDialog
+                                roles={accountForm.roles}
+                                staff={accountForm.staff}
+                                passwordRules={accountForm.passwordRules}
+                            />
+                        </div>
                     )}
                 </div>
                 <DataTable

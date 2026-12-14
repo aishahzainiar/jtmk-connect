@@ -9,7 +9,6 @@ use App\Enums\Role;
 use App\Http\Requests\Users\AcceptInvitationRequest;
 use App\Http\Requests\Users\StoreInvitationRequest;
 use App\Models\Invitation;
-use App\Models\Staff;
 use App\Support\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,20 +19,6 @@ use Inertia\Response;
 
 class InvitationController extends Controller
 {
-    public function create(Request $request): Response
-    {
-        $user = $request->user() ?? abort(401);
-
-        return Inertia::render('users/invite', [
-            'roles' => array_values(array_filter(
-                [Role::Staff, Role::Admin, Role::SuperAdmin],
-                fn (Role $role): bool => $user->can('create', [Invitation::class, $role]),
-            )),
-            'staff' => Staff::withoutAccount(),
-            'hours' => Invitation::VALID_HOURS,
-        ]);
-    }
-
     public function store(StoreInvitationRequest $request, SendInvitation $action): RedirectResponse
     {
         $invitation = $action->handle(
@@ -104,6 +89,6 @@ class InvitationController extends Controller
     {
         Inertia::flash('toast', ['type' => 'success', 'message' => __($message, ['email' => $invitation->email])]);
 
-        return to_route('users.index');
+        return back(fallback: route('users.index'));
     }
 }

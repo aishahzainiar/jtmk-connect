@@ -11,6 +11,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\UserController;
 use App\Models\Invitation;
+use App\Models\Staff;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -24,7 +25,8 @@ Route::middleware(['guest', 'throttle:20,1'])->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
-    Route::get('staff', StaffController::class)->middleware('can:staff.view')->name('staff.index');
+    Route::get('staff', [StaffController::class, 'index'])->middleware('can:staff.view')->name('staff.index');
+    Route::post('staff', [StaffController::class, 'store'])->middleware(['can:create,'.Staff::class, 'throttle:30,1'])->name('staff.store');
     Route::get('attendance', AttendanceController::class)->middleware('can:attendance.view')->name('attendance.index');
     Route::get('information', [InformationController::class, 'hub'])->middleware('can:info.view')->name('info.index');
     Route::get('notices', [InformationController::class, 'notices'])->middleware('can:notices.view')->name('notices.index');
@@ -33,9 +35,9 @@ Route::middleware('auth')->group(function () {
     Route::get('reports', [AdministrationController::class, 'reports'])->middleware('can:reports.view')->name('reports.index');
     Route::get('users', [UserController::class, 'index'])->middleware('can:users.view')->name('users.index');
     Route::get('users/{user}', [UserController::class, 'show'])->whereNumber('user')->middleware('can:view,user')->name('users.show');
-    Route::get('users/invitations/create', [InvitationController::class, 'create'])->middleware('can:create,'.Invitation::class)->name('users.invitations.create');
 
     Route::middleware('throttle:30,1')->group(function () {
+        Route::post('users', [UserController::class, 'store'])->middleware('can:create,'.Invitation::class)->name('users.store');
         Route::patch('users/{user}/role', [UserController::class, 'updateRole'])->middleware('can:changeRole,user')->name('users.role');
         Route::patch('users/{user}/status', [UserController::class, 'updateStatus'])->middleware('can:changeStatus,user')->name('users.status');
         Route::patch('users/{user}/staff', [UserController::class, 'updateStaff'])->middleware('can:linkStaff,user')->name('users.staff');
