@@ -37,7 +37,7 @@ function accessMatrix(): array
         [new AttendanceRecord(['status' => RecordStatus::Confirmed]), $managed(['create' => EVERYONE, 'update' => OWNERS, 'delete' => OWNERS])],
         [new AttendanceRecord(['status' => RecordStatus::Pending]), $managed(['view' => OWNERS, 'create' => EVERYONE, 'update' => OWNERS, 'delete' => OWNERS, 'verify' => OWNERS])],
         // Only the head of department signs, and that is a person and not a role. See AttendanceReportTest.
-        [new AttendanceReport, ['viewAny' => EVERYONE, 'viewEvery' => ADMINS, 'view' => ADMINS, 'create' => EVERYONE, 'update' => OWNERS, 'delete' => OWNERS, 'sign' => []]],
+        [new AttendanceReport, ['viewAny' => EVERYONE, 'export' => OWNERS, 'viewEvery' => ADMINS, 'view' => ADMINS, 'create' => EVERYONE, 'update' => OWNERS, 'delete' => OWNERS, 'sign' => []]],
         // Staff see and answer for the programs they are in charge of. See ActionPlanTest.
         [new ActionPlan, ['viewAny' => EVERYONE, 'viewEvery' => ADMINS, 'view' => ADMINS, 'create' => OWNERS, 'update' => OWNERS, 'delete' => OWNERS, 'respond' => OWNERS, 'export' => OWNERS]],
         [new Announcement(['status' => AnnouncementStatus::Draft]), ['viewAny' => ADMINS, 'view' => ADMINS, 'create' => ADMINS, 'update' => ADMINS, 'delete' => ADMINS, 'share' => ADMINS]],

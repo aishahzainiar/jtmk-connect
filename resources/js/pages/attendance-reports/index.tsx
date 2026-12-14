@@ -2,6 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import {
     Download,
     Eye,
+    FileArchive,
+    FileDown,
     Pencil,
     Trash2,
     TriangleAlert,
@@ -55,6 +57,13 @@ type Options = {
     month: string;
 };
 
+type Archive = {
+    kind: 'uploaded' | 'signed';
+    count: number;
+    /** Too much for one download. */
+    is_too_large: boolean;
+};
+
 type Props = {
     filters: {
         search: string | null;
@@ -72,6 +81,8 @@ type Props = {
     /** Null for everyone but the head of department. */
     stamp: Stamp | null;
     reports: Paginated<Report>;
+    /** Downloads of every report in the list. Null for everyone but a Super Admin. */
+    archives: Archive[] | null;
 };
 
 function ReportFields({
@@ -199,6 +210,18 @@ function ReportActions({
             </Button>
             {options && (
                 <>
+                    {report.signed && (
+                        <Button variant="outline" asChild>
+                            <a
+                                href={routes.original.url(report.id)}
+                                download
+                                aria-label={`${t('attendance_reports.original')}: ${name}`}
+                            >
+                                <FileDown aria-hidden="true" />
+                                {t('attendance_reports.original')}
+                            </a>
+                        </Button>
+                    )}
                     <FormDialog
                         label={t('info.edit')}
                         title={t('info.edit_title', { title: name })}
@@ -230,6 +253,51 @@ function ReportActions({
                     />
                 </>
             )}
+        </div>
+    );
+}
+
+/** Every file of the list at once, in a ZIP. */
+function Archives({
+    archives,
+    filters,
+}: {
+    archives: Archive[];
+    filters: Props['filters'];
+}) {
+    const ready = archives.filter(({ count }) => count > 0);
+
+    if (ready.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className="space-y-2">
+            <div className="flex flex-wrap gap-2">
+                {ready
+                    .filter(({ is_too_large }) => !is_too_large)
+                    .map(({ kind, count }) => (
+                        <Button key={kind} variant="outline" asChild>
+                            <a
+                                href={routes.archive.url(kind, {
+                                    query: filters,
+                                })}
+                                download
+                            >
+                                <FileArchive aria-hidden="true" />
+                                {t(`attendance_reports.archive.${kind}`)} (
+                                {count})
+                            </a>
+                        </Button>
+                    ))}
+            </div>
+            <p className="text-sm text-muted-foreground">
+                {t(
+                    ready.some(({ is_too_large }) => is_too_large)
+                        ? 'attendance_reports.archive.too_large'
+                        : 'attendance_reports.archive.hint',
+                )}
+            </p>
         </div>
     );
 }
@@ -297,6 +365,7 @@ export default function AttendanceReportsIndex({
     options,
     stamp,
     reports,
+    archives,
 }: Props) {
     const { apply, busy } = useFilters(routes.index.url(), filters);
 
@@ -380,6 +449,7 @@ export default function AttendanceReportsIndex({
                     onChange={(status) => apply({ status })}
                 />
             </FilterBar>
+            {archives && <Archives archives={archives} filters={filters} />}
             <DataTable
                 caption={t('nav.attendance_reports')}
                 columns={columns(isManager ? options : null, stamp)}

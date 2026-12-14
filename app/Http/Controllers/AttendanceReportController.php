@@ -4,25 +4,23 @@ namespace App\Http\Controllers;
 
 use App\Enums\AuditEvent;
 use App\Enums\EmploymentStatus;
+use App\Http\Requests\AttendanceReportFilterRequest;
 use App\Http\Requests\AttendanceReportRequest;
 use App\Http\Requests\SignAttendanceReportRequest;
 use App\Models\AttendanceReport;
+use App\Models\AttendanceReportFile;
 use App\Models\Staff;
 use App\Models\User;
 use App\Services\Notifier;
 use App\Support\Audit;
 use App\Support\DocumentFiles;
 use App\Support\Settings;
-use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Number;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,29 +31,18 @@ class AttendanceReportController extends Controller
 {
     public function __construct(private readonly Notifier $notifier) {}
 
-    public function index(Request $request, Settings $settings): Response
+    public function index(AttendanceReportFilterRequest $request, Settings $settings): Response
     {
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'month' => ['nullable', 'date_format:Y-m'],
-            'status' => ['nullable', Rule::in(['waiting', 'signed'])],
-        ]);
         $user = $request->user() ?? abort(401);
         $seesEvery = $user->can('viewEvery', AttendanceReport::class);
         $isManager = $user->can('attendance.update');
-        $like = Sql::contains($filters['search'] ?? '');
-
-        $reports = AttendanceReport::query()->with(['staff', 'files'])
-            ->unless($seesEvery, fn ($q) => $q->where('staff_id', $user->staff_id))
-            ->when($filters['search'] ?? null, fn ($q) => $q->whereHas('staff', fn ($staff) => $staff->where('full_name', 'like', $like)))
-            ->when($filters['month'] ?? null, fn ($q, string $month) => $q->where('month', $month))
-            ->when($filters['status'] ?? null, fn ($q, string $status) => $status === 'signed' ? $q->whereNotNull('signed_at') : $q->whereNull('signed_at'))
-            ->orderByDesc('month')->orderByDesc('id')->paginate(25)->withQueryString();
+        $reports = $request->reports()->with(['staff', 'files'])->orderByDesc('month')->orderByDesc('id')->paginate(25)->withQueryString();
 
         return Inertia::render('attendance-reports/index', [
-            'filters' => ['search' => $filters['search'] ?? null, 'month' => $filters['month'] ?? null, 'status' => $filters['status'] ?? null],
+            'filters' => ['search' => $request->validated('search'), 'month' => $request->validated('month'), 'status' => $request->validated('status')],
             'seesEvery' => $seesEvery,
             'isManager' => $isManager,
+            'archives' => $user->can('export', AttendanceReport::class) ? $this->archives($request) : null,
             // What stands in the way of signing. Only a Super Admin can solve it.
             'signer' => $isManager ? $this->signer($settings) : null,
             'options' => $isManager || $user->staff?->employment_status === EmploymentStatus::Active ? [
@@ -86,6 +73,12 @@ class AttendanceReportController extends Controller
     public function view(AttendanceReport $report): StreamedResponse
     {
         return DocumentFiles::respond($report->currentFile(), inline: true);
+    }
+
+    /** The file as it was uploaded, also after it was signed. */
+    public function original(AttendanceReport $report): StreamedResponse
+    {
+        return DocumentFiles::respond($report->files->where('is_signed', false)->firstOrFail(), inline: false);
     }
 
     public function download(AttendanceReport $report): StreamedResponse
@@ -185,11 +178,24 @@ class AttendanceReportController extends Controller
         return $this->done($report, 'deleted');
     }
 
+    /**
+     * What can be downloaded at once, for the reports in the list and not only for this page of it.
+     *
+     * @return list<array{kind: string, count: int, is_too_large: bool}>
+     */
+    private function archives(AttendanceReportFilterRequest $request): array
+    {
+        return array_map(function (string $kind) use ($request): array {
+            $files = AttendanceReportFile::query()->where('is_signed', $kind === 'signed')->whereIn('attendance_report_id', $request->reports()->select('id'));
+
+            return ['kind' => $kind, 'count' => $files->count(), 'is_too_large' => $files->sum('size_bytes') > AttendanceReportArchiveController::MAX_BYTES];
+        }, ['uploaded', 'signed']);
+    }
+
     private function attach(AttendanceReport $report, UploadedFile $file, bool $isSigned = false): void
     {
         $record = $report->files()->updateOrCreate(['is_signed' => $isSigned], [
-            // The name says what it is, also after a download.
-            'original_name' => 'Laporan Kehadiran '.$report->month.' - '.Str::limit($report->staff->full_name, 120, '').($isSigned ? ' (ditandatangani)' : '').'.pdf',
+            'original_name' => $report->fileName($isSigned),
             'mime_type' => 'application/pdf',
             'size_bytes' => (int) $file->getSize(),
             'fingerprint' => (string) hash_file('sha256', $file->getRealPath()),

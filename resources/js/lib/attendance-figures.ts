@@ -19,8 +19,6 @@ export type Monthly = {
     weekdays: (Count & { weekday: number })[];
     categories: { name: string; days: number; people: number }[];
     units: (Count & { name: string })[];
-    /** Null for people who do not manage attendance. */
-    staff: StaffFigures[] | null;
 };
 
 export const awayOf = ({ leave, movement }: Omit<Count, 'present'>) =>

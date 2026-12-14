@@ -1,7 +1,5 @@
 import { BarList } from '@/components/bar-list';
-import { DataTable, type Column } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
-import { PersonCell } from '@/components/person-cell';
 import { Section } from '@/components/section';
 import { StatusChart } from '@/components/status-chart';
 import {
@@ -9,9 +7,7 @@ import {
     awayOf,
     busiestDay,
     percent,
-    reasonsOf,
     type Monthly,
-    type StaffFigures,
 } from '@/lib/attendance-figures';
 import {
     formatDate,
@@ -23,33 +19,6 @@ import {
 import { t } from '@/lib/i18n';
 
 const number = (value: number) => value.toLocaleString('en-MY');
-
-const staffColumns: Column<StaffFigures>[] = [
-    {
-        header: t('attendance.staff'),
-        primary: true,
-        cell: (row) => <PersonCell name={row.name} />,
-    },
-    {
-        header: t('dashboard.series.leave'),
-        className: 'tabular-nums',
-        cell: (row) => t('common.days', { count: row.leave }),
-    },
-    {
-        header: t('dashboard.series.movement'),
-        className: 'tabular-nums',
-        cell: (row) => t('common.days', { count: row.movement }),
-    },
-    {
-        header: t('attendance.total'),
-        className: 'font-medium tabular-nums',
-        cell: (row) => t('common.days', { count: awayOf(row) }),
-    },
-    {
-        header: t('attendance.reasons'),
-        cell: reasonsOf,
-    },
-];
 
 function Tiles({ month, figures }: { month: string; figures: Monthly }) {
     const { daily, trend } = figures;
@@ -134,7 +103,7 @@ export function MonthlyFigures({
     month: string;
     figures: Monthly;
 }) {
-    const { daily, trend, categories, units, staff } = figures;
+    const { daily, trend, categories, units } = figures;
     const title = t('attendance.trend_title', { month: formatMonth(month) });
 
     if (daily.length === 0) {
@@ -222,20 +191,6 @@ export function MonthlyFigures({
                     )}
                 </Section>
             </div>
-
-            {staff && (
-                <Section title={t('attendance.by_staff')}>
-                    <p className="text-sm text-muted-foreground">
-                        {t('attendance.by_staff_note')}
-                    </p>
-                    <DataTable
-                        caption={t('attendance.by_staff')}
-                        columns={staffColumns}
-                        rows={staff}
-                        empty={t('attendance.nobody_away')}
-                    />
-                </Section>
-            )}
         </div>
     );
 }

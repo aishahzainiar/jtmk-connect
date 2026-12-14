@@ -1,9 +1,11 @@
 import { Head } from '@inertiajs/react';
+import { StaffSummary } from '@/components/attendance/staff-summary';
 import { BarList } from '@/components/bar-list';
 import { DateFilter, FilterBar } from '@/components/filters';
 import { Section } from '@/components/section';
 import { StatusChart } from '@/components/status-chart';
 import { useFilters } from '@/hooks/use-filters';
+import type { StaffFigures } from '@/lib/attendance-figures';
 import { formatMonth, formatShortMonth } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import reports from '@/routes/reports';
@@ -22,6 +24,8 @@ type Props = {
     summary: Summary;
     categories: { name: string; colour: string; days: number }[];
     trend: Summary[];
+    /** Everybody who was away this month. */
+    staff: StaffFigures[];
 };
 
 export default function ReportsIndex({
@@ -29,6 +33,7 @@ export default function ReportsIndex({
     summary,
     categories,
     trend,
+    staff,
 }: Props) {
     const { apply } = useFilters(reports.index.url(), { month });
     const figures = [
@@ -97,6 +102,8 @@ export default function ReportsIndex({
                     />
                 </Section>
             </div>
+
+            <StaffSummary staff={staff} />
         </div>
     );
 }

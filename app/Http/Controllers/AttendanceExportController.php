@@ -38,6 +38,7 @@ class AttendanceExportController extends Controller
             'made_by' => $user->name,
             'made_at' => now()->toIso8601String(),
             'figures' => $data,
+            'staff' => $figures->byStaff($viewer, $month),
             'records' => $records->map(fn (AttendanceRecord $record): array => $viewer->record($record)),
         ]);
     }

@@ -5,6 +5,7 @@ import {
     percent,
     reasonsOf,
     type Monthly,
+    type StaffFigures,
 } from '@/lib/attendance-figures';
 import {
     formatDate,
@@ -31,6 +32,8 @@ import type { AttendanceRecord } from '@/types';
 export type AttendanceReportData = ReportSource & {
     month: string;
     figures: Monthly;
+    /** Everybody who was away. */
+    staff: StaffFigures[];
     /** Verified records of the month, up to today. */
     records: AttendanceRecord[];
 };
@@ -189,8 +192,8 @@ function drawBars(
     }
 }
 
-function drawStaff(sheet: Sheet, { staff }: Monthly) {
-    if (!staff || staff.length === 0) {
+function drawStaff(sheet: Sheet, staff: StaffFigures[]) {
+    if (staff.length === 0) {
         return;
     }
 
@@ -291,7 +294,7 @@ function drawComparisons(sheet: Sheet, figures: Monthly) {
 export async function attendancePdf(
     report: AttendanceReportData,
 ): Promise<Uint8Array> {
-    const { month, figures, records } = report;
+    const { month, figures, staff, records } = report;
     const sheet = await Sheet.create(
         t('attendance.pdf.title', { month: formatMonth(month) }),
         report,
@@ -324,7 +327,7 @@ export async function attendancePdf(
     );
 
     sheet.add();
-    drawStaff(sheet, figures);
+    drawStaff(sheet, staff);
     drawRecords(sheet, records);
     drawComparisons(sheet, figures);
 

@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Models\UserNotification;
 use App\Support\Settings;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -181,4 +183,74 @@ it('lets a Super Admin choose the head of department', function () {
     $this->put(route('system.update'), [...$settings, 'head_staff_id' => '999999'])->assertSessionHasErrors('head_staff_id');
     $this->put(route('system.update'), [...$settings, 'head_staff_id' => ''])->assertSessionHasNoErrors();
     expect(app(Settings::class)->get('head_staff_id'))->toBe(0);
+});
+
+/** @return array<string, string> name => contents */
+function unzip(TestResponse $response): array
+{
+    $zip = new ZipArchive;
+    $path = $response->assertOk()->baseResponse->getFile()->getPathname();
+    $zip->open($path);
+    $files = [];
+
+    for ($i = 0; $i < $zip->numFiles; $i++) {
+        $files[(string) $zip->getNameIndex($i)] = (string) $zip->getFromIndex($i);
+    }
+
+    $zip->close();
+    unlink($path);
+
+    return $files;
+}
+
+it('lets a Super Admin download every uploaded file, and every signed one', function () {
+    $other = reportUser(Role::Staff, 'RAJ A/L CONTOH');
+    reportOf($other);
+    reportOf($other, '2026-10');
+    $report = reportOf($this->user);
+    $this->actingAs($this->head)->post(route('attendance-reports.sign', $report), signature($report))->assertSessionHasNoErrors();
+
+    // Left behind by a download that broke off.
+    $old = storage_path('app/private/archives/lama.zip');
+    File::ensureDirectoryExists(dirname($old));
+    File::put($old, '');
+    touch($old, time() - 7200);
+
+    $this->actingAs($this->owner);
+    $all = unzip($this->get(route('attendance-reports.archive', 'uploaded')));
+    expect(File::exists($old))->toBeFalse()
+        ->and($all)->toHaveCount(3)->toHaveKey('Laporan Kehadiran 2026-11 - RAJ A-L CONTOH.pdf')
+        ->and($all['Laporan Kehadiran 2026-11 - STAF AHLI.pdf'])->toContain('laporan')
+        ->and(unzip($this->get(route('attendance-reports.archive', ['uploaded', 'month' => '2026-10']))))->toHaveCount(1);
+
+    $signed = unzip($this->get(route('attendance-reports.archive', 'signed')));
+    expect(array_keys($signed))->toBe(['Laporan Kehadiran 2026-11 - STAF AHLI (ditandatangani).pdf'])
+        ->and(array_values($signed)[0])->toContain('ditandatangani')
+        ->and(AuditLog::query()->where('event', 'reports_downloaded')->count())->toBe(3);
+
+    $this->get(route('attendance-reports.archive', ['signed', 'month' => '2026-10']))->assertNotFound();
+    $this->get(route('attendance-reports.index', ['month' => '2026-11']))->assertInertia(fn (Assert $page) => $page
+        ->where('archives.0', ['kind' => 'uploaded', 'count' => 2, 'is_too_large' => false])->where('archives.1.count', 1));
+
+    // The uploaded file stays available beside the signed one.
+    expect($this->get(route('attendance-reports.original', $report))->assertOk()->streamedContent())->not->toContain('ditandatangani');
+});
+
+it('keeps the downloads of everybody from other people', function () {
+    $report = reportOf($this->user);
+
+    foreach ([$this->user, $this->head, userWithRole(Role::Admin)] as $reader) {
+        $this->actingAs($reader)->get(route('attendance-reports.archive', 'uploaded'))->assertForbidden();
+        $this->get(route('attendance-reports.index'))->assertInertia(fn (Assert $page) => $page->where('archives', null));
+    }
+
+    $this->actingAs(reportUser(Role::Staff, 'STAF LAIN'))->get(route('attendance-reports.original', $report))->assertForbidden();
+});
+
+it('downloads the report of somebody with a slash in their name', function () {
+    $report = reportOf(reportUser(Role::Staff, 'RAJ A/L CONTOH'));
+    $this->get(route('attendance-reports.download', $report))->assertOk();
+
+    $report->files()->update(['original_name' => 'Laporan Kehadiran 2026-11 - RAJ A/L CONTOH.pdf']);
+    $this->get(route('attendance-reports.download', $report))->assertOk();
 });

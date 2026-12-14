@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 /**
  * The attendance report of one person for one month. The head of department signs it,
@@ -62,6 +63,14 @@ class AttendanceReport extends Model
     public function currentFile(): AttendanceReportFile
     {
         return $this->files->sortByDesc('is_signed')->firstOrFail();
+    }
+
+    /** Says what the file is, also after a download. Names such as "A/L" may not have their slash in a file name. */
+    public function fileName(bool $isSigned): string
+    {
+        $name = Str::limit((string) preg_replace('/[\/\\\\:*?"<>|]+/', '-', $this->staff->full_name), 120, '');
+
+        return "Laporan Kehadiran {$this->month} - {$name}".($isSigned ? ' (ditandatangani)' : '').'.pdf';
     }
 
     /** For messages, such as "STAF AHLI, 12/2026". */

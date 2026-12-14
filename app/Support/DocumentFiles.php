@@ -59,6 +59,18 @@ class DocumentFiles
         fclose($handle);
     }
 
+    /** Writes a file to the disk, one piece at a time. */
+    public static function save(AttendanceReportFile $document, string $path): void
+    {
+        $handle = fopen($path, 'wb') ?: throw new RuntimeException('The file cannot be written.');
+
+        foreach ($document->chunks()->orderBy('position')->pluck('id') as $id) {
+            fwrite($handle, (string) base64_decode((string) $document->chunks()->whereKey($id)->value('data')));
+        }
+
+        fclose($handle);
+    }
+
     public static function isViewable(Document|AnnouncementFile|AttendanceReportFile|ActionPlanDocument $document): bool
     {
         return in_array($document->mime_type, self::VIEWABLE, true);
@@ -67,6 +79,8 @@ class DocumentFiles
     public static function respond(Document|AnnouncementFile|AttendanceReportFile|ActionPlanDocument $document, bool $inline): StreamedResponse
     {
         $positions = $document->chunks()->orderBy('position')->pluck('id');
+        // Older names may still have the slash of "A/L", which is not allowed here.
+        $name = str_replace(['/', '\\'], '-', $document->original_name);
         abort_if($positions->isEmpty() || ($inline && ! self::isViewable($document)), 404);
 
         return response()->stream(function () use ($document, $positions): void {
@@ -80,8 +94,8 @@ class DocumentFiles
             'Content-Length' => (string) $document->size_bytes,
             'Content-Disposition' => HeaderUtils::makeDisposition(
                 $inline ? HeaderUtils::DISPOSITION_INLINE : HeaderUtils::DISPOSITION_ATTACHMENT,
-                $document->original_name,
-                str_replace('%', '-', Str::ascii($document->original_name)),
+                $name,
+                str_replace('%', '-', Str::ascii($name)),
             ),
             // The viewer of the browser needs "object-src". Scripts inside a file never run.
             'Content-Security-Policy' => "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; object-src 'self'; frame-ancestors 'none'",

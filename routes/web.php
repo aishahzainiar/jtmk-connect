@@ -7,6 +7,7 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceExportController;
 use App\Http\Controllers\AttendanceRecordController;
+use App\Http\Controllers\AttendanceReportArchiveController;
 use App\Http\Controllers\AttendanceReportController;
 use App\Http\Controllers\AuditController;
 use App\Http\Controllers\CalendarEventController;
@@ -69,10 +70,12 @@ Route::middleware('auth')->group(function () {
     Route::prefix('attendance-reports')->name('attendance-reports.')->group(function () {
         Route::get('/', [AttendanceReportController::class, 'index'])->middleware('can:viewAny,'.AttendanceReport::class)->name('index');
         Route::post('/', [AttendanceReportController::class, 'store'])->middleware(['can:create,'.AttendanceReport::class, 'throttle:30,1'])->name('store');
+        Route::get('archive/{kind}', AttendanceReportArchiveController::class)->whereIn('kind', ['uploaded', 'signed'])->middleware(['can:export,'.AttendanceReport::class, 'throttle:10,1'])->name('archive');
         Route::put('{report}', [AttendanceReportController::class, 'update'])->whereNumber('report')->middleware(['can:update,report', 'throttle:30,1'])->name('update');
         Route::delete('{report}', [AttendanceReportController::class, 'destroy'])->whereNumber('report')->middleware(['can:delete,report', 'throttle:30,1'])->name('destroy');
         Route::get('{report}/view', [AttendanceReportController::class, 'view'])->whereNumber('report')->middleware('can:view,report')->name('view');
         Route::get('{report}/download', [AttendanceReportController::class, 'download'])->whereNumber('report')->middleware('can:view,report')->name('download');
+        Route::get('{report}/original', [AttendanceReportController::class, 'original'])->whereNumber('report')->middleware('can:view,report')->name('original');
         // The limit also stops somebody who tries passwords.
         Route::post('{report}/sign', [AttendanceReportController::class, 'sign'])->whereNumber('report')->middleware(['can:sign,report', 'throttle:10,1'])->name('sign');
     });

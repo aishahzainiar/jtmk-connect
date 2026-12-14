@@ -41,6 +41,12 @@ class AttendanceReportPolicy
         return $user->can('attendance.cancel');
     }
 
+    /** All the files at once, to print them for Unit Khidmat Pengurusan. */
+    public function export(User $user): bool
+    {
+        return $user->can('attendance.update');
+    }
+
     /** Only the head of department. A Super Admin chooses who that is, but cannot sign. */
     public function sign(User $user, AttendanceReport $report): bool
     {

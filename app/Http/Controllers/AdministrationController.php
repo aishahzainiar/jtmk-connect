@@ -10,9 +10,12 @@ use App\Models\AnnouncementFile;
 use App\Models\AnnouncementTemplate;
 use App\Models\AttendanceCategory;
 use App\Models\Staff;
+use App\Services\Attendance\AttendanceViewer;
+use App\Services\Attendance\MonthlyFigures;
 use App\Services\Attendance\StaffStatusCalculator;
 use App\Services\Attendance\WorkingDays;
 use App\Support\DocumentFiles;
+use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Number;
 use Inertia\Inertia;
@@ -49,7 +52,7 @@ class AdministrationController extends Controller
         ]);
     }
 
-    public function reports(AttendanceFilterRequest $request, StaffStatusCalculator $calculator, WorkingDays $workingDays): Response
+    public function reports(AttendanceFilterRequest $request, StaffStatusCalculator $calculator, WorkingDays $workingDays, MonthlyFigures $figures, Settings $settings): Response
     {
         $today = CarbonImmutable::today();
         $month = $request->selectedMonth();
@@ -84,6 +87,7 @@ class AdministrationController extends Controller
                     'name' => $category->name, 'colour' => $category->colour, 'days' => $perCategory[$category->id] ?? 0,
                 ]),
             'trend' => $months,
+            'staff' => $figures->byStaff(new AttendanceViewer($request->viewer(), $settings), $month),
         ]);
     }
 }

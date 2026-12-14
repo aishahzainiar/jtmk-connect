@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $mime_type
  * @property int $size_bytes
  * @property string $fingerprint SHA-256 of the contents
+ * @property-read AttendanceReport $report
  */
 #[Fillable(['is_signed', 'original_name', 'mime_type', 'size_bytes', 'fingerprint'])]
 class AttendanceReportFile extends Model
@@ -27,6 +29,12 @@ class AttendanceReportFile extends Model
         return [
             'is_signed' => 'boolean',
         ];
+    }
+
+    /** @return BelongsTo<AttendanceReport, $this> */
+    public function report(): BelongsTo
+    {
+        return $this->belongsTo(AttendanceReport::class, 'attendance_report_id');
     }
 
     /** @return HasMany<AttendanceReportFileChunk, $this> */

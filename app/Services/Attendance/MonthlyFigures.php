@@ -47,9 +47,20 @@ class MonthlyFigures
             'weekdays' => $this->weekdays($daily),
             'categories' => $this->categories($viewer, $days),
             'units' => $this->units($days),
-            // Names next to totals are only for people who manage attendance.
-            'staff' => $viewer->seesEverything() ? $this->staff($days) : null,
         ];
+    }
+
+    /**
+     * Everybody who was away in a month, with the most days first.
+     * Names next to totals are only for people who manage attendance.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function byStaff(AttendanceViewer $viewer, CarbonImmutable $month): array
+    {
+        $end = $month->endOfMonth()->min(CarbonImmutable::today());
+
+        return $viewer->seesEverything() && $end->gte($month) ? $this->staff($this->calculator->forDates($this->workingDays->between($month, $end))) : [];
     }
 
     /**
@@ -182,8 +193,6 @@ class MonthlyFigures
     }
 
     /**
-     * Everybody who was away, with the most days first.
-     *
      * @param  array<string, array<int, StaffDay>>  $days
      * @return list<array<string, mixed>>
      */
