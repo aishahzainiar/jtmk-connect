@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { BarList } from '@/components/bar-list';
 import { DateFilter, FilterBar } from '@/components/filters';
 import { Section } from '@/components/section';
 import { StatusChart } from '@/components/status-chart';
@@ -30,7 +31,6 @@ export default function ReportsIndex({
     trend,
 }: Props) {
     const { apply } = useFilters(reports.index.url(), { month });
-    const highest = Math.max(1, ...categories.map(({ days }) => days));
     const figures = [
         { label: t('reports.working_days'), value: summary.working_days },
         { label: t('dashboard.series.present'), value: summary.present },
@@ -78,25 +78,12 @@ export default function ReportsIndex({
 
             <div className="grid gap-8 lg:grid-cols-2 lg:gap-6">
                 <Section title={t('reports.by_category')}>
-                    <dl className="space-y-4 rounded-lg border bg-card p-4">
-                        {categories.map((category) => (
-                            <div key={category.name}>
-                                <div className="flex justify-between gap-4 text-sm">
-                                    <dt>{category.name}</dt>
-                                    <dd className="font-medium tabular-nums">
-                                        {category.days}
-                                    </dd>
-                                </div>
-                                <div
-                                    className="mt-1.5 h-2 rounded-r-sm bg-teal"
-                                    style={{
-                                        width: `${(category.days / highest) * 100}%`,
-                                    }}
-                                    aria-hidden="true"
-                                />
-                            </div>
-                        ))}
-                    </dl>
+                    <BarList
+                        items={categories.map(({ name, days }) => ({
+                            name,
+                            value: days,
+                        }))}
+                    />
                 </Section>
                 <Section title={t('reports.trend')}>
                     <StatusChart

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\CategoryKind;
-use App\Enums\DayStatus;
 use App\Enums\EmploymentStatus;
 use App\Http\Requests\AttendanceFilterRequest;
 use App\Models\AttendanceCategory;
@@ -12,12 +11,10 @@ use App\Models\Staff;
 use App\Models\User;
 use App\Services\Attendance\AttendanceViewer;
 use App\Services\Attendance\DailyRecords;
-use App\Services\Attendance\StaffDay;
+use App\Services\Attendance\MonthlyFigures;
 use App\Services\Attendance\StaffStatusCalculator;
-use App\Services\Attendance\WorkingDays;
 use App\Support\Settings;
 use App\Support\Sql;
-use Carbon\CarbonImmutable;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -28,7 +25,7 @@ class AttendanceController extends Controller
 
     public function __construct(
         private readonly StaffStatusCalculator $calculator,
-        private readonly WorkingDays $workingDays,
+        private readonly MonthlyFigures $figures,
     ) {}
 
     public function __invoke(AttendanceFilterRequest $request, DailyRecords $records, Settings $settings): Response
@@ -52,7 +49,7 @@ class AttendanceController extends Controller
             'options' => $this->options($user, $isManager),
             'waiting' => $this->waiting($viewer, $user, $isManager),
             'records' => $query->paginate(25)->withQueryString()->through(fn (AttendanceRecord $record): array => $viewer->record($record)),
-            'daily' => $this->dailyTrend($viewer, $date),
+            'monthly' => $this->figures->for($viewer, $date),
         ]);
     }
 
@@ -89,32 +86,5 @@ class AttendanceController extends Controller
             'records' => array_values($query->with(['staff', 'category'])->orderBy('start_date')->orderBy('id')->limit(self::WAITING)->get()
                 ->map(fn (AttendanceRecord $record): array => $viewer->record($record, isOwn: $record->staff_id === $user->staff_id))->all()),
         ];
-    }
-
-    /**
-     * Counts for each working day of the month, up to today. Unverified records are left out.
-     *
-     * @return list<array<string, int|string>>
-     */
-    private function dailyTrend(AttendanceViewer $viewer, CarbonImmutable $date): array
-    {
-        $start = $date->startOfMonth();
-        $end = $date->endOfMonth()->min(CarbonImmutable::today());
-
-        if ($end->lt($start)) {
-            return [];
-        }
-
-        $rows = [];
-        foreach ($this->calculator->forDates($this->workingDays->between($start, $end)) as $day => $statuses) {
-            $statuses = $viewer->visibleDays($statuses);
-            $row = ['date' => $day];
-            foreach ([DayStatus::Present, DayStatus::Leave, DayStatus::Movement] as $status) {
-                $row[$status->value] = count(array_filter($statuses, fn (StaffDay $item): bool => $item->status === $status));
-            }
-            $rows[] = $row;
-        }
-
-        return $rows;
     }
 }

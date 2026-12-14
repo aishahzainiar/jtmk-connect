@@ -1,12 +1,16 @@
 import { Head } from '@inertiajs/react';
+import { format } from 'date-fns';
 import { useState } from 'react';
 import { AttendanceTable } from '@/components/attendance-table';
+import {
+    MonthlyFigures,
+    type Monthly,
+} from '@/components/attendance/monthly-figures';
 import {
     AddRecordDialog,
     RecordActions,
 } from '@/components/attendance/record-actions';
 import type { RecordOptions } from '@/components/attendance/record-fields';
-import { EmptyState } from '@/components/empty-state';
 import {
     DateFilter,
     FilterBar,
@@ -15,9 +19,7 @@ import {
 } from '@/components/filters';
 import { Pagination } from '@/components/pagination';
 import { Section } from '@/components/section';
-import { StatusChart } from '@/components/status-chart';
 import { useFilters } from '@/hooks/use-filters';
-import { formatDate, formatDay, formatMonth } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import attendance from '@/routes/attendance';
@@ -38,13 +40,7 @@ type Props = {
     waiting: { total: number; records: AttendanceRecord[] };
     /** Verified records only. */
     records: Paginated<AttendanceRecord>;
-    /** Every working day of the month, up to today. */
-    daily: {
-        date: string;
-        present: number;
-        leave: number;
-        movement: number;
-    }[];
+    monthly: Monthly;
 };
 
 const views = ['movements', 'trend'] as const;
@@ -56,12 +52,11 @@ export default function AttendanceIndex({
     options,
     waiting,
     records,
-    daily,
+    monthly,
 }: Props) {
     const [view, setView] = useState<(typeof views)[number]>('movements');
-    const title = t('attendance.trend_title', {
-        month: formatMonth(filters.date.slice(0, 7)),
-    });
+    const month = filters.date.slice(0, 7);
+    const today = format(new Date(), 'yyyy-MM-dd');
     const { apply, busy } = useFilters(attendance.index.url(), filters);
 
     return (
@@ -172,28 +167,28 @@ export default function AttendanceIndex({
                 <>
                     <FilterBar>
                         <DateFilter
-                            value={filters.date}
-                            onChange={(date) => apply({ date })}
+                            type="month"
+                            value={month}
+                            onChange={(value) =>
+                                apply({
+                                    // This month starts at today, as the other view does.
+                                    date:
+                                        value === today.slice(0, 7)
+                                            ? today
+                                            : `${value}-01`,
+                                })
+                            }
                         />
                     </FilterBar>
-                    <Section title={title}>
-                        {daily.length === 0 ? (
-                            <EmptyState
-                                title={t('attendance.trend_empty')}
-                                hint=""
-                            />
-                        ) : (
-                            <StatusChart
-                                caption={title}
-                                firstColumn={t('common.date')}
-                                rows={daily.map((row) => ({
-                                    ...row,
-                                    tick: formatDay(row.date),
-                                    label: formatDate(row.date),
-                                }))}
-                            />
+                    <div
+                        aria-busy={busy}
+                        className={cn(
+                            'transition-opacity',
+                            busy && 'opacity-60',
                         )}
-                    </Section>
+                    >
+                        <MonthlyFigures month={month} figures={monthly} />
+                    </div>
                 </>
             )}
         </div>
