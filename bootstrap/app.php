@@ -21,7 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // In production, Caddy and Nginx pass on the visitor's address and the fact that HTTPS was used.
-        $middleware->trustProxies(at: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
+        // On Vercel the proxy has no fixed address, so Dockerfile.vercel sets TRUSTED_PROXIES to *.
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES') ?: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
 
         $middleware->encryptCookies(except: ['sidebar_state', 'locale']);
 

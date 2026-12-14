@@ -1,0 +1,70 @@
+# For changing the code: the containers use the files in this folder, so changes show without a rebuild.
+# ".\jtmk docker dev" uses this file together with compose.yaml and compose.local.yaml.
+# Packages stay inside the images. After changing composer.json or package.json: ".\jtmk docker dev --build".
+
+x-code: &code
+    - ./app:/var/www/html/app
+    - ./bootstrap:/var/www/html/bootstrap
+    - ./config:/var/www/html/config
+    - ./database:/var/www/html/database
+    - ./lang:/var/www/html/lang
+    - ./public:/var/www/html/public
+    - ./resources:/var/www/html/resources
+    - ./routes:/var/www/html/routes
+    - ./docker/php/dev.ini:/usr/local/etc/php/conf.d/zzz-dev.ini:ro
+
+x-dev: &dev
+    volumes: *code
+    # Laravel writes its package list here. It must not reach the folder on the PC.
+    tmpfs:
+        - /var/www/html/bootstrap/cache:mode=1777
+    # Without jtmk-entrypoint, which caches the settings and routes.
+    entrypoint: docker-php-entrypoint
+
+services:
+    app:
+        <<: *dev
+        command: php-fpm
+
+    queue:
+        <<: *dev
+        # Unlike queue:work, this reads the code again for every job.
+        command: php artisan queue:listen --tries=3
+
+    scheduler:
+        <<: *dev
+
+    web:
+        volumes:
+            - ./public:/var/www/html/public:ro
+
+    # Serves the frontend and updates the browser after every change.
+    vite:
+        <<: *dev
+        image: jtmk-connect-vite
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+            target: assets
+        command: npm run dev
+        env_file: .env
+        environment:
+            # Makes the Laravel plugin listen outside the container and use http://localhost:5173.
+            LARAVEL_SAIL: 1
+            VITE_PORT: 5173
+            # Windows does not tell containers about changed files, so Vite has to look for them.
+            CHOKIDAR_USEPOLLING: 1
+            CHOKIDAR_INTERVAL: 500
+        ports:
+            - '127.0.0.1:5173:5173'
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'node',
+                    '-e',
+                    "fetch('http://localhost:5173/@vite/client').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 24

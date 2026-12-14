@@ -67,13 +67,26 @@ function Start-Docker([string[]] $arguments) {
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { Stop-WithMessage 'Docker was not found. Install Docker Desktop, open it, then open a new terminal.' }
     $compose = @('compose', '-f', 'compose.yaml', '-f', 'compose.local.yaml')
     Initialize-DockerSettings
-    if ($arguments) { Invoke-Step 'docker' ($compose + $arguments); return }
+    $dev = $compose + @('-f', 'compose.dev.yaml')
+    if ($arguments -and $arguments[0] -eq 'dev') {
+        Invoke-Step 'docker' ($dev + @('up', '-d', '--wait') + @($arguments | Select-Object -Skip 1))
+        Invoke-Step 'docker' ($dev + @('exec', 'app', 'php', 'artisan', 'migrate', '--force'))
+        Invoke-Step 'docker' ($dev + @('exec', 'app', 'php', 'artisan', 'db:seed', '--force'))
+        Write-Host 'Open http://localhost:8000. Changes to the code now show without a rebuild. To stop: .\jtmk docker stop' -ForegroundColor Green
+        return
+    }
+    if ($arguments) {
+        # These also have to reach the Vite container of "docker dev".
+        if ($arguments[0] -in 'stop', 'restart', 'ps', 'logs', 'exec') { $compose = $dev }
+        Invoke-Step 'docker' ($compose + $arguments)
+        return
+    }
     $artisan = $compose + @('run', '--rm', 'app', 'php', 'artisan')
     Invoke-Step 'docker' ($compose + @('build'))
     Invoke-Step 'docker' ($artisan + @('migrate', '--force'))
     Invoke-Step 'docker' ($artisan + @('db:seed', '--force'))
     Invoke-Step 'docker' ($artisan + @('db:seed', '--force', '--class=Database\Seeders\Demo\DemoSeeder'))
-    Invoke-Step 'docker' ($compose + @('up', '-d', '--wait'))
+    Invoke-Step 'docker' ($compose + @('up', '-d', '--wait', '--remove-orphans'))
     Write-Host 'Open http://localhost:8000. Emails: http://localhost:8025. To stop: .\jtmk docker stop' -ForegroundColor Green
 }
 
@@ -115,6 +128,7 @@ switch ($command) {
 Usage: .\jtmk <command>
 
   docker     Run everything in Docker. Add stop, ps or logs for those
+  docker dev The same, but changes to the code show without a rebuild
 
   setup      Install packages, create tables and build the frontend
   dev        Start the site, queue, scheduler and Vite together

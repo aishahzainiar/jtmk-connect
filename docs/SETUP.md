@@ -12,12 +12,12 @@ cd jtmk-connect
 
 Then choose **one** way:
 
-|                         | A. Docker                            | B. Commands                   |
-| ----------------------- | ------------------------------------ | ----------------------------- |
-| Best for                | Trying the system                    | Changing the code             |
-| Install first           | Docker Desktop                       | PHP, Node, Composer and MySQL |
-| After changing the code | Run `.\jtmk docker` again to rebuild | The browser updates by itself |
-| Memory                  | 8 GB at least, 16 GB is comfortable  | Works on 8 GB                 |
+|                         | A. Docker                                              | B. Commands                   |
+| ----------------------- | ------------------------------------------------------ | ----------------------------- |
+| Best for                | Trying the system                                      | Changing the code             |
+| Install first           | Docker Desktop                                         | PHP, Node, Composer and MySQL |
+| After changing the code | The browser updates by itself with `.\jtmk docker dev` | The browser updates by itself |
+| Memory                  | 8 GB at least, 16 GB is comfortable                    | Works on 8 GB                 |
 
 Both use <http://localhost:8000>, so run only one at a time. Each has its own database.
 
@@ -50,6 +50,8 @@ To start again, or after `git pull`, run `.\jtmk docker`. To see what is running
 ```powershell
 .\jtmk docker logs --tail=100
 ```
+
+To change the code, start it with `.\jtmk docker dev` instead. Changes then show without a rebuild. Add `--build` after a package changed.
 
 Do not add `down -v`: it deletes the database. To put the system on a server, follow [DEPLOYMENT.md](DEPLOYMENT.md) instead.
 

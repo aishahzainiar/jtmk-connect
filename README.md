@@ -17,27 +17,30 @@ Phases 1 and 2 of 8 are complete: login with 2FA, roles, invitations, user manag
 Run these in **Git Bash**, in the project folder, with Docker Desktop open. In PowerShell, write `.\jtmk` instead of `./jtmk.cmd`.
 
 ```bash
-./jtmk.cmd docker
+./jtmk.cmd docker dev
 ```
 
 Open <http://localhost:8000>. Test emails are at <http://localhost:8025>. Logins are in [SETUP.md](docs/SETUP.md#demo-logins).
 
-The containers hold a copy of the code, so run it again after every change:
+Changes to the code show without a rebuild:
 
-| What changed                            | Run                                                              |
-| --------------------------------------- | ---------------------------------------------------------------- |
-| Code, design, images or a new migration | `./jtmk.cmd docker`                                              |
-| New code from GitHub                    | `git pull`, then `./jtmk.cmd docker`                             |
-| Only `.env`                             | `./jtmk.cmd docker up -d`                                        |
-| Stop, and keep the data                 | `./jtmk.cmd docker stop`                                         |
-| See errors                              | `./jtmk.cmd docker logs --tail=100`                              |
-| Create a Super Admin                    | `./jtmk.cmd docker exec app php artisan jtmk:create-super-admin` |
+| What changed                       | Run                                                              |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| Design or text                     | Nothing, the browser updates by itself                           |
+| Other PHP code                     | Nothing, press F5                                                |
+| A new migration, or only `.env`    | `./jtmk.cmd docker dev`                                          |
+| New code from GitHub, or a package | `git pull`, then `./jtmk.cmd docker dev --build`                 |
+| Stop, and keep the data            | `./jtmk.cmd docker stop`                                         |
+| See errors                         | `./jtmk.cmd docker logs --tail=100`                              |
+| Create a Super Admin               | `./jtmk.cmd docker exec app php artisan jtmk:create-super-admin` |
+
+`./jtmk.cmd docker`, without `dev`, builds the system as it runs on a server. Use it for a last check before updating the live site. It needs a rebuild after every change, and adds demo data when there are no staff. Both ways use the same database.
 
 Plain `php artisan` does not work on the PC with Docker. Put `./jtmk.cmd docker exec app` in front of it. Never run `docker compose down -v`: it deletes the database.
 
 ## Run without Docker
 
-For editing often: the browser updates by itself. It needs the tools in [SETUP.md](docs/SETUP.md#b-commands), option B.
+It needs the tools in [SETUP.md](docs/SETUP.md#b-commands), option B.
 
 ```powershell
 .\jtmk dev
@@ -82,3 +85,7 @@ The live site is on Hostinger web hosting, without Docker, so it does not follow
     If a command fails, stop and fix it before `php artisan up`.
 
 After editing `.env` on Hostinger, run `php artisan optimize` there. Never run `php artisan key:generate` again: it breaks everyone's two-factor login. Never commit `.env`.
+
+## Deploy on Vercel
+
+Vercel with a TiDB Cloud database is also possible: see [VERCEL.md](docs/VERCEL.md).
