@@ -3,6 +3,7 @@
 namespace App\Actions\Staff;
 
 use App\Enums\AuditEvent;
+use App\Enums\Expertise;
 use App\Models\Staff;
 use App\Models\StaffPhoto;
 use App\Support\Audit;
@@ -22,7 +23,13 @@ class UpdateStaff
     {
         DB::transaction(function () use ($staff, $details): void {
             $before = $this->snapshot($staff);
-            $staff->update($this->withUnit(Arr::except($details, ['photo', 'remove_photo'])));
+            $staff->update($this->withUnit(Arr::except($details, ['photo', 'remove_photo', 'expertise'])));
+
+            // Without this field, the areas stay as they are.
+            if (isset($details['expertise'])) {
+                $staff->setExpertise(array_values(array_filter($details['expertise'])));
+            }
+
             $after = $this->snapshot($staff->load('unit'));
 
             $changed = array_keys(array_filter($after, fn (?string $value, string $field): bool => $value !== $before[$field], ARRAY_FILTER_USE_BOTH));
@@ -69,6 +76,7 @@ class UpdateStaff
             'official_email' => $staff->official_email,
             'phone' => $staff->phone,
             'date_of_birth' => $staff->date_of_birth?->toDateString(),
+            'expertise' => $staff->expertise()->pluck('area')->map(fn (Expertise $area): string => $area->value)->sort()->implode(',') ?: null,
         ];
     }
 }

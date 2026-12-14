@@ -81,6 +81,20 @@ class Staff extends Model
         return $this->hasMany(StaffExpertise::class)->orderBy('id');
     }
 
+    /**
+     * @param  list<string>  $areas  Values of Expertise. The others are removed.
+     */
+    public function setExpertise(array $areas): void
+    {
+        $this->expertise()->whereNotIn('area', $areas)->delete();
+
+        foreach ($areas as $area) {
+            $this->expertise()->firstOrCreate(['area' => $area]);
+        }
+
+        $this->unsetRelation('expertise');
+    }
+
     /** @return HasMany<AttendanceRecord, $this> */
     public function attendanceRecords(): HasMany
     {

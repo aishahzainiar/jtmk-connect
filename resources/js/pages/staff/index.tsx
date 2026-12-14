@@ -17,7 +17,9 @@ import { t } from '@/lib/i18n';
 import staffRoutes from '@/routes/staff';
 import type { Paginated } from '@/types';
 
-type Staff = Omit<StaffDetails, 'unit_id' | 'date_of_birth'> & { unit: string };
+type Staff = Omit<StaffDetails, 'unit_id' | 'date_of_birth' | 'expertise'> & {
+    unit: string;
+};
 
 /** What people who may edit staff receive. */
 type ManagedStaff = StaffDetails & {
@@ -111,12 +113,13 @@ export default function StaffIndex({
     units,
     designations,
     positions,
+    tracks,
     isManager,
     canCreate,
     canDelete,
     staff,
 }: Props) {
-    const options = { units, designations, positions };
+    const options = { units, designations, positions, tracks };
     const unit = filters.unit?.toString();
     const { apply, busy } = useFilters(staffRoutes.index.url(), {
         ...filters,

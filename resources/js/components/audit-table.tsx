@@ -30,6 +30,13 @@ function formatValue(field: string, value: AuditValue): string {
         return t(`staff.photo_change.${String(value)}`);
     }
 
+    if (field === 'expertise') {
+        return String(value)
+            .split(',')
+            .map((area) => t(`experts.area.${area}`))
+            .join(', ');
+    }
+
     if (field === 'event_type') {
         return t(`calendar.type.${String(value)}`);
     }

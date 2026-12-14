@@ -14,6 +14,8 @@ export type StaffOptions = {
     units: Unit[];
     designations: string[];
     positions: string[];
+    /** The areas of expertise of each track. */
+    tracks: { key: string; areas: string[] }[];
 };
 
 export type StaffDetails = {
@@ -28,6 +30,7 @@ export type StaffDetails = {
     official_email: string | null;
     phone: string | null;
     date_of_birth: string | null;
+    expertise: string[];
     /** The address of the photo. */
     photo: string | null;
 };
@@ -157,6 +160,67 @@ function ChoiceField({
     );
 }
 
+/** What this person is shown for on the page "Kenali Staf JTMK". */
+function ExpertiseFields({
+    tracks,
+    chosen,
+    errors,
+}: {
+    tracks: StaffOptions['tracks'];
+    chosen: string[];
+    errors: FormErrors;
+}) {
+    const error = Object.keys(errors).find((name) =>
+        name.startsWith('expertise'),
+    );
+
+    return (
+        <fieldset className="min-w-0 sm:col-span-2">
+            <legend className="text-sm font-medium">
+                {t('staff.expertise')}
+            </legend>
+            <p className="mt-1 text-sm text-muted-foreground">
+                {t('staff.expertise_hint')}
+            </p>
+            {/* So that the server also knows when nothing is chosen. */}
+            <input type="hidden" name="expertise[]" value="" />
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                {tracks.map(({ key, areas }) => (
+                    <div
+                        key={key}
+                        role="group"
+                        aria-labelledby={`track-${key}`}
+                        className="rounded-md border border-input p-3"
+                    >
+                        <p
+                            id={`track-${key}`}
+                            className="mb-1 text-sm font-semibold"
+                        >
+                            {t(`experts.track.${key}`)}
+                        </p>
+                        {areas.map((area) => (
+                            <label
+                                key={area}
+                                className="flex min-h-11 cursor-pointer items-center gap-3 text-sm md:min-h-9"
+                            >
+                                <input
+                                    type="checkbox"
+                                    name="expertise[]"
+                                    value={area}
+                                    defaultChecked={chosen.includes(area)}
+                                    className="size-4 shrink-0 accent-primary"
+                                />
+                                {t(`experts.area.${area}`)}
+                            </label>
+                        ))}
+                    </div>
+                ))}
+            </div>
+            <InputError message={error && errors[error]} />
+        </fieldset>
+    );
+}
+
 /** The fields for adding and editing staff. */
 export function StaffFields({
     options,
@@ -232,6 +296,11 @@ export function StaffFields({
                 hint={t('staff.date_of_birth_hint')}
                 errors={errors}
                 type="date"
+            />
+            <ExpertiseFields
+                tracks={options.tracks}
+                chosen={staff?.expertise ?? []}
+                errors={errors}
             />
         </>
     );

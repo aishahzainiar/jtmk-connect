@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Staff;
 
+use App\Enums\Expertise;
 use App\Models\Staff;
 use App\Models\Unit;
 use Illuminate\Database\Query\Builder;
@@ -52,6 +53,9 @@ class StoreStaffRequest extends FormRequest
             // 7 to 15 digits, with spaces, dashes and brackets in between.
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?(?:[\s()\-]*\d){7,15}$/'],
             'date_of_birth' => ['nullable', 'date_format:Y-m-d', 'after:1920-01-01', 'before:today'],
+            // The form always sends one empty value, so that no choice at all also arrives.
+            'expertise' => ['nullable', 'array'],
+            'expertise.*' => ['nullable', Rule::enum(Expertise::class)],
         ];
     }
 
@@ -85,6 +89,7 @@ class StoreStaffRequest extends FormRequest
             'official_email' => __('ui.staff.official_email'),
             'phone' => __('ui.staff.phone'),
             'date_of_birth' => __('ui.staff.date_of_birth'),
+            'expertise.*' => __('ui.staff.expertise'),
         ]);
     }
 }

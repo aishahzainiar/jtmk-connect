@@ -32,7 +32,7 @@ class StaffController extends Controller
         // Staff who left or transferred are visible to administrators only.
         $base = fn () => Staff::query()->unless($isManager, fn ($q) => $q->active());
 
-        $staff = $base()->with(['unit', 'user', 'photo' => fn ($q) => $q->select(['staff_id', 'updated_at'])])
+        $staff = $base()->with(['unit', 'user', 'expertise', 'photo' => fn ($q) => $q->select(['staff_id', 'updated_at'])])
             ->when($search, fn ($q) => $q->where(fn ($inner) => $inner
                 ->where('full_name', 'like', Sql::contains((string) $search))
                 ->orWhere('staff_no', 'like', Sql::contains((string) $search))))
@@ -54,6 +54,7 @@ class StaffController extends Controller
                     'id' => $person->id,
                     'unit_id' => $person->unit_id,
                     'date_of_birth' => $person->date_of_birth?->toDateString(),
+                    'expertise' => $person->expertise->pluck('area'),
                     'account' => $person->user === null ? 'none' : ($person->user->is_active ? 'active' : 'inactive'),
                 ] : []),
             ]);
@@ -63,6 +64,7 @@ class StaffController extends Controller
             'units' => Unit::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name']),
             'designations' => $base()->distinct()->orderBy('designation')->pluck('designation'),
             'positions' => $isManager ? $base()->whereNotNull('position')->distinct()->orderBy('position')->pluck('position') : [],
+            'tracks' => $isManager ? Expertise::tracks() : [],
             'isManager' => $isManager,
             'canCreate' => $request->user()?->can('create', Staff::class) ?? false,
             'canDelete' => $request->user()?->can('staff.archive') ?? false,
