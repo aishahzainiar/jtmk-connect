@@ -1,11 +1,10 @@
+
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import '@fontsource-variable/inter';
 
 @source '../views';
 
-/* The app has one light theme. Pointing "dark" at a class that is never set
-   keeps unused dark: styles in the shadcn components from following the device. */
 @custom-variant dark (&:is(.dark *));
 
 @theme {
@@ -51,41 +50,61 @@
 }
 
 :root {
-    --navy: #102a43;
-    --teal: #0d9488;
+    /* PURPLE BRAND COLORS */
+    --navy: #32105A;
+    --teal: #7C3AED;
 
-    --background: #f8fafc;
-    --foreground: #1e293b;
-    --card: #ffffff;
-    --card-foreground: #1e293b;
-    --popover: #ffffff;
-    --popover-foreground: #1e293b;
-    /* One step darker than the brand teal so white text passes WCAG AA. */
-    --primary: #0f766e;
-    --primary-foreground: #ffffff;
-    --secondary: #f1f5f9;
-    --secondary-foreground: #1e293b;
-    --muted: #f1f5f9;
-    --muted-foreground: #52627a;
-    --accent: #f1f5f9;
-    --accent-foreground: #102a43;
-    --destructive: #b91c1c;
-    --destructive-foreground: #b91c1c;
-    --warning: #92400e;
-    --warning-soft: #fffbeb;
-    --border: #e2e8f0;
-    --input: #cbd5e1;
-    --ring: #0d9488;
+    /* MAIN BACKGROUND */
+    --background: #FAF7FF;
+    --foreground: #241638;
+
+    /* CARDS */
+    --card: #FFFFFF;
+    --card-foreground: #241638;
+
+    /* POPOVER */
+    --popover: #FFFFFF;
+    --popover-foreground: #241638;
+
+    /* PRIMARY PURPLE */
+    --primary: #7C3AED;
+    --primary-foreground: #FFFFFF;
+
+    /* SECONDARY */
+    --secondary: #F3E8FF;
+    --secondary-foreground: #581C87;
+
+    /* MUTED */
+    --muted: #F5F0FC;
+    --muted-foreground: #756586;
+
+    /* ACCENT */
+    --accent: #EDE3FF;
+    --accent-foreground: #6D28D9;
+
+    /* STATUS */
+    --destructive: #B91C1C;
+    --destructive-foreground: #FFFFFF;
+
+    --warning: #92400E;
+    --warning-soft: #FFFBEB;
+
+    /* BORDERS & INPUTS */
+    --border: #E5D8F5;
+    --input: #D8C7EE;
+    --ring: #8B5CF6;
+
     --radius: 0.625rem;
 
-    --sidebar: #102a43;
-    --sidebar-foreground: #d3dde8;
-    --sidebar-primary: #0f766e;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #1d3c5a;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #1d3c5a;
-    --sidebar-ring: #5eead4;
+    /* PURPLE SIDEBAR */
+    --sidebar: #32105A;
+    --sidebar-foreground: #F3E8FF;
+    --sidebar-primary: #A78BFA;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: #4C1D75;
+    --sidebar-accent-foreground: #FFFFFF;
+    --sidebar-border: #573477;
+    --sidebar-ring: #C4B5FD;
 }
 
 @layer base {
@@ -97,10 +116,10 @@
         @apply bg-background text-foreground;
     }
 
-    /* Shown only until React draws the first page. */
+    /* Loading screen */
     #app:empty {
         min-height: 100svh;
-        background: var(--navy) url('/favicon.svg') center / 72px no-repeat;
+        background: var(--navy) url('/Logo.png') center / 72px no-repeat;
     }
 
     @media (prefers-reduced-motion: reduce) {
