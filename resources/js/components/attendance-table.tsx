@@ -1,4 +1,5 @@
-import { AttendanceStatusBadge, CategoryLabel } from '@/components/badges';
+import type { ReactNode } from 'react';
+import { CategoryLabel } from '@/components/badges';
 import { DataTable, type Column } from '@/components/data-table';
 import { PersonCell } from '@/components/person-cell';
 import { formatRange, formatTimes } from '@/lib/dates';
@@ -31,23 +32,19 @@ const columns: Column<AttendanceRecord>[] = [
     },
 ];
 
-const statusColumn: Column<AttendanceRecord> = {
-    header: t('common.status'),
-    cell: (row) => <AttendanceStatusBadge status={row.status} />,
-};
-
 export function AttendanceTable({
     caption,
     rows,
-    busy,
+    busy = false,
     empty,
-    showStatus = false,
+    actions,
 }: {
     caption: string;
     rows: AttendanceRecord[];
-    busy: boolean;
-    empty: string;
-    showStatus?: boolean;
+    busy?: boolean;
+    empty?: string;
+    /** Buttons on every row, for people who manage the records. */
+    actions?: (row: AttendanceRecord) => ReactNode;
 }) {
     return (
         <DataTable
@@ -55,7 +52,14 @@ export function AttendanceTable({
             rows={rows}
             busy={busy}
             empty={empty}
-            columns={showStatus ? [...columns, statusColumn] : columns}
+            columns={
+                actions
+                    ? [
+                          ...columns,
+                          { header: t('attendance.action'), cell: actions },
+                      ]
+                    : columns
+            }
         />
     );
 }

@@ -25,6 +25,7 @@ enum AuditEvent: string
     case UserDeactivated = 'user_deactivated';
     case StaffCreated = 'staff_created';
     case StaffUpdated = 'staff_updated';
+    case StaffProfileUpdated = 'staff_profile_updated';
     case StaffDeleted = 'staff_deleted';
     case StaffLinked = 'staff_linked';
     case EventCreated = 'event_created';
@@ -33,6 +34,10 @@ enum AuditEvent: string
     case AnnouncementCreated = 'announcement_created';
     case AnnouncementUpdated = 'announcement_updated';
     case AnnouncementDeleted = 'announcement_deleted';
+    case AttendanceCreated = 'attendance_created';
+    case AttendanceUpdated = 'attendance_updated';
+    case AttendanceVerified = 'attendance_verified';
+    case AttendanceDeleted = 'attendance_deleted';
     case NoticeCreated = 'notice_created';
     case NoticeUpdated = 'notice_updated';
     case NoticePublished = 'notice_published';

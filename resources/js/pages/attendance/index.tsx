@@ -1,6 +1,11 @@
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { AttendanceTable } from '@/components/attendance-table';
+import {
+    AddRecordDialog,
+    RecordActions,
+} from '@/components/attendance/record-actions';
+import type { RecordOptions } from '@/components/attendance/record-fields';
 import { EmptyState } from '@/components/empty-state';
 import {
     DateFilter,
@@ -16,23 +21,22 @@ import { formatDate, formatDay, formatMonth } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import attendance from '@/routes/attendance';
-import type {
-    AttendanceRecord,
-    AttendanceStatus,
-    Category,
-    Paginated,
-} from '@/types';
+import type { AttendanceRecord, Category, Paginated } from '@/types';
 
 type Props = {
     filters: {
         date: string;
         category: string | null;
         search: string | null;
-        status: string | null;
     };
     categories: Category[];
-    /** Empty for staff, who only receive confirmed records. */
-    statuses: AttendanceStatus[];
+    /** A Super Admin: verifies, changes and deletes records. */
+    isManager: boolean;
+    /** Null for an account that cannot add a record. */
+    options: RecordOptions | null;
+    /** Not verified yet. Other people receive only their own. */
+    waiting: { total: number; records: AttendanceRecord[] };
+    /** Verified records only. */
     records: Paginated<AttendanceRecord>;
     /** Every working day of the month, up to today. */
     daily: {
@@ -40,7 +44,6 @@ type Props = {
         present: number;
         leave: number;
         movement: number;
-        pending: number;
     }[];
 };
 
@@ -49,7 +52,9 @@ const views = ['movements', 'trend'] as const;
 export default function AttendanceIndex({
     filters,
     categories,
-    statuses,
+    isManager,
+    options,
+    waiting,
     records,
     daily,
 }: Props) {
@@ -86,43 +91,80 @@ export default function AttendanceIndex({
             </div>
             {view === 'movements' ? (
                 <>
-                    <FilterBar>
-                        <SearchFilter
-                            label={t('attendance.search')}
-                            value={filters.search}
-                            onChange={(search) => apply({ search }, 350)}
-                        />
-                        <DateFilter
-                            value={filters.date}
-                            onChange={(date) => apply({ date })}
-                        />
-                        <SelectFilter
-                            label={t('common.category')}
-                            value={filters.category}
-                            options={categories.map((category) => ({
-                                value: category.code,
-                                label: category.name,
-                            }))}
-                            onChange={(category) => apply({ category })}
-                        />
-                        {statuses.length > 0 && (
+                    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                        <FilterBar>
+                            <SearchFilter
+                                label={t('attendance.search')}
+                                value={filters.search}
+                                onChange={(search) => apply({ search }, 350)}
+                            />
+                            <DateFilter
+                                value={filters.date}
+                                onChange={(date) => apply({ date })}
+                            />
                             <SelectFilter
-                                label={t('common.status')}
-                                value={filters.status}
-                                options={statuses.map((status) => ({
-                                    value: status,
-                                    label: t(`attendance.status.${status}`),
+                                label={t('common.category')}
+                                value={filters.category}
+                                options={categories.map((category) => ({
+                                    value: category.code,
+                                    label: category.name,
                                 }))}
-                                onChange={(status) => apply({ status })}
+                                onChange={(category) => apply({ category })}
+                            />
+                        </FilterBar>
+                        {options && (
+                            <AddRecordDialog
+                                options={options}
+                                day={filters.date}
                             />
                         )}
-                    </FilterBar>
+                    </div>
+                    {waiting.total > 0 && (
+                        <Section
+                            title={`${t('attendance.waiting')} (${waiting.total})`}
+                            className="rounded-lg border border-dashed p-4"
+                        >
+                            <p className="text-sm text-muted-foreground">
+                                {t(
+                                    isManager
+                                        ? 'attendance.waiting_hint'
+                                        : 'attendance.waiting_own',
+                                )}
+                            </p>
+                            <AttendanceTable
+                                caption={t('attendance.waiting')}
+                                rows={waiting.records}
+                                actions={
+                                    isManager && options
+                                        ? (record) => (
+                                              <RecordActions
+                                                  key={record.id}
+                                                  record={record}
+                                                  options={options}
+                                                  isWaiting
+                                              />
+                                          )
+                                        : undefined
+                                }
+                            />
+                        </Section>
+                    )}
                     <AttendanceTable
                         caption={t('nav.attendance')}
                         rows={records.data}
                         busy={busy}
                         empty={t('attendance.empty')}
-                        showStatus={statuses.length > 0}
+                        actions={
+                            isManager && options
+                                ? (record) => (
+                                      <RecordActions
+                                          key={record.id}
+                                          record={record}
+                                          options={options}
+                                      />
+                                  )
+                                : undefined
+                        }
                     />
                     <Pagination page={records} />
                 </>

@@ -4,7 +4,6 @@ namespace App\Services\Attendance;
 
 use App\Enums\CategoryKind;
 use App\Enums\DayStatus;
-use App\Enums\RecordStatus;
 use App\Models\AttendanceRecord;
 use App\Models\Staff;
 use Carbon\CarbonImmutable;
@@ -29,7 +28,6 @@ class DailyRecords
             ->whereIn('staff_id', Staff::query()->active()->select('id'))
             ->whereNot(fn (Builder $q) => $q
                 ->whereIn('staff_id', $onLeave)
-                ->where('status', RecordStatus::Confirmed)
                 ->whereHas('category', fn (Builder $c) => $c->where('kind', '!=', CategoryKind::Leave)));
 
         // Ordering by category would reveal which leave type lies behind a merged "Cuti".

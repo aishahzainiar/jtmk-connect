@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property Unit $unit
  * @property User|null $user
  * @property StaffPhoto|null $photo
+ * @property StaffProfile|null $profile
  */
 #[Fillable(['staff_no', 'full_name', 'designation', 'position', 'unit_id', 'email', 'official_email', 'phone', 'date_of_birth', 'employment_status', 'photo_path'])]
 class Staff extends Model
@@ -67,6 +68,12 @@ class Staff extends Model
     public function photo(): HasOne
     {
         return $this->hasOne(StaffPhoto::class);
+    }
+
+    /** @return HasOne<StaffProfile, $this> */
+    public function profile(): HasOne
+    {
+        return $this->hasOne(StaffProfile::class);
     }
 
     /** The address changes with the photo, so browsers never show an old one. */

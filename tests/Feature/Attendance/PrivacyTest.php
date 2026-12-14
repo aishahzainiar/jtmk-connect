@@ -4,6 +4,7 @@ use App\Enums\RecordStatus;
 use App\Enums\Role;
 use App\Models\Staff;
 use App\Support\Settings;
+use Illuminate\Support\Arr;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -24,8 +25,18 @@ dataset('attendance pages', [
 ]);
 
 it('never sends leave types, leave details, remarks or pending names to staff', function (string $url) {
-    $this->actingAs(userWithRole(Role::Staff))->get($url)->assertOk()
-        ->assertDontSee(['Cuti Sakit', 'Cuti Rehat', 'Cuti Kecemasan', 'Butiran klinik', 'Urusan keluarga', 'Catatan sulit', 'STAF MENUNGGU']);
+    // With a staff record, so that the form is offered too.
+    $user = userWithRole(Role::Staff);
+    $user->forceFill(['staff_id' => Staff::factory()->create()->id])->save();
+
+    $this->actingAs($user)->get($url)->assertOk()
+        ->assertDontSee(['Butiran klinik', 'Urusan keluarga', 'Catatan sulit', 'STAF MENUNGGU'])
+        ->assertInertia(function (Assert $page) {
+            // Only the form names the types of leave, as choices for one's own record.
+            $props = json_encode(Arr::except($page->toArray()['props'], 'options'), JSON_THROW_ON_ERROR);
+
+            expect($props)->not->toContain('Cuti Sakit')->not->toContain('Cuti Rehat')->not->toContain('Cuti Kecemasan');
+        });
 })->with('attendance pages');
 
 it('never sends private remarks, even to administrators', function (string $url) {
@@ -45,9 +56,6 @@ it('does not let staff find medical leave through a filter', function () {
 
     $this->get(route('attendance.index', ['date' => WORKING_DAY, 'category' => 'CUTI']))
         ->assertInertia(fn (Assert $page) => $page->has('records.data', 2));
-
-    $this->get(route('attendance.index', ['date' => WORKING_DAY, 'status' => 'pending']))
-        ->assertDontSee('STAF MENUNGGU');
 });
 
 it('leaves medical leave out completely when the setting says so', function (string $url) {
@@ -80,7 +88,6 @@ it('refuses impossible filter values', function (array $query) {
 })->with([
     'date' => [['date' => '2026-02-31']],
     'far date' => [['date' => '9999-12-31']],
-    'status' => [['status' => 'anything']],
     'search' => [['search' => str_repeat('a', 101)]],
 ]);
 

@@ -161,7 +161,7 @@ function ChoiceField({
 }
 
 /** What this person is shown for on the page "Kenali Staf JTMK". */
-function ExpertiseFields({
+export function ExpertiseFields({
     tracks,
     chosen,
     errors,

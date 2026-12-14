@@ -30,9 +30,9 @@ function accessMatrix(): array
     $managed = fn (array $extra = []): array => ['viewAny' => EVERYONE, 'view' => EVERYONE, 'create' => ADMINS, 'update' => ADMINS, 'delete' => ADMINS, ...$extra];
 
     return [
-        [new Staff(['employment_status' => EmploymentStatus::Active]), $managed(['restore' => ADMINS, 'export' => ADMINS])],
-        [new AttendanceRecord(['status' => RecordStatus::Confirmed]), $managed()],
-        [new AttendanceRecord(['status' => RecordStatus::Pending]), $managed(['view' => ADMINS, 'verify' => ADMINS])],
+        [new Staff(['employment_status' => EmploymentStatus::Active]), $managed(['updateProfile' => ADMINS, 'restore' => ADMINS, 'export' => ADMINS])],
+        [new AttendanceRecord(['status' => RecordStatus::Confirmed]), $managed(['create' => EVERYONE, 'update' => OWNERS, 'delete' => OWNERS])],
+        [new AttendanceRecord(['status' => RecordStatus::Pending]), $managed(['view' => OWNERS, 'create' => EVERYONE, 'update' => OWNERS, 'delete' => OWNERS, 'verify' => OWNERS])],
         [new Announcement(['status' => AnnouncementStatus::Draft]), ['viewAny' => ADMINS, 'view' => ADMINS, 'create' => ADMINS, 'update' => ADMINS, 'delete' => ADMINS, 'share' => ADMINS]],
         [new AnnouncementTemplate, ['viewAny' => ADMINS, 'create' => ADMINS, 'update' => ADMINS, 'delete' => ADMINS]],
         [new Document($public), $managed(['download' => EVERYONE])],
@@ -103,7 +103,7 @@ it('does not let cancelled records be edited or staff who left be seen by everyo
     $cancelled = new AttendanceRecord(['status' => RecordStatus::Cancelled]);
     $left = new Staff(['employment_status' => EmploymentStatus::Transferred]);
 
-    expect(userWithRole(Role::Admin)->can('update', $cancelled))->toBeFalse()
+    expect(userWithRole(Role::SuperAdmin)->can('update', $cancelled))->toBeFalse()
         ->and(userWithRole(Role::Staff)->can('view', $cancelled))->toBeFalse()
         ->and(userWithRole(Role::Staff)->can('view', $left))->toBeFalse()
         ->and(userWithRole(Role::Admin)->can('view', $left))->toBeTrue();

@@ -3,7 +3,6 @@
 namespace App\Services\Attendance;
 
 use App\Enums\CategoryKind;
-use App\Enums\RecordStatus;
 use App\Models\AttendanceRecord;
 use App\Models\Staff;
 use Carbon\CarbonImmutable;
@@ -19,7 +18,6 @@ class CalendarEntries
     {
         $records = $viewer->restrict(AttendanceRecord::query())
             ->with(['staff', 'category'])
-            ->where('status', RecordStatus::Confirmed)
             ->whereHas('category', fn ($q) => $q->where('kind', '!=', CategoryKind::Present))
             ->whereIn('staff_id', Staff::query()->active()->select('id'))
             ->overlapping($from, $to)

@@ -11,11 +11,24 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useNotifications } from '@/hooks/use-notifications';
 import { t } from '@/lib/i18n';
+import attendance from '@/routes/attendance';
 import notices from '@/routes/notices';
 import { index, open, read } from '@/routes/notifications';
 
 export function NotificationBell() {
-    const { unread, waiting, latest } = useNotifications();
+    const { unread, waiting, waiting_attendance, latest } = useNotifications();
+    const tasks = [
+        {
+            text: 'notifications.waiting',
+            count: waiting,
+            href: notices.index(),
+        },
+        {
+            text: 'notifications.waiting_attendance',
+            count: waiting_attendance,
+            href: attendance.index(),
+        },
+    ].filter(({ count }) => count > 0);
 
     return (
         <DropdownMenu>
@@ -38,17 +51,17 @@ export function NotificationBell() {
                 className="max-h-[min(36rem,80dvh)] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto"
             >
                 <DropdownMenuLabel>{t('nav.notifications')}</DropdownMenuLabel>
-                {waiting > 0 && (
-                    <DropdownMenuItem asChild>
+                {tasks.map(({ text, count, href }) => (
+                    <DropdownMenuItem key={text} asChild>
                         <Link
-                            href={notices.index()}
+                            href={href}
                             className="cursor-pointer items-center gap-3 border border-amber-400 bg-amber-50 p-3 font-semibold text-amber-900"
                         >
                             <Hourglass className="size-5 text-amber-900" />
-                            {t('notifications.waiting', { count: waiting })}
+                            {t(text, { count })}
                         </Link>
                     </DropdownMenuItem>
-                )}
+                ))}
                 {latest.length === 0 && (
                     <p className="px-2 py-4 text-sm text-muted-foreground">
                         {t('notifications.none')}

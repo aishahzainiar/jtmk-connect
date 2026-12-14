@@ -73,9 +73,13 @@ class StaffController extends Controller
     }
 
     /** Who is good at what. People without an area are left out. */
-    public function experts(): Response
+    public function experts(Request $request): Response
     {
+        $mine = $request->user()?->staff;
+
         return Inertia::render('staff/experts', [
+            // For the button to one's own profile. People without an area of expertise are not in the list.
+            'mine' => $mine !== null && $request->user()->can('view', $mine) ? $mine->id : null,
             'tracks' => Expertise::tracks(),
             'staff' => Staff::query()->active()->has('expertise')
                 ->with(['expertise', 'photo' => fn ($q) => $q->select(['staff_id', 'updated_at'])])

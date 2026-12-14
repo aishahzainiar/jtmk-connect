@@ -532,8 +532,8 @@ The diagram shows the important columns. Except for pure link tables, tables als
 | `staff.export`                                                |     ✅      |  ✅   |  ❌   |
 | `attendance.view`                                             |     ✅      |  ✅   | 🔶 1  |
 | `attendance.view-sensitive`                                   |     ✅      |  ✅   |  ❌   |
-| `attendance.create`, `attendance.update`, `attendance.cancel` |     ✅      |  ✅   |  ❌   |
-| `attendance.verify` (resolve conflicts)                       |     ✅      |  ✅   |  ❌   |
+| `attendance.create`                                           |     ✅      | 🔶 6  | 🔶 6  |
+| `attendance.update`, `attendance.cancel`, `attendance.verify` |     ✅      |  ❌   |  ❌   |
 | `imports.view`, `imports.create`, `imports.confirm`           |     ✅      |  ✅   |  ❌   |
 | `announcements.view`, `.create`, `.update`, `.share`          |     ✅      |  ✅   | ❌ 3  |
 | `templates.manage`                                            |     ✅      |  ✅   |  ❌   |
@@ -556,6 +556,7 @@ The diagram shows the important columns. Except for pure link tables, tables als
 3. I read "view published announcements" for Staff as the **Notice Board**. WhatsApp drafts and history stay with administrators.
 4. Filtered by visibility. Staff see "All Staff" only. Admin also sees "Admin Only". Super Admin sees everything.
 5. Can be granted later without code changes. `users.manage-admins` cannot be granted to Admin.
+6. Changed on 14 December 2026: for themselves only. The record is pending, and nobody else sees it, until a Super Admin verifies it. The attendance page lists verified records only.
 
 **Protected rules, whatever the permissions say:** the last active Super Admin cannot be demoted or deactivated, checked inside a locked transaction. Nobody can change their own role.
 
@@ -715,9 +716,10 @@ A test will list every route and fail if any non-public route lacks an authorisa
 | R6  | Hadir di Pejabat                       | Leave or whole-day movement, or the reverse | Saved as **Pending verification**                                                  |
 | R7  | Hadir di Pejabat                       | Timed movement, or the reverse              | Confirmed                                                                          |
 
+**Changed on 14 December 2026.** Records added by staff and Admins always start as pending. Where the table says "Saved as Pending verification", a Super Admin now gets a message that names the existing record, and nothing is saved until the clash is fixed. The same check runs when a Super Admin verifies or edits a record. R1, R4, R5 (without the warning) and R7 are unchanged.
+
 - The existing confirmed record is never changed automatically.
 - Confirming a pending record runs the rules again. It cannot be confirmed until the clash is fixed by editing or cancelling one record.
-- **Editing** a confirmed record into a conflict shows a warning first. If the admin continues, that record becomes pending.
 - Saving locks the staff row, so two admins working at the same moment cannot both create a confirmed record.
 - Rules follow each category's `kind` and `is_exclusive` flag, so new categories need no code.
 

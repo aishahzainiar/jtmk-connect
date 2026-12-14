@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Enums\PublicationStatus;
+use App\Enums\RecordStatus;
 use App\Models\Announcement;
+use App\Models\AttendanceRecord;
 use App\Models\Notice;
 use App\Models\User;
 use App\Models\UserNotification;
@@ -68,10 +70,30 @@ class Notifier
         $this->forget($announcement->id, [UserNotification::ACTION_REQUIRED]);
     }
 
+    public function attendanceWaiting(AttendanceRecord $record): void
+    {
+        $this->send(UserNotification::ATTENDANCE_WAITING, $record->id, $record->staff->full_name.': '.$record->label(), $this->users()->filter(fn (User $user): bool => $user->can('verify', $record)));
+    }
+
+    public function attendanceVerified(AttendanceRecord $record): void
+    {
+        $this->forget($record->id, [UserNotification::ATTENDANCE_WAITING]);
+        $this->send(UserNotification::ATTENDANCE_VERIFIED, $record->id, $record->label(), $this->users()->where('id', $record->created_by));
+    }
+
+    public function attendanceDeleted(AttendanceRecord $record): void
+    {
+        $this->forget($record->id, [UserNotification::ATTENDANCE_WAITING, UserNotification::ATTENDANCE_VERIFIED]);
+
+        if ($record->status === RecordStatus::Pending) {
+            $this->send(UserNotification::ATTENDANCE_REFUSED, $record->id, $record->label(), $this->users()->where('id', $record->created_by));
+        }
+    }
+
     /**
      * What the bell shows.
      *
-     * @return array{unread: int, waiting: int, latest: list<array<string, mixed>>}
+     * @return array{unread: int, waiting: int, waiting_attendance: int, latest: list<array<string, mixed>>}
      */
     public function summaryFor(User $user): array
     {
@@ -81,6 +103,8 @@ class Notifier
             'unread' => $mine()->unread()->count(),
             // Notices that this user can publish. They stay here until someone decides.
             'waiting' => $user->can('notices.manage') ? Notice::query()->visibleTo($user)->where('status', PublicationStatus::Draft)->count() : 0,
+            // Attendance records that this user can verify.
+            'waiting_attendance' => $user->can('attendance.verify') ? AttendanceRecord::query()->waiting()->count() : 0,
             'latest' => array_values($mine()->latest('id')->limit(self::LATEST)->get()->map(fn (UserNotification $item): array => $item->summary())->all()),
         ];
     }

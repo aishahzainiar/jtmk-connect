@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property int $user_id
  * @property string $type
- * @property int $subject_id A notice, or an announcement for ACTION_REQUIRED.
+ * @property int $subject_id A notice, an attendance record, or an announcement for ACTION_REQUIRED.
  * @property string $title
  * @property string|null $actor The name of the person who caused it.
  * @property CarbonImmutable|null $read_at
@@ -37,6 +37,15 @@ class UserNotification extends Model
 
     /** For the people who must act on an announcement. */
     public const string ACTION_REQUIRED = 'action_required';
+
+    /** For Super Admins: an attendance record waits to be verified. */
+    public const string ATTENDANCE_WAITING = 'attendance_waiting';
+
+    /** For the person who added it. */
+    public const string ATTENDANCE_VERIFIED = 'attendance_verified';
+
+    /** For the person who added it: deleted by someone else before it was verified. */
+    public const string ATTENDANCE_REFUSED = 'attendance_refused';
 
     public $timestamps = false;
 

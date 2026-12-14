@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $details
  * @property string|null $private_remarks
  * @property RecordStatus $status
+ * @property int|null $created_by
  * @property Staff $staff
  * @property AttendanceCategory $category
  */
@@ -46,13 +47,21 @@ class AttendanceRecord extends Model
     /** @return BelongsTo<Staff, $this> */
     public function staff(): BelongsTo
     {
-        return $this->belongsTo(Staff::class);
+        return $this->belongsTo(Staff::class)->withTrashed();
     }
 
     /** @return BelongsTo<AttendanceCategory, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(AttendanceCategory::class, 'category_id');
+    }
+
+    /** For messages, such as "Kursus / Latihan, 18/11/2026 – 19/11/2026". */
+    public function label(): string
+    {
+        $dates = array_unique([$this->start_date->format('d/m/Y'), $this->end_date->format('d/m/Y')]);
+
+        return $this->category->name.', '.implode(' – ', $dates);
     }
 
     public function isWholeDay(): bool
@@ -63,6 +72,17 @@ class AttendanceRecord extends Model
     public function covers(CarbonImmutable $date): bool
     {
         return $date->betweenIncluded($this->start_date, $this->end_date);
+    }
+
+    /**
+     * Records that a Super Admin still has to verify.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function waiting(Builder $query): void
+    {
+        $query->where('status', RecordStatus::Pending)->whereIn('staff_id', Staff::query()->active()->select('id'));
     }
 
     /**

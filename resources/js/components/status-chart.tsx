@@ -24,8 +24,12 @@ export type StatusRow = {
     present: number;
     leave: number;
     movement: number;
-    pending: number;
+    /** Left out where unverified records are not shown. */
+    pending?: number;
 };
+
+const seriesOf = (row?: StatusRow) =>
+    series.filter(({ key }) => row?.[key] !== undefined);
 
 function ChartTooltip({
     active,
@@ -44,20 +48,22 @@ function ChartTooltip({
         <div className="rounded-md border bg-popover p-3 text-sm shadow-md">
             <p className="mb-2 font-medium">{row.label}</p>
             <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1">
-                {[...series].reverse().map(({ key, colour }) => (
-                    <div key={key} className="contents">
-                        <dt className="flex items-center gap-2 text-muted-foreground">
-                            <span
-                                className="size-2.5 rounded-xs"
-                                style={{ backgroundColor: colour }}
-                            />
-                            {t(`dashboard.series.${key}`)}
-                        </dt>
-                        <dd className="text-right font-medium tabular-nums">
-                            {row[key]}
-                        </dd>
-                    </div>
-                ))}
+                {seriesOf(row)
+                    .reverse()
+                    .map(({ key, colour }) => (
+                        <div key={key} className="contents">
+                            <dt className="flex items-center gap-2 text-muted-foreground">
+                                <span
+                                    className="size-2.5 rounded-xs"
+                                    style={{ backgroundColor: colour }}
+                                />
+                                {t(`dashboard.series.${key}`)}
+                            </dt>
+                            <dd className="text-right font-medium tabular-nums">
+                                {row[key]}
+                            </dd>
+                        </div>
+                    ))}
                 <dt className="text-muted-foreground">
                     {t('dashboard.series.present')}
                 </dt>
@@ -79,10 +85,12 @@ export function StatusChart({
     caption: string;
     firstColumn: string;
 }) {
+    const shown = seriesOf(rows[0]);
+
     return (
         <div className="rounded-lg border bg-card p-4">
             <ul className="mb-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
-                {series.map(({ key, colour }) => (
+                {shown.map(({ key, colour }) => (
                     <li key={key} className="flex items-center gap-2">
                         <span
                             className="size-2.5 rounded-xs"
@@ -127,7 +135,7 @@ export function StatusChart({
                             content={<ChartTooltip />}
                             isAnimationActive={false}
                         />
-                        {series.map(({ key, colour }, index) => (
+                        {shown.map(({ key, colour }, index) => (
                             <Bar
                                 key={key}
                                 dataKey={key}
@@ -137,7 +145,7 @@ export function StatusChart({
                                 strokeWidth={1}
                                 maxBarSize={24}
                                 radius={
-                                    index === series.length - 1
+                                    index === shown.length - 1
                                         ? [4, 4, 0, 0]
                                         : 0
                                 }
@@ -162,14 +170,10 @@ export function StatusChart({
                                 >
                                     {firstColumn}
                                 </th>
-                                {(
-                                    [
-                                        'present',
-                                        'leave',
-                                        'movement',
-                                        'pending',
-                                    ] as const
-                                ).map((key) => (
+                                {[
+                                    'present',
+                                    ...shown.map(({ key }) => key),
+                                ].map((key) => (
                                     <th
                                         key={key}
                                         scope="col"
@@ -190,9 +194,9 @@ export function StatusChart({
                                         {row.label}
                                     </th>
                                     <td>{row.present}</td>
-                                    <td>{row.leave}</td>
-                                    <td>{row.movement}</td>
-                                    <td>{row.pending}</td>
+                                    {shown.map(({ key }) => (
+                                        <td key={key}>{row[key]}</td>
+                                    ))}
                                 </tr>
                             ))}
                         </tbody>

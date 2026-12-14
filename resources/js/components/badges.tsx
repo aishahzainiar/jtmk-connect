@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { neon } from '@/lib/colours';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import type { AttendanceStatus, Category, Visibility } from '@/types';
+import type { Category, Visibility } from '@/types';
 
 const tones = {
     neutral: 'border-violet-300 bg-violet-50 text-violet-900',
@@ -44,24 +44,6 @@ export function CategoryLabel({
             />
             {category.name}
         </span>
-    );
-}
-
-export function AttendanceStatusBadge({
-    status,
-}: {
-    status: AttendanceStatus;
-}) {
-    const tone = {
-        confirmed: 'good',
-        pending: 'warning',
-        cancelled: 'neutral',
-    } as const;
-
-    return (
-        <ToneBadge tone={tone[status]}>
-            {t(`attendance.status.${status}`)}
-        </ToneBadge>
     );
 }
 

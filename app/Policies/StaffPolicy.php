@@ -29,6 +29,12 @@ class StaffPolicy
         return $user->can('staff.update');
     }
 
+    /** People keep their own profile up to date. The staff record itself is for administrators. */
+    public function updateProfile(User $user, Staff $staff): bool
+    {
+        return $this->update($user, $staff) || ($user->staff_id !== null && $user->staff_id === $staff->id && $this->view($user, $staff));
+    }
+
     /** Archive. Staff records are never removed for good. */
     public function delete(User $user, Staff $staff): bool
     {

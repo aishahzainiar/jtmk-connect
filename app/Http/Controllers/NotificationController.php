@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Announcement;
 use App\Models\AnnouncementFile;
+use App\Models\AttendanceRecord;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\Notifier;
@@ -53,7 +54,13 @@ class NotificationController extends Controller
         $item = UserNotification::query()->where('user_id', $this->user($request)->id)->findOrFail($notification);
         $item->update(['read_at' => $item->read_at ?? now()]);
 
-        return to_route(in_array($item->type, [UserNotification::ACTION_REQUIRED, UserNotification::NOTICE_REFUSED], true) ? 'notifications.index' : 'notices.index');
+        return match ($item->type) {
+            UserNotification::ACTION_REQUIRED, UserNotification::NOTICE_REFUSED, UserNotification::ATTENDANCE_REFUSED => to_route('notifications.index'),
+            UserNotification::ATTENDANCE_WAITING => to_route('attendance.index'),
+            // The list shows one day, so go to the day of the record.
+            UserNotification::ATTENDANCE_VERIFIED => to_route('attendance.index', array_filter(['date' => AttendanceRecord::query()->find($item->subject_id)?->start_date->toDateString()])),
+            default => to_route('notices.index'),
+        };
     }
 
     public function readAll(Request $request): RedirectResponse

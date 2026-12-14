@@ -12,10 +12,9 @@ export type Paginated<T> = {
 
 export type Category = { code: string; name: string; colour: string };
 
-export type AttendanceStatus = 'confirmed' | 'pending' | 'cancelled';
-
 /** See AttendanceViewer::record(). Leave types are already masked by the server. */
 export type AttendanceRecord = {
+    id: number;
     staff_name: string;
     position: string | null;
     category: Category;
@@ -24,7 +23,6 @@ export type AttendanceRecord = {
     start_time: string | null;
     end_time: string | null;
     details: string | null;
-    status: AttendanceStatus;
 };
 
 /** A staff member who can be linked to an account. */
@@ -40,7 +38,10 @@ export type NotificationItem = {
         | 'notice_published'
         | 'notice_refused'
         | 'notice_new'
-        | 'action_required';
+        | 'action_required'
+        | 'attendance_waiting'
+        | 'attendance_verified'
+        | 'attendance_refused';
     title: string;
     actor: string | null;
     is_read: boolean;
@@ -51,5 +52,7 @@ export type NotificationSummary = {
     unread: number;
     /** Notices that this user can publish. */
     waiting: number;
+    /** Attendance records that this user can verify. */
+    waiting_attendance: number;
     latest: NotificationItem[];
 };

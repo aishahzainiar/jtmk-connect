@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use RuntimeException;
 
 class AttendanceFilterRequest extends FormRequest
@@ -19,7 +18,6 @@ class AttendanceFilterRequest extends FormRequest
             'date' => ['nullable', 'date_format:Y-m-d', 'after:2000-01-01', 'before:2100-01-01'],
             'month' => ['nullable', 'date_format:Y-m', 'after:2000-01', 'before:2100-01'],
             'category' => ['nullable', 'string', 'max:10'],
-            'status' => ['nullable', Rule::in(['confirmed', 'pending', 'cancelled'])],
             'search' => ['nullable', 'string', 'max:100'],
         ];
     }

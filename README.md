@@ -10,7 +10,7 @@ Laravel 13, React 19 with Inertia, Tailwind CSS 4 and MySQL 8.4. It runs with a 
 
 ## Status
 
-Phases 1 and 2 of 8 are complete: login with 2FA, roles, invitations, user management, system settings, the audit log, and view-only screens for the other modules. Entry forms for staff and attendance, Excel import, WhatsApp announcements and downloads arrive in later phases.
+Phases 1 and 2 of 8 are complete: login with 2FA, roles, invitations, user management, system settings, the audit log, and screens for the other modules. Staff, notices, calendar, announcements and attendance can be added and changed; attendance records are listed after a Super Admin verifies them. Excel import, WhatsApp announcements and downloads arrive in later phases.
 
 ## Run with Docker
 

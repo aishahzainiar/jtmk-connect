@@ -16,15 +16,14 @@ class RolePermissionSeeder extends Seeder
 {
     /** Granted to every role. */
     private const array EVERYONE = [
-        'dashboard.view', 'staff.view', 'attendance.view', 'info.view',
+        'dashboard.view', 'staff.view', 'attendance.view', 'attendance.create', 'info.view',
         'documents.view', 'documents.download', 'notices.view', 'calendar.view',
     ];
 
     /** Granted to Admin and Super Admin. */
     private const array ADMIN = [
         'staff.create', 'staff.update', 'staff.archive', 'staff.export',
-        'attendance.view-sensitive', 'attendance.create', 'attendance.update',
-        'attendance.cancel', 'attendance.verify',
+        'attendance.view-sensitive',
         'imports.view', 'imports.create', 'imports.confirm',
         'announcements.view', 'announcements.create', 'announcements.update', 'announcements.share',
         'templates.manage', 'info.manage',
@@ -36,6 +35,7 @@ class RolePermissionSeeder extends Seeder
     private const array SUPER_ADMIN = [
         'users.view', 'users.invite', 'users.deactivate', 'users.manage-admins',
         'settings.manage', 'audit.view',
+        'attendance.update', 'attendance.cancel', 'attendance.verify',
     ];
 
     public function run(): void

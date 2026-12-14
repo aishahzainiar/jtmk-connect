@@ -53,14 +53,14 @@ class AttendanceViewer
     }
 
     /**
+     * Nobody sees a record in a list before a Super Admin has verified it.
+     *
      * @param  Builder<AttendanceRecord>  $query
      * @return Builder<AttendanceRecord>
      */
     public function restrict(Builder $query): Builder
     {
-        if (! $this->seesEverything) {
-            $query->where('status', RecordStatus::Confirmed);
-        }
+        $query->where('status', RecordStatus::Confirmed);
 
         if ($this->hidesMedical) {
             $query->whereDoesntHave('category', fn (Builder $q) => $q->where('is_sensitive', true));
@@ -116,28 +116,37 @@ class AttendanceViewer
             return ['code' => self::GENERIC_LEAVE, 'name' => __('ui.attendance.leave'), 'colour' => self::GENERIC_COLOUR];
         }
 
+        return $this->plain($category);
+    }
+
+    /**
+     * @return array{code: string, name: string, colour: string}
+     */
+    private function plain(AttendanceCategory $category): array
+    {
         return ['code' => $category->code, 'name' => $category->name, 'colour' => $category->colour];
     }
 
     /**
      * The fields of a record this user receives. Private remarks are never included here.
      *
+     * @param  bool  $isOwn  People may see the type of their own leave.
      * @return array<string, mixed>
      */
-    public function record(AttendanceRecord $record): array
+    public function record(AttendanceRecord $record, bool $isOwn = false): array
     {
-        $maskDetails = ! $this->seesEverything && $record->category->kind === CategoryKind::Leave;
+        $maskDetails = ! $isOwn && ! $this->seesEverything && $record->category->kind === CategoryKind::Leave;
 
         return [
+            'id' => $record->id,
             'staff_name' => $record->staff->full_name,
             'position' => $record->staff->position ?? $record->staff->designation,
-            'category' => $this->category($record->category),
+            'category' => $isOwn ? $this->plain($record->category) : $this->category($record->category),
             'start_date' => $record->start_date->toDateString(),
             'end_date' => $record->end_date->toDateString(),
             'start_time' => $record->start_time === null ? null : substr($record->start_time, 0, 5),
             'end_time' => $record->end_time === null ? null : substr($record->end_time, 0, 5),
             'details' => $maskDetails ? null : $record->details,
-            'status' => $record->status->value,
         ];
     }
 

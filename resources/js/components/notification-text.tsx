@@ -17,6 +17,9 @@ const looks: Record<NotificationItem['type'], [LucideIcon, string]> = {
     notice_refused: [CircleX, 'bg-rose-100 text-rose-800'],
     notice_new: [Pin, 'bg-accent text-accent-foreground'],
     action_required: [ClipboardList, 'bg-fuchsia-100 text-fuchsia-900'],
+    attendance_waiting: [Hourglass, 'bg-amber-100 text-amber-900'],
+    attendance_verified: [BadgeCheck, 'bg-emerald-100 text-emerald-800'],
+    attendance_refused: [CircleX, 'bg-rose-100 text-rose-800'],
 };
 
 /** What happened, to what, by whom and when. Unread ones are bold and have a dot. */

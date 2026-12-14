@@ -1,10 +1,13 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
+import { UserRound } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { EmptyState } from '@/components/empty-state';
 import { artOf, Circuit } from '@/components/staff/expertise-art';
 import { StaffAvatar } from '@/components/staff/staff-avatar';
+import { Button } from '@/components/ui/button';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { profile } from '@/routes/staff';
 
 type Expert = {
     id: number;
@@ -15,6 +18,8 @@ type Expert = {
 };
 
 type Props = {
+    /** The staff record of the user, if there is one. */
+    mine: number | null;
     tracks: { key: string; areas: string[] }[];
     staff: Expert[];
 };
@@ -85,7 +90,10 @@ function ExpertCard({
     const { background } = artOf(selected ?? person.areas[0]);
 
     return (
-        <article className="flex h-full flex-col overflow-hidden rounded-lg border bg-card">
+        <Link
+            href={profile(person.id)}
+            className="group flex h-full flex-col overflow-hidden rounded-lg border bg-card outline-none hover:border-primary focus-visible:ring-[3px] focus-visible:ring-ring"
+        >
             <div
                 className="relative isolate h-20 overflow-hidden"
                 style={{ background }}
@@ -98,7 +106,7 @@ function ExpertCard({
                     photo={person.photo}
                     className="z-10 -mt-12 size-24 border-4 border-card text-xl"
                 />
-                <h3 className="mt-2 font-semibold break-words">
+                <h3 className="mt-2 font-semibold break-words group-hover:underline">
                     {person.name}
                 </h3>
                 {person.position && (
@@ -129,12 +137,15 @@ function ExpertCard({
                         );
                     })}
                 </ul>
+                <span className="pt-3 text-sm font-medium text-primary">
+                    {t('staff_profile.open')}
+                </span>
             </div>
-        </article>
+        </Link>
     );
 }
 
-export default function StaffExperts({ tracks, staff }: Props) {
+export default function StaffExperts({ mine, tracks, staff }: Props) {
     const [trackKey, setTrackKey] = useState(tracks[0].key);
     const [selected, setSelected] = useState<string | null>(null);
     const results = useRef<HTMLElement>(null);
@@ -150,6 +161,16 @@ export default function StaffExperts({ tracks, staff }: Props) {
         <div className="space-y-8">
             <Head title={t('nav.experts')} />
 
+            {mine !== null && (
+                <div className="flex justify-end">
+                    <Button asChild variant="outline">
+                        <Link href={profile(mine)}>
+                            <UserRound aria-hidden="true" />
+                            {t('staff_profile.mine')}
+                        </Link>
+                    </Button>
+                </div>
+            )}
             <div
                 role="group"
                 aria-label={t('experts.track_label')}

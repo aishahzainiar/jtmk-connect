@@ -7,6 +7,12 @@ use App\Models\Staff;
 /** The same rules as for new staff, but this person may keep their own code, email and unit. */
 class UpdateStaffRequest extends StoreStaffRequest
 {
+    /** The browser makes the photo small first, so these limits are only reached without it. */
+    public const array PHOTO_RULES = [
+        'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:max_width=4096,max_height=4096'],
+        'remove_photo' => ['nullable', 'boolean'],
+    ];
+
     public function authorize(): bool
     {
         return $this->user()?->can('update', $this->editing()) ?? false;
@@ -16,9 +22,7 @@ class UpdateStaffRequest extends StoreStaffRequest
     {
         return [
             ...parent::rules(),
-            // The browser makes the photo small first, so these limits are only reached without it.
-            'photo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:4096', 'dimensions:max_width=4096,max_height=4096'],
-            'remove_photo' => ['nullable', 'boolean'],
+            ...self::PHOTO_RULES,
         ];
     }
 
