@@ -109,6 +109,12 @@ return [
     ],
     'facilities' => [
         'lab' => 'Laboratory', 'lecture' => 'Lecture Room', 'lobby' => 'JTMK Lobby', 'office' => 'Lecturers\' Room', 'student' => 'Student Area', 'club' => 'Digital Technology Club Room (KRTD)',
+        'others' => 'Other Places', 'more' => 'More Details', 'empty' => 'Not filled in yet',
+        'description' => 'About', 'equipment' => 'Equipment', 'supervisor' => 'Supervisor',
+        'location' => 'Location', 'location_hint' => 'For example Block A, Level 2.', 'capacity' => 'Capacity (people)', 'people' => ':count people',
+        'edit' => 'Edit', 'edit_title' => 'Edit: :name',
+        'edit_hint' => 'All staff can see these details. For equipment, write one item on each line.',
+        'updated' => 'The details of :name were updated.',
         'go_inside' => 'Go inside', 'turn' => 'Turn by itself', 'stop_turning' => 'Stop turning',
     ],
     'dashboard' => [
@@ -401,6 +407,7 @@ return [
             'info_created' => 'Information hub item added',
             'info_updated' => 'Information hub item updated',
             'info_deleted' => 'Information hub item deleted',
+            'room_updated' => 'Facility details updated',
             'settings_updated' => 'Settings updated',
         ],
         'field' => [
@@ -452,6 +459,12 @@ return [
             'notice_visibility' => 'Visible to',
             'notice_pinned' => 'Pinned',
             'notice_status' => 'Status',
+            'room_name' => 'Name',
+            'room_location' => 'Location',
+            'room_capacity' => 'Capacity',
+            'room_description' => 'About',
+            'room_equipment' => 'Equipment',
+            'room_supervisor' => 'Supervisor',
             'info_category' => 'Category',
             'info_title' => 'Title',
             'info_name' => 'Name',

@@ -15,6 +15,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\RoomController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffProfileController;
@@ -45,7 +46,8 @@ Route::middleware('auth')->group(function () {
     Route::get('experts', [StaffController::class, 'experts'])->middleware('can:staff.view')->name('staff.experts');
     Route::get('experts/{staff}', [StaffProfileController::class, 'show'])->whereNumber('staff')->middleware('can:view,staff')->name('staff.profile');
     Route::put('experts/{staff}', [StaffProfileController::class, 'update'])->whereNumber('staff')->middleware(['can:updateProfile,staff', 'throttle:30,1'])->name('staff.profile.update');
-    Route::inertia('facilities', 'facilities')->middleware('can:dashboard.view')->name('facilities');
+    Route::get('facilities', [RoomController::class, 'index'])->middleware('can:dashboard.view')->name('facilities');
+    Route::put('facilities/{room}', [RoomController::class, 'update'])->whereNumber('room')->middleware(['can:info.manage', 'throttle:30,1'])->name('facilities.update');
     Route::post('staff', [StaffController::class, 'store'])->middleware(['can:create,'.Staff::class, 'throttle:30,1'])->name('staff.store');
     Route::put('staff/{staff}', [StaffController::class, 'update'])->whereNumber('staff')->middleware(['can:update,staff', 'throttle:30,1'])->name('staff.update');
     Route::get('staff/{staff}/photo', [StaffController::class, 'photo'])->whereNumber('staff')->middleware('can:view,staff')->name('staff.photo');

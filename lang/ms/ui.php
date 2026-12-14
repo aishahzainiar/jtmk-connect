@@ -109,6 +109,12 @@ return [
     ],
     'facilities' => [
         'lab' => 'Makmal', 'lecture' => 'Bilik Kuliah', 'lobby' => 'Lobi JTMK', 'office' => 'Bilik Pensyarah', 'student' => 'Ruang Pelajar', 'club' => 'Bilik Kelab Rakan Teknologi Digital (KRTD)',
+        'others' => 'Ruang Lain', 'more' => 'Lebih Lanjut', 'empty' => 'Belum diisi',
+        'description' => 'Info Ringkas', 'equipment' => 'Kelengkapan', 'supervisor' => 'Penyelia',
+        'location' => 'Lokasi', 'location_hint' => 'Contoh: Blok A, Aras 2.', 'capacity' => 'Kapasiti (orang)', 'people' => ':count orang',
+        'edit' => 'Kemas Kini', 'edit_title' => 'Kemas Kini: :name',
+        'edit_hint' => 'Semua staf boleh melihat maklumat ini. Untuk kelengkapan, tulis satu perkara pada setiap baris.',
+        'updated' => 'Maklumat :name dikemas kini.',
         'go_inside' => 'Masuk ke dalam', 'turn' => 'Pusing sendiri', 'stop_turning' => 'Berhenti pusing',
     ],
     'dashboard' => [
@@ -401,6 +407,7 @@ return [
             'info_created' => 'Maklumat hab ditambah',
             'info_updated' => 'Maklumat hab dikemas kini',
             'info_deleted' => 'Maklumat hab dipadam',
+            'room_updated' => 'Maklumat fasiliti dikemas kini',
             'settings_updated' => 'Tetapan dikemas kini',
         ],
         'field' => [
@@ -452,6 +459,12 @@ return [
             'notice_visibility' => 'Boleh dilihat oleh',
             'notice_pinned' => 'Dipin',
             'notice_status' => 'Status',
+            'room_name' => 'Nama',
+            'room_location' => 'Lokasi',
+            'room_capacity' => 'Kapasiti',
+            'room_description' => 'Info ringkas',
+            'room_equipment' => 'Kelengkapan',
+            'room_supervisor' => 'Penyelia',
             'info_category' => 'Kategori',
             'info_title' => 'Tajuk',
             'info_name' => 'Nama',

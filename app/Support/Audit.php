@@ -11,6 +11,7 @@ use App\Models\Document;
 use App\Models\InfoArticle;
 use App\Models\Invitation;
 use App\Models\Notice;
+use App\Models\Room;
 use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -34,7 +35,7 @@ class Audit
             $subject instanceof Staff => $subject->full_name,
             $subject instanceof CalendarEvent, $subject instanceof Announcement, $subject instanceof Notice, $subject instanceof InfoArticle, $subject instanceof Document => $subject->title,
             $subject instanceof AttendanceRecord => $subject->staff->full_name,
-            $subject instanceof Contact => $subject->name,
+            $subject instanceof Contact, $subject instanceof Room => $subject->name,
             default => null,
         };
 

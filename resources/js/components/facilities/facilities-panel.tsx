@@ -1,5 +1,12 @@
 import { DoorOpen, Pause, Rotate3d, type LucideIcon } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
+import {
+    EditRoomDialog,
+    RoomDetails,
+    type Room,
+    type Supervisors,
+} from '@/components/facilities/room-details';
+import { Section } from '@/components/section';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
     Tooltip,
@@ -17,17 +24,26 @@ const RoomView = lazy(() => import('@/components/facilities/room-view'));
 const NIGHT =
     'bg-[radial-gradient(ellipse_at_50%_40%,#6a3cb8,#2b1458_55%,#140a2b)]';
 
+const GRID = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4';
+const CARD = 'flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card';
+// The card has the border and the round corners. The ring is inside, or the card would cut it off.
+const PICTURE =
+    'aspect-[16/11] w-full rounded-none border-0 focus-visible:ring-inset';
+
 const pictureOf = (room: FacilityKey) => `/images/facilities/${room}.webp`;
 const nameOf = (room: FacilityKey) => t(`facilities.${room}`);
 
-/** A picture instead of words. The name appears when the mouse or the keyboard is on it. */
+/** Opens a room in 3D. */
 function RoomButton({
     room,
+    name = nameOf(room),
     onClick,
     isCurrent,
     className,
 }: {
     room: FacilityKey;
+    /** When it is one of several rooms of the same kind. */
+    name?: string;
     onClick: () => void;
     isCurrent?: boolean;
     className?: string;
@@ -38,7 +54,7 @@ function RoomButton({
                 <button
                     type="button"
                     onClick={onClick}
-                    aria-label={nameOf(room)}
+                    aria-label={name}
                     aria-pressed={isCurrent}
                     className={cn(
                         'group relative cursor-pointer overflow-hidden rounded-lg border outline-none focus-visible:ring-[3px] focus-visible:ring-ring',
@@ -56,7 +72,7 @@ function RoomButton({
                     />
                 </button>
             </TooltipTrigger>
-            <TooltipContent>{nameOf(room)}</TooltipContent>
+            <TooltipContent>{name}</TooltipContent>
         </Tooltip>
     );
 }
@@ -95,15 +111,26 @@ function IconButton({
     );
 }
 
+/** The places that have no details of their own. */
+const others = facilities.filter((key) => key !== 'lab' && key !== 'lecture');
+
 /** The places of the department. Each picture opens a room in 3D. */
-export function FacilitiesPanel() {
+export function FacilitiesPanel({
+    rooms,
+    staff,
+}: {
+    rooms: Room[];
+    staff: Supervisors | null;
+}) {
+    const [name, setName] = useState('');
     const [room, setRoom] = useState<FacilityKey>('lab');
     const [isOpen, setIsOpen] = useState(false);
     const [view, setView] = useState<View>('outside');
     const [isTurning, setIsTurning] = useState(true);
 
-    const show = (next: FacilityKey) => {
+    const show = (next: FacilityKey, title = nameOf(next)) => {
         setRoom(next);
+        setName(title);
         setView('outside');
         setIsTurning(true);
         setIsOpen(true);
@@ -111,15 +138,66 @@ export function FacilitiesPanel() {
 
     return (
         <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-                {facilities.map((key) => (
-                    <RoomButton
-                        key={key}
-                        room={key}
-                        onClick={() => show(key)}
-                        className="aspect-[16/11]"
-                    />
-                ))}
+            <div className="space-y-8">
+                {(['lab', 'lecture'] as const).map((type) => {
+                    const ofType = rooms.filter((item) => item.type === type);
+
+                    return (
+                        <Section
+                            key={type}
+                            title={`${nameOf(type)} (${ofType.length})`}
+                        >
+                            <ul className={GRID}>
+                                {ofType.map((item) => (
+                                    <li key={item.id} className={CARD}>
+                                        <RoomButton
+                                            room={type}
+                                            name={item.name}
+                                            onClick={() =>
+                                                show(type, item.name)
+                                            }
+                                            className={PICTURE}
+                                        />
+                                        <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                                            <h3 className="font-semibold break-words">
+                                                {item.name}
+                                            </h3>
+                                            <div className="flex flex-wrap gap-2">
+                                                <RoomDetails
+                                                    room={item}
+                                                    picture={pictureOf(type)}
+                                                    background={NIGHT}
+                                                />
+                                                {staff && (
+                                                    <EditRoomDialog
+                                                        room={item}
+                                                        staff={staff}
+                                                    />
+                                                )}
+                                            </div>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </Section>
+                    );
+                })}
+                <Section title={t('facilities.others')}>
+                    <ul className={GRID}>
+                        {others.map((key) => (
+                            <li key={key} className={CARD}>
+                                <RoomButton
+                                    room={key}
+                                    onClick={() => show(key)}
+                                    className={PICTURE}
+                                />
+                                <h3 className="p-4 font-semibold break-words">
+                                    {nameOf(key)}
+                                </h3>
+                            </li>
+                        ))}
+                    </ul>
+                </Section>
             </div>
 
             <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -131,9 +209,7 @@ export function FacilitiesPanel() {
                         NIGHT,
                     )}
                 >
-                    <DialogTitle className="sr-only">
-                        {nameOf(room)}
-                    </DialogTitle>
+                    <DialogTitle className="sr-only">{name}</DialogTitle>
                     <div className="relative min-h-0 flex-1">
                         <Suspense
                             fallback={
@@ -150,7 +226,7 @@ export function FacilitiesPanel() {
                                 room={room}
                                 view={view}
                                 isTurning={isTurning}
-                                label={nameOf(room)}
+                                label={name}
                                 picture={pictureOf(room)}
                             />
                         </Suspense>
