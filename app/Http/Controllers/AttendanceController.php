@@ -50,6 +50,7 @@ class AttendanceController extends Controller
             'waiting' => $this->waiting($viewer, $user, $isManager),
             'records' => $query->paginate(25)->withQueryString()->through(fn (AttendanceRecord $record): array => $viewer->record($record)),
             'monthly' => $this->figures->for($viewer, $date),
+            'canExport' => $user->can('reports.export'),
         ]);
     }
 

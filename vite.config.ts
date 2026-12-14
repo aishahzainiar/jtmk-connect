@@ -34,7 +34,9 @@ export default defineConfig({
                 // information, so nothing from Laravel is ever cached.
                 globDirectory: 'public',
                 // Only for signing and for the PDF report, so it is not stored on every phone.
-                globIgnores: ['**/{sign-pdf,action-plan-pdf,pdf-text}-*.js'],
+                globIgnores: [
+                    '**/{sign-pdf,action-plan-pdf,attendance-pdf,pdf-sheet,pdf-text}-*.js',
+                ],
                 globPatterns: [
                     'build/assets/*.{js,css}',
                     'build/assets/inter-latin-wght*.woff2',

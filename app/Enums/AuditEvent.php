@@ -38,6 +38,7 @@ enum AuditEvent: string
     case AttendanceUpdated = 'attendance_updated';
     case AttendanceVerified = 'attendance_verified';
     case AttendanceDeleted = 'attendance_deleted';
+    case AttendanceExported = 'attendance_exported';
     case NoticeCreated = 'notice_created';
     case NoticeUpdated = 'notice_updated';
     case NoticePublished = 'notice_published';

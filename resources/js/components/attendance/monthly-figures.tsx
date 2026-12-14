@@ -5,6 +5,15 @@ import { PersonCell } from '@/components/person-cell';
 import { Section } from '@/components/section';
 import { StatusChart } from '@/components/status-chart';
 import {
+    averageAway,
+    awayOf,
+    busiestDay,
+    percent,
+    reasonsOf,
+    type Monthly,
+    type StaffFigures,
+} from '@/lib/attendance-figures';
+import {
     formatDate,
     formatDay,
     formatMonth,
@@ -12,37 +21,6 @@ import {
     weekdays,
 } from '@/lib/dates';
 import { t } from '@/lib/i18n';
-
-/** In staff days: one person on one working day. */
-type Count = { present: number; leave: number; movement: number };
-
-type StaffFigures = {
-    id: number;
-    name: string;
-    leave: number;
-    movement: number;
-    reasons: { name: string; days: number }[];
-};
-
-export type Monthly = {
-    /** Every working day of the month, up to today. */
-    daily: (Count & { date: string })[];
-    /** This month and up to five before it, from the first record. */
-    trend: (Count & { month: string })[];
-    /** The average for each day of the week. Monday is 1. */
-    weekdays: (Count & { weekday: number })[];
-    categories: { name: string; days: number; people: number }[];
-    units: (Count & { name: string })[];
-    /** Null for people who do not manage attendance. */
-    staff: StaffFigures[] | null;
-};
-
-const awayOf = ({ leave, movement }: Omit<Count, 'present'>) =>
-    leave + movement;
-
-/** How much of the staff days was spent away, or at the office, with one decimal. */
-const percent = (part: number, count: Count) =>
-    Math.round((part / Math.max(1, count.present + awayOf(count))) * 1000) / 10;
 
 const number = (value: number) => value.toLocaleString('en-MY');
 
@@ -69,8 +47,7 @@ const staffColumns: Column<StaffFigures>[] = [
     },
     {
         header: t('attendance.reasons'),
-        cell: (row) =>
-            row.reasons.map(({ name, days }) => `${name} (${days})`).join(', '),
+        cell: reasonsOf,
     },
 ];
 
@@ -83,7 +60,7 @@ function Tiles({ month, figures }: { month: string; figures: Monthly }) {
         return null;
     }
 
-    const busiest = daily.reduce((a, b) => (awayOf(b) > awayOf(a) ? b : a));
+    const busiest = busiestDay(daily);
     const tiles = [
         {
             label: t('attendance.rate'),
@@ -108,9 +85,7 @@ function Tiles({ month, figures }: { month: string; figures: Monthly }) {
         },
         {
             label: t('attendance.average_away'),
-            value: number(
-                Math.round((awayOf(current) / daily.length) * 10) / 10,
-            ),
+            value: number(averageAway(current, daily.length)),
             note: t('attendance.people_a_day'),
         },
         {

@@ -2,10 +2,7 @@ import { Head } from '@inertiajs/react';
 import { format } from 'date-fns';
 import { useState } from 'react';
 import { AttendanceTable } from '@/components/attendance-table';
-import {
-    MonthlyFigures,
-    type Monthly,
-} from '@/components/attendance/monthly-figures';
+import { MonthlyFigures } from '@/components/attendance/monthly-figures';
 import {
     AddRecordDialog,
     RecordActions,
@@ -18,8 +15,11 @@ import {
     SelectFilter,
 } from '@/components/filters';
 import { Pagination } from '@/components/pagination';
+import { PdfButton } from '@/components/pdf-button';
 import { Section } from '@/components/section';
 import { useFilters } from '@/hooks/use-filters';
+import type { Monthly } from '@/lib/attendance-figures';
+import { formatMonth } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import attendance from '@/routes/attendance';
@@ -41,6 +41,8 @@ type Props = {
     /** Verified records only. */
     records: Paginated<AttendanceRecord>;
     monthly: Monthly;
+    /** An Admin or Super Admin: downloads the report of a month. */
+    canExport: boolean;
 };
 
 const views = ['movements', 'trend'] as const;
@@ -53,6 +55,7 @@ export default function AttendanceIndex({
     waiting,
     records,
     monthly,
+    canExport,
 }: Props) {
     const [view, setView] = useState<(typeof views)[number]>('movements');
     const month = filters.date.slice(0, 7);
@@ -165,21 +168,38 @@ export default function AttendanceIndex({
                 </>
             ) : (
                 <>
-                    <FilterBar>
-                        <DateFilter
-                            type="month"
-                            value={month}
-                            onChange={(value) =>
-                                apply({
-                                    // This month starts at today, as the other view does.
-                                    date:
-                                        value === today.slice(0, 7)
-                                            ? today
-                                            : `${value}-01`,
-                                })
-                            }
-                        />
-                    </FilterBar>
+                    <div className="flex flex-wrap items-end justify-between gap-4">
+                        <FilterBar>
+                            <DateFilter
+                                type="month"
+                                value={month}
+                                onChange={(value) =>
+                                    apply({
+                                        // This month starts at today, as the other view does.
+                                        date:
+                                            value === today.slice(0, 7)
+                                                ? today
+                                                : `${value}-01`,
+                                    })
+                                }
+                            />
+                        </FilterBar>
+                        {canExport && monthly.daily.length > 0 && (
+                            <PdfButton
+                                label={t('attendance.pdf.download')}
+                                fileName={t('attendance.pdf.title', {
+                                    month: formatMonth(month),
+                                })}
+                                url={attendance.report.url({
+                                    query: { month },
+                                })}
+                                load={async () =>
+                                    (await import('@/lib/attendance-pdf'))
+                                        .attendancePdf
+                                }
+                            />
+                        )}
+                    </div>
                     <div
                         aria-busy={busy}
                         className={cn(

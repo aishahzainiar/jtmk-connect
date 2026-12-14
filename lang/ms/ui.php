@@ -65,6 +65,7 @@ return [
         'by_weekday' => 'Purata tidak di pejabat mengikut hari', 'weekday' => 'Hari',
         'by_month' => 'Perbandingan bulan (hari staf)', 'by_month_empty' => 'Belum ada bulan lain untuk dibandingkan', 'by_month_hint' => 'Graf ini muncul apabila ada rekod untuk dua bulan atau lebih.',
         'by_staff' => 'Ringkasan setiap staf', 'by_staff_note' => 'Hanya pentadbir yang nampak senarai ini.', 'total' => 'Jumlah', 'reasons' => 'Sebab',
+        'pdf' => ['download' => 'Muat Turun Laporan PDF', 'title' => 'Laporan Kehadiran dan Pergerakan Staf, :month', 'records' => 'Senarai cuti dan pergerakan'],
     ],
     'slider' => ['label' => 'Gambar jabatan', 'previous' => 'Gambar sebelumnya', 'next' => 'Gambar seterusnya', 'go' => 'Gambar :number daripada :total', 'placeholder' => 'Gambar contoh :number'],
     'notifications' => [
@@ -222,6 +223,7 @@ return [
         'empty' => 'Belum ada pautan', 'empty_manager' => 'Tekan Tambah Pautan untuk memasukkan yang pertama.', 'empty_staff' => 'Pentadbir belum menambah sebarang pautan.',
         'delete_description' => 'Pautan ini akan dibuang daripada senarai. Dokumen asal tidak dipadam.',
     ],
+    'pdf' => ['number' => 'Bil', 'made' => 'Dijana pada :date oleh :name', 'page' => 'Halaman :number / :total', 'failed' => 'Laporan tidak dapat dibuat. Cuba lagi.'],
     'action_plans' => [
         'intro_all' => 'Semua program dalam pelan tindakan jabatan, dengan kertas kerja dan laporannya.',
         'intro_own' => 'Program di bawah tanggungjawab anda. Hantar kertas kerja sebelum program dan laporan selepas program, dan kemas kini status jika program ditunda atau dibatalkan.',
@@ -249,10 +251,10 @@ return [
         'document_sent' => ':document dihantar: :title.', 'document_verified' => ':document disahkan: :title.', 'document_returned' => ':document dipulangkan: :title.', 'hardcopy_saved' => 'Rekod hardcopy dikemas kini: :title.',
         'already_verified' => 'Dokumen ini sudah disahkan, jadi ia tidak boleh diganti.', 'not_needed' => 'Program ini tidak memerlukan dokumen ini.', 'changed' => 'Dokumen ini telah berubah. Muat semula halaman dan semak fail yang baharu.',
         'pdf' => [
-            'download' => 'Muat Turun Laporan PDF', 'title' => 'Pelan Tindakan JTMK :year', 'failed' => 'Laporan tidak dapat dibuat. Cuba lagi.',
+            'download' => 'Muat Turun Laporan PDF', 'title' => 'Pelan Tindakan JTMK :year',
             'by_month' => 'Program mengikut bulan', 'waiting_proposal' => ':count kertas kerja menunggu pengesahan', 'waiting_report' => ':count laporan menunggu pengesahan',
-            'number' => 'Bil', 'progress' => 'Status dan catatan', 'proposal_soft' => 'K. kerja softcopy', 'report_soft' => 'Laporan softcopy', 'proposal_hard' => 'K. kerja hardcopy', 'report_hard' => 'Laporan hardcopy',
-            'checking' => 'Menunggu', 'fix' => 'Betulkan', 'made' => 'Dijana pada :date oleh :name', 'page' => 'Halaman :number / :total',
+            'progress' => 'Status dan catatan', 'proposal_soft' => 'K. kerja softcopy', 'report_soft' => 'Laporan softcopy', 'proposal_hard' => 'K. kerja hardcopy', 'report_hard' => 'Laporan hardcopy',
+            'checking' => 'Menunggu', 'fix' => 'Betulkan',
         ],
     ],
     'attendance_reports' => [
@@ -481,6 +483,7 @@ return [
             'attendance_updated' => 'Rekod kehadiran dikemas kini',
             'attendance_verified' => 'Rekod kehadiran disahkan',
             'attendance_deleted' => 'Rekod kehadiran dipadam',
+            'attendance_exported' => 'Laporan kehadiran dan pergerakan dimuat turun',
             'notice_created' => 'Notis ditambah',
             'notice_updated' => 'Notis dikemas kini',
             'notice_published' => 'Notis diterbitkan',
@@ -542,6 +545,7 @@ return [
             'announcement_staff' => 'Staf untuk tindakan',
             'announcement_files' => 'Lampiran',
             'attendance_category' => 'Kategori',
+            'attendance_month' => 'Bulan',
             'attendance_start' => 'Mula',
             'attendance_end' => 'Tamat',
             'attendance_time' => 'Masa',

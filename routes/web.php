@@ -5,6 +5,7 @@ use App\Http\Controllers\ActionPlanDocumentController;
 use App\Http\Controllers\AdministrationController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AttendanceExportController;
 use App\Http\Controllers\AttendanceRecordController;
 use App\Http\Controllers\AttendanceReportController;
 use App\Http\Controllers\AuditController;
@@ -60,6 +61,7 @@ Route::middleware('auth')->group(function () {
     Route::get('staff/{staff}/photo', [StaffController::class, 'photo'])->whereNumber('staff')->middleware('can:view,staff')->name('staff.photo');
     Route::delete('staff/{staff}', [StaffController::class, 'destroy'])->whereNumber('staff')->middleware(['can:delete,staff', 'throttle:30,1'])->name('staff.destroy');
     Route::get('attendance', AttendanceController::class)->middleware('can:attendance.view')->name('attendance.index');
+    Route::get('attendance/report', AttendanceExportController::class)->middleware(['can:reports.export', 'throttle:30,1'])->name('attendance.report');
     Route::post('attendance', [AttendanceRecordController::class, 'store'])->middleware(['can:create,'.AttendanceRecord::class, 'throttle:30,1'])->name('attendance.store');
     Route::put('attendance/{record}', [AttendanceRecordController::class, 'update'])->whereNumber('record')->middleware(['can:update,record', 'throttle:30,1'])->name('attendance.update');
     Route::patch('attendance/{record}/verify', [AttendanceRecordController::class, 'verify'])->whereNumber('record')->middleware(['can:verify,record', 'throttle:30,1'])->name('attendance.verify');

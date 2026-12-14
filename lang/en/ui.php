@@ -65,6 +65,7 @@ return [
         'by_weekday' => 'Average away by day of the week', 'weekday' => 'Day',
         'by_month' => 'Comparison by month (staff days)', 'by_month_empty' => 'No other month to compare with yet', 'by_month_hint' => 'This graph appears when there are records for two months or more.',
         'by_staff' => 'Summary for each staff member', 'by_staff_note' => 'Only administrators see this list.', 'total' => 'Total', 'reasons' => 'Reasons',
+        'pdf' => ['download' => 'Download PDF Report', 'title' => 'Staff Attendance and Movement Report, :month', 'records' => 'Leave and movement records'],
     ],
     'slider' => ['label' => 'Department pictures', 'previous' => 'Previous picture', 'next' => 'Next picture', 'go' => 'Picture :number of :total', 'placeholder' => 'Sample picture :number'],
     'notifications' => [
@@ -222,6 +223,7 @@ return [
         'empty' => 'No links yet', 'empty_manager' => 'Press Add Link to enter the first one.', 'empty_staff' => 'The administrators have not added any links.',
         'delete_description' => 'This link will be removed from the list. The original document is not deleted.',
     ],
+    'pdf' => ['number' => 'No.', 'made' => 'Made on :date by :name', 'page' => 'Page :number / :total', 'failed' => 'The report could not be made. Try again.'],
     'action_plans' => [
         'intro_all' => 'Every program in the action plan of the department, with its proposal and report.',
         'intro_own' => 'The programs you are in charge of. Send the proposal before the program and the report after it, and update the status when a program is postponed or cancelled.',
@@ -249,10 +251,10 @@ return [
         'document_sent' => ':document sent: :title.', 'document_verified' => ':document verified: :title.', 'document_returned' => ':document sent back: :title.', 'hardcopy_saved' => 'Hard copy record updated: :title.',
         'already_verified' => 'This document is verified, so it cannot be replaced.', 'not_needed' => 'This program does not need this document.', 'changed' => 'This document has changed. Load the page again and check the new file.',
         'pdf' => [
-            'download' => 'Download PDF Report', 'title' => 'JTMK Action Plan :year', 'failed' => 'The report could not be made. Try again.',
+            'download' => 'Download PDF Report', 'title' => 'JTMK Action Plan :year',
             'by_month' => 'Programs by month', 'waiting_proposal' => ':count proposals wait for verification', 'waiting_report' => ':count reports wait for verification',
-            'number' => 'No.', 'progress' => 'Status and notes', 'proposal_soft' => 'Proposal soft copy', 'report_soft' => 'Report soft copy', 'proposal_hard' => 'Proposal hard copy', 'report_hard' => 'Report hard copy',
-            'checking' => 'Waiting', 'fix' => 'Correct', 'made' => 'Made on :date by :name', 'page' => 'Page :number / :total',
+            'progress' => 'Status and notes', 'proposal_soft' => 'Proposal soft copy', 'report_soft' => 'Report soft copy', 'proposal_hard' => 'Proposal hard copy', 'report_hard' => 'Report hard copy',
+            'checking' => 'Waiting', 'fix' => 'Correct',
         ],
     ],
     'attendance_reports' => [
@@ -480,6 +482,7 @@ return [
             'attendance_created' => 'Attendance record added',
             'attendance_updated' => 'Attendance record updated',
             'attendance_verified' => 'Attendance record verified',
+            'attendance_exported' => 'Attendance and movement report downloaded',
             'attendance_deleted' => 'Attendance record deleted',
             'notice_created' => 'Notice added',
             'notice_updated' => 'Notice updated',
@@ -541,6 +544,7 @@ return [
             'announcement_action_for' => 'Action by',
             'announcement_staff' => 'Staff who must act',
             'announcement_files' => 'Attachments',
+            'attendance_month' => 'Month',
             'attendance_category' => 'Category',
             'attendance_start' => 'Start',
             'attendance_end' => 'End',

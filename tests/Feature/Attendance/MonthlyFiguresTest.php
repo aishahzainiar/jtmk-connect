@@ -2,6 +2,7 @@
 
 use App\Enums\RecordStatus;
 use App\Enums\Role;
+use App\Models\AuditLog;
 use App\Models\Staff;
 use App\Support\Settings;
 use Illuminate\Testing\TestResponse;
@@ -79,4 +80,28 @@ it('has nothing to show for a month that did not start yet', function () {
     $figures = monthly($this->actingAs(userWithRole(Role::Admin))->get(route('attendance.index', ['date' => '2027-01-05'])));
 
     expect($figures)->toBe(['daily' => [], 'trend' => [], 'weekdays' => [], 'categories' => [], 'units' => [], 'staff' => []]);
+});
+
+it('gives administrators the figures and the verified records of a month for the PDF', function () {
+    attendance($this->course, 'KL', ['start_date' => '2026-10-07', 'end_date' => '2026-10-07']);
+    // From the month before into this one.
+    attendance($this->course, 'KL', ['start_date' => '2026-10-30', 'end_date' => '2026-11-02', 'private_remarks' => 'RAHSIA']);
+    attendance($this->sick, 'KL', ['start_date' => '2026-11-25', 'end_date' => '2026-11-25', 'status' => RecordStatus::Pending]);
+
+    $response = $this->actingAs(userWithRole(Role::Admin))->getJson(route('attendance.report', ['month' => '2026-11']))->assertOk()
+        ->assertJsonPath('month', '2026-11')
+        ->assertJsonPath('figures.staff.0.name', 'STAF SAKIT')
+        ->assertJsonCount(3, 'records')
+        ->assertJsonPath('records.0.start_date', '2026-10-30');
+
+    expect($response->getContent())->not->toContain('RAHSIA')
+        ->and(AuditLog::query()->where('event', 'attendance_exported')->count())->toBe(1);
+
+    $this->getJson(route('attendance.report', ['month' => '2027-01']))->assertNotFound();
+    $this->getJson(route('attendance.report', ['month' => 'x']))->assertUnprocessable();
+});
+
+it('does not let staff download the report', function () {
+    $this->actingAs(userWithRole(Role::Staff))->getJson(route('attendance.report', ['month' => '2026-11']))->assertForbidden();
+    expect($this->get(route('attendance.index'))->inertiaProps('canExport'))->toBeFalse();
 });

@@ -6,13 +6,13 @@ import {
     ProgressFields,
 } from '@/components/action-plans/plan-fields';
 import { PlanOverview } from '@/components/action-plans/plan-overview';
-import { ReportButton } from '@/components/action-plans/report-button';
 import { ToneBadge, type Tone } from '@/components/badges';
 import { ConfirmButton } from '@/components/confirm-button';
 import { DataTable, type Column } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { FilterBar, SearchFilter, SelectFilter } from '@/components/filters';
 import { FormDialog } from '@/components/form-dialog';
+import { PdfButton } from '@/components/pdf-button';
 import { Section } from '@/components/section';
 import { useFilters } from '@/hooks/use-filters';
 import { formatDate, formatMonth, formatRange } from '@/lib/dates';
@@ -276,7 +276,19 @@ export default function ActionPlansIndex({
                 </p>
                 {isManager && (
                     <div className="flex flex-wrap gap-2">
-                        <ReportButton year={filters.year} />
+                        <PdfButton
+                            label={t('action_plans.pdf.download')}
+                            fileName={t('action_plans.pdf.title', {
+                                year: filters.year,
+                            })}
+                            url={routes.report.url({
+                                query: { year: filters.year },
+                            })}
+                            load={async () =>
+                                (await import('@/lib/action-plan-pdf'))
+                                    .actionPlanPdf
+                            }
+                        />
                         <FormDialog
                             label={t('action_plans.add')}
                             description={t('staff.required_hint')}
