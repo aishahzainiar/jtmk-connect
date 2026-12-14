@@ -15,6 +15,17 @@ class UserPolicy
         return $user->can('users.view');
     }
 
+    /** Name, email and staff record. */
+    public function update(User $user, User $target): bool
+    {
+        return $this->manages($user, $target);
+    }
+
+    public function delete(User $user, User $target): bool
+    {
+        return $this->manages($user, $target) && ! $user->is($target);
+    }
+
     public function changeRole(User $user, User $target): bool
     {
         return $user->canManageAdmins() && ! $user->is($target);

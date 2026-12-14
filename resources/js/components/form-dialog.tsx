@@ -22,21 +22,27 @@ export type FormErrors = Partial<Record<string, string>>;
  */
 export function FormDialog({
     label,
+    title = label,
     icon,
     description,
     submitLabel = label,
     form,
     variant = 'default',
     resetOnError,
+    noValidate,
     children,
 }: {
     label: string;
+    /** The heading of the popup, when it says more than the button. */
+    title?: string;
     icon: ReactNode;
     description?: string;
     submitLabel?: string;
     form: Pick<ComponentProps<typeof Form>, 'action' | 'method'>;
     variant?: 'default' | 'outline';
     resetOnError?: string[];
+    /** Show the server's messages for every field, instead of the browser's for one field at a time. */
+    noValidate?: boolean;
     children: (errors: FormErrors) => ReactNode;
 }) {
     const [open, setOpen] = useState(false);
@@ -44,7 +50,7 @@ export function FormDialog({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button type="button" variant={variant}>
+                <Button type="button" variant={variant} aria-label={title}>
                     {icon}
                     {label}
                 </Button>
@@ -58,7 +64,7 @@ export function FormDialog({
             >
                 <DialogHeader>
                     <DialogTitle className="pr-6 leading-snug">
-                        {label}
+                        {title}
                     </DialogTitle>
                     {description && (
                         <DialogDescription>{description}</DialogDescription>
@@ -68,6 +74,7 @@ export function FormDialog({
                     {...form}
                     options={{ preserveScroll: true }}
                     resetOnError={resetOnError}
+                    noValidate={noValidate}
                     onSuccess={(page) => {
                         const toast = page.flash?.toast as
                             | FlashToast

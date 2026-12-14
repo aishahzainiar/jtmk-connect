@@ -16,7 +16,7 @@ import users from '@/routes/users';
 import type { Paginated, Role, StaffOption } from '@/types';
 import type { UserDetails } from './index';
 
-type Account = UserDetails & { staff_id: number | null };
+type Account = UserDetails;
 
 type Props = {
     user: Account;

@@ -5,37 +5,38 @@ import { FilterBar, SearchFilter, SelectFilter } from '@/components/filters';
 import { Pagination } from '@/components/pagination';
 import { EmailLink, PersonCell, PhoneLink } from '@/components/person-cell';
 import { AddStaffDialog } from '@/components/staff/add-staff-dialog';
+import { DeleteStaffButton } from '@/components/staff/delete-staff-button';
+import { EditStaffDialog } from '@/components/staff/edit-staff-dialog';
+import type {
+    StaffDetails,
+    StaffOptions,
+} from '@/components/staff/staff-fields';
 import { useFilters } from '@/hooks/use-filters';
 import { t } from '@/lib/i18n';
 import staffRoutes from '@/routes/staff';
 import type { Paginated } from '@/types';
 
-type Staff = {
-    staff_no: string;
-    full_name: string;
-    designation: string;
-    position: string | null;
-    unit: string | null;
-    email: string | null;
-    phone: string | null;
-    /** The last two are sent to managers only. */
-    employment_status?: string;
-    account?: 'none' | 'active' | 'inactive';
+type Staff = Omit<StaffDetails, 'unit_id'> & { unit: string };
+
+/** What people who may edit staff receive. */
+type ManagedStaff = StaffDetails & {
+    id: number;
+    unit: string;
+    account: 'none' | 'active' | 'inactive';
 };
 
-type Props = {
+type Props = StaffOptions & {
     filters: {
         search: string | null;
         unit: string | number | null;
         designation: string | null;
     };
-    units: { id: number; name: string }[];
-    designations: string[];
-    isManager: boolean;
     canCreate: boolean;
-    statuses: string[];
-    staff: Paginated<Staff>;
-};
+    canDelete: boolean;
+} & (
+        | { isManager: true; staff: Paginated<ManagedStaff> }
+        | { isManager: false; staff: Paginated<Staff> }
+    );
 
 const columns: Column<Staff>[] = [
     {
@@ -55,7 +56,7 @@ const columns: Column<Staff>[] = [
         className: 'whitespace-nowrap tabular-nums',
         cell: (row) => row.staff_no,
     },
-    { header: t('staff.unit'), cell: (row) => row.unit ?? '–' },
+    { header: t('staff.unit'), cell: (row) => row.unit },
     {
         header: t('staff.email'),
         cell: (row) => <EmailLink email={row.email} />,
@@ -67,11 +68,11 @@ const columns: Column<Staff>[] = [
     },
 ];
 
-const managerColumns: Column<Staff>[] = [
-    {
-        header: t('staff.employment'),
-        cell: (row) => t(`staff.employment_status.${row.employment_status}`),
-    },
+const managerColumns = (
+    options: StaffOptions,
+    canDelete: boolean,
+): Column<ManagedStaff>[] => [
+    ...columns,
     {
         header: t('staff.account'),
         cell: (row) => (
@@ -80,17 +81,29 @@ const managerColumns: Column<Staff>[] = [
             </ToneBadge>
         ),
     },
+    {
+        header: t('staff.action'),
+        cell: (row) => (
+            // The rows change places after a change, so each popup belongs to one person.
+            <div key={row.id} className="flex flex-wrap gap-2">
+                <EditStaffDialog staff={row} options={options} />
+                {canDelete && <DeleteStaffButton staff={row} />}
+            </div>
+        ),
+    },
 ];
 
 export default function StaffIndex({
     filters,
     units,
     designations,
+    positions,
     isManager,
     canCreate,
-    statuses,
+    canDelete,
     staff,
 }: Props) {
+    const options = { units, designations, positions };
     const unit = filters.unit?.toString();
     const { apply, busy } = useFilters(staffRoutes.index.url(), {
         ...filters,
@@ -126,20 +139,23 @@ export default function StaffIndex({
                         onChange={(designation) => apply({ designation })}
                     />
                 </FilterBar>
-                {canCreate && (
-                    <AddStaffDialog
-                        units={units}
-                        designations={designations}
-                        statuses={statuses}
-                    />
-                )}
+                {canCreate && <AddStaffDialog options={options} />}
             </div>
-            <DataTable
-                caption={t('nav.staff')}
-                rows={staff.data}
-                busy={busy}
-                columns={isManager ? [...columns, ...managerColumns] : columns}
-            />
+            {isManager ? (
+                <DataTable
+                    caption={t('nav.staff')}
+                    rows={staff.data}
+                    busy={busy}
+                    columns={managerColumns(options, canDelete)}
+                />
+            ) : (
+                <DataTable
+                    caption={t('nav.staff')}
+                    rows={staff.data}
+                    busy={busy}
+                    columns={columns}
+                />
+            )}
             <Pagination page={staff} />
         </div>
     );

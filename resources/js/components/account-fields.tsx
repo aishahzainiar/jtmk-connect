@@ -13,6 +13,13 @@ type Props = {
     errors: FormErrors;
     /** An invited person fills in their own name. */
     withName?: boolean;
+    /** The account being edited. */
+    account?: {
+        name: string;
+        email: string;
+        role: Role | null;
+        staff_id: number | null;
+    };
 };
 
 /** Who the account is for. Choosing a staff record fills in what it already knows. */
@@ -21,11 +28,17 @@ export function AccountFields({
     staff,
     errors,
     withName = false,
+    account,
 }: Props) {
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
+    const [name, setName] = useState(account?.name ?? '');
+    const [email, setEmail] = useState(account?.email ?? '');
 
     function chooseStaff(id: string) {
+        // An existing account keeps its own name and login email.
+        if (account) {
+            return;
+        }
+
         const person = staff.find((option) => String(option.id) === id);
 
         if (person) {
@@ -44,7 +57,7 @@ export function AccountFields({
                 <NativeSelect
                     id="staff_id"
                     name="staff_id"
-                    defaultValue=""
+                    defaultValue={account?.staff_id ?? ''}
                     aria-describedby="staff_hint"
                     onChange={(event) => chooseStaff(event.target.value)}
                 >
@@ -89,27 +102,32 @@ export function AccountFields({
                 />
                 <InputError message={errors.email} />
             </div>
-            <div className="grid gap-2">
-                <Label htmlFor="role">{t('users.role')}</Label>
-                <NativeSelect
-                    id="role"
-                    name="role"
-                    defaultValue="staff"
-                    aria-describedby="role_hint"
-                >
-                    {roles.map((role) => (
-                        <option key={role} value={role}>
-                            {t(`roles.${role}`)}
-                        </option>
-                    ))}
-                </NativeSelect>
-                {roles.length > 1 && (
-                    <p id="role_hint" className="text-sm text-muted-foreground">
-                        {t('users.role_hint')}
-                    </p>
-                )}
-                <InputError message={errors.role} />
-            </div>
+            {roles.length > 0 && (
+                <div className="grid gap-2">
+                    <Label htmlFor="role">{t('users.role')}</Label>
+                    <NativeSelect
+                        id="role"
+                        name="role"
+                        defaultValue={account?.role ?? 'staff'}
+                        aria-describedby="role_hint"
+                    >
+                        {roles.map((role) => (
+                            <option key={role} value={role}>
+                                {t(`roles.${role}`)}
+                            </option>
+                        ))}
+                    </NativeSelect>
+                    {roles.length > 1 && (
+                        <p
+                            id="role_hint"
+                            className="text-sm text-muted-foreground"
+                        >
+                            {t('users.role_hint')}
+                        </p>
+                    )}
+                    <InputError message={errors.role} />
+                </div>
+            )}
         </>
     );
 }

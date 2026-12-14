@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Actions\Users\ChangeUserRole;
 use App\Actions\Users\ChangeUserStatus;
 use App\Actions\Users\CreateUser;
+use App\Actions\Users\DeleteUser;
+use App\Actions\Users\UpdateUser;
 use App\Enums\AuditEvent;
 use App\Enums\Role;
 use App\Http\Requests\Users\StoreUserRequest;
+use App\Http\Requests\Users\UpdateUserRequest;
 use App\Models\AuditLog;
 use App\Models\Invitation;
 use App\Models\Staff;
@@ -60,7 +63,10 @@ class UserController extends Controller
                 ->when($role, fn ($q) => $q->role($role))
                 ->when($status, fn ($q) => $q->where('is_active', $status === 'active'))
                 ->orderBy('name')->orderBy('id')->paginate(20)->withQueryString()
-                ->through($this->details(...)),
+                ->through(fn (User $user): array => [
+                    ...$this->details($user),
+                    'can' => ['update' => $actor->can('update', $user), 'role' => $actor->can('changeRole', $user), 'delete' => $actor->can('delete', $user)],
+                ]),
         ]);
     }
 
@@ -79,12 +85,36 @@ class UserController extends Controller
         return back(fallback: route('users.index'));
     }
 
+    public function update(UpdateUserRequest $request, User $user, UpdateUser $action): RedirectResponse
+    {
+        $action->handle(
+            $user,
+            $request->validated('name'),
+            $request->validated('email'),
+            $request->filled('staff_id') ? $request->integer('staff_id') : null,
+            $request->filled('role') ? Role::from($request->validated('role')) : null,
+        );
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.users.updated', ['name' => $user->name])]);
+
+        return back(fallback: route('users.index'));
+    }
+
+    public function destroy(User $user, DeleteUser $action): RedirectResponse
+    {
+        $action->handle($user);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.users.deleted', ['name' => $user->name])]);
+
+        return back(fallback: route('users.index'));
+    }
+
     public function show(Request $request, User $user): Response
     {
         $actor = $request->user() ?? abort(401);
 
         return Inertia::render('users/show', [
-            'user' => [...$this->details($user), 'staff_id' => $user->staff_id],
+            'user' => $this->details($user),
             'can' => [
                 'role' => $actor->can('changeRole', $user),
                 'status' => $actor->can('changeStatus', $user),
@@ -169,7 +199,7 @@ class UserController extends Controller
     {
         return [
             'id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->getRoleNames()->first(),
-            'staff_name' => $user->staff?->full_name, 'is_active' => $user->is_active,
+            'staff_id' => $user->staff_id, 'staff_name' => $user->staff?->full_name, 'is_active' => $user->is_active,
             'two_factor' => $user->hasEnabledTwoFactorAuthentication(),
             'last_login_at' => $user->last_login_at?->format('Y-m-d H:i'),
         ];

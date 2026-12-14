@@ -21,6 +21,7 @@ export function ConfirmButton({
     description,
     form,
     variant = 'outline',
+    icon,
     disabled = false,
     children,
 }: {
@@ -29,6 +30,8 @@ export function ConfirmButton({
     description: string;
     form: Pick<ComponentProps<typeof Form>, 'action' | 'method'>;
     variant?: 'outline' | 'destructive';
+    /** For a button on every row of a table: an icon, and the title as its name for screen readers. */
+    icon?: ReactNode;
     disabled?: boolean;
     /** Hidden inputs to send. */
     children?: ReactNode;
@@ -38,7 +41,13 @@ export function ConfirmButton({
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button type="button" variant={variant} disabled={disabled}>
+                <Button
+                    type="button"
+                    variant={variant}
+                    disabled={disabled}
+                    aria-label={icon ? title : undefined}
+                >
+                    {icon}
                     {label}
                 </Button>
             </DialogTrigger>

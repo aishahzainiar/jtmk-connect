@@ -31,7 +31,7 @@ class AuditController extends Controller
                 'date' => $filters['date'] ?? null,
             ],
             'events' => array_column(AuditEvent::cases(), 'value'),
-            'users' => User::query()->orderBy('name')->get(['id', 'name']),
+            'users' => User::withTrashed()->orderBy('name')->get(['id', 'name']),
             'entries' => AuditLog::query()->with('causer')
                 ->when($filters['event'] ?? null, fn ($q, $event) => $q->where('event', $event))
                 ->when($filters['user'] ?? null, fn ($q, $id) => $q->where('causer_type', (new User)->getMorphClass())->where('causer_id', $id))

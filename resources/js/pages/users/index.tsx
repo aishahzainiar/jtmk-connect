@@ -8,6 +8,8 @@ import { PersonCell } from '@/components/person-cell';
 import { Section } from '@/components/section';
 import { Button } from '@/components/ui/button';
 import { AddUserDialog } from '@/components/users/add-user-dialog';
+import { DeleteUserButton } from '@/components/users/delete-user-button';
+import { EditUserDialog } from '@/components/users/edit-user-dialog';
 import { InviteUserDialog } from '@/components/users/invite-user-dialog';
 import { useFilters } from '@/hooks/use-filters';
 import { formatDateTime } from '@/lib/dates';
@@ -21,10 +23,15 @@ export type UserDetails = {
     name: string;
     email: string;
     role: Role | null;
+    staff_id: number | null;
     staff_name: string | null;
     is_active: boolean;
     two_factor: boolean;
     last_login_at: string | null;
+};
+
+type UserRow = UserDetails & {
+    can: { update: boolean; role: boolean; delete: boolean };
 };
 
 type Invitation = {
@@ -52,7 +59,7 @@ type Props = {
         hours: number;
     } | null;
     invitations: Invitation[];
-    users: Paginated<UserDetails>;
+    users: Paginated<UserRow>;
 };
 
 const roles: Role[] = ['super-admin', 'admin', 'staff'];
@@ -250,6 +257,27 @@ export default function UsersIndex({
                                 row.last_login_at
                                     ? formatDateTime(row.last_login_at)
                                     : t('users.never'),
+                        },
+                        {
+                            header: t('users.actions'),
+                            cell: (row) => (
+                                // The rows change places after a change, so each popup belongs to one person.
+                                <div
+                                    key={row.id}
+                                    className="flex flex-wrap gap-2"
+                                >
+                                    {row.can.update && (
+                                        <EditUserDialog
+                                            user={row}
+                                            roles={row.can.role ? roles : []}
+                                            staff={accountForm?.staff ?? []}
+                                        />
+                                    )}
+                                    {row.can.delete && (
+                                        <DeleteUserButton user={row} />
+                                    )}
+                                </div>
+                            ),
                         },
                     ]}
                 />

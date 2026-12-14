@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Staff\CreateStaff;
-use App\Enums\EmploymentStatus;
+use App\Actions\Staff\DeleteStaff;
+use App\Actions\Staff\UpdateStaff;
 use App\Http\Requests\Staff\StoreStaffRequest;
+use App\Http\Requests\Staff\UpdateStaffRequest;
 use App\Models\Staff;
 use App\Models\Unit;
 use App\Support\Sql;
@@ -45,7 +47,8 @@ class StaffController extends Controller
                 'email' => $person->email,
                 'phone' => $person->phone,
                 ...($isManager ? [
-                    'employment_status' => $person->employment_status->value,
+                    'id' => $person->id,
+                    'unit_id' => $person->unit_id,
                     'account' => $person->user === null ? 'none' : ($person->user->is_active ? 'active' : 'inactive'),
                 ] : []),
             ]);
@@ -54,9 +57,10 @@ class StaffController extends Controller
             'filters' => ['search' => $search, 'unit' => $filters['unit'] ?? null, 'designation' => $filters['designation'] ?? null],
             'units' => Unit::query()->where('is_active', true)->orderBy('sort_order')->get(['id', 'name']),
             'designations' => $base()->distinct()->orderBy('designation')->pluck('designation'),
+            'positions' => $isManager ? $base()->whereNotNull('position')->distinct()->orderBy('position')->pluck('position') : [],
             'isManager' => $isManager,
             'canCreate' => $request->user()?->can('create', Staff::class) ?? false,
-            'statuses' => array_column(EmploymentStatus::cases(), 'value'),
+            'canDelete' => $request->user()?->can('staff.archive') ?? false,
             'staff' => $staff,
         ]);
     }
@@ -66,6 +70,24 @@ class StaffController extends Controller
         $staff = $action->handle($request->validated());
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.staff.created', ['name' => $staff->full_name])]);
+
+        return back(fallback: route('staff.index'));
+    }
+
+    public function update(UpdateStaffRequest $request, Staff $staff, UpdateStaff $action): RedirectResponse
+    {
+        $action->handle($staff, $request->validated());
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.staff.updated', ['name' => $staff->full_name])]);
+
+        return back(fallback: route('staff.index'));
+    }
+
+    public function destroy(Staff $staff, DeleteStaff $action): RedirectResponse
+    {
+        $action->handle($staff);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.staff.deleted', ['name' => $staff->full_name])]);
 
         return back(fallback: route('staff.index'));
     }
