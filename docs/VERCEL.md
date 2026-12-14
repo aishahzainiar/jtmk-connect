@@ -6,49 +6,49 @@ Vercel's free Hobby plan is for personal, non-commercial use. Check its terms be
 
 ## First time
 
-Run every command in PowerShell, in the project folder, with Docker Desktop open.
+Run every command in PowerShell, in the project folder. Docker is not needed on the PC: Vercel builds the image itself.
 
-1. **Create the project.** At vercel.com, sign in with GitHub and import this repository. `vercel.json` already chooses the container build and the Singapore region. The site shows errors until step 5 is done.
+1. **Create the database.** Sign up at tidbcloud.com and create a free **Starter** cluster on AWS in **Singapore**. In its SQL Editor, run `CREATE DATABASE jtmk_connect;`.
 
-2. **Create the database.** TiDB Cloud may not be in Vercel's **Storage** list, and does not need to be. Sign up at tidbcloud.com and create a free **Starter** cluster on AWS in **Singapore**. In its SQL Editor, run `CREATE DATABASE jtmk_connect;`.
-
-3. **Build the image and make a key.**
+2. **Make the settings file**, with a new `APP_KEY` in it. Keep this key: changing it later breaks everyone's two-factor login.
 
     ```powershell
-    docker build -f Dockerfile.vercel -t jtmk-vercel .
+    .\jtmk vercel init
+    ```
+
+    Open `.env.vercel` and fill in the `DB_` values from **Connect** in TiDB Cloud. The username includes the prefix in front of the dot, and the password is shown only once. The `MAIL_` values are needed for invitations and password resets; for a trial without a mail server, set `MAIL_MAILER=log`: no email then reaches anyone, and its text goes to Vercel's logs. Write no quotes around values. Never commit this file.
+
+3. **Create the project.** At vercel.com, sign in with the GitHub account that owns this repository and import it. `vercel.json` already chooses the container build and the Singapore region. Before pressing **Deploy**, paste the contents of `.env.vercel` under **Environment Variables**.
+
+    `APP_URL` is the address Vercel gives the project, without a slash at the end. If it differs from what you guessed, correct it in `.env.vercel` and under **Settings → Environment Variables**, then redeploy.
+
+4. **Create the tables, the basic data and the first Super Admin.**
+
+    ```powershell
+    .\jtmk vercel migrate --force
     ```
 
     ```powershell
-    docker run --rm jtmk-vercel php artisan key:generate --show
-    ```
-
-    Keep this key. Changing it later breaks everyone's two-factor login.
-
-4. **Fill in the settings.** Copy `.env.vercel.example` to `.env.vercel` and fill it in. The database values are under **Connect** in TiDB Cloud, and the key goes in `APP_KEY`. `APP_URL` is the address Vercel gave the project. Then add the same values in Vercel under **Settings → Environment Variables**, for Production only. Never commit `.env.vercel`.
-
-5. **Create the tables, the basic data and the first Super Admin.**
-
-    ```powershell
-    docker run --rm --env-file .env.vercel jtmk-vercel php artisan migrate --force
+    .\jtmk vercel db:seed --force
     ```
 
     ```powershell
-    docker run --rm --env-file .env.vercel jtmk-vercel php artisan db:seed --force
+    .\jtmk vercel jtmk:create-super-admin
     ```
 
-    ```powershell
-    docker run --rm -it --env-file .env.vercel jtmk-vercel php artisan jtmk:create-super-admin
-    ```
+    Each command first shows which database it uses.
 
-6. **Redeploy** in Vercel under **Deployments**, so it uses the new settings. Then log in and set up two-factor login.
+5. Open the site, log in and set up two-factor login.
 
 ## Updates
 
-Pushing to `main` deploys by itself. If the change has a new file in `database/migrations`, build the image again and run the `migrate` command **before** pushing.
+Pushing to `main` deploys by itself. If the change has a new file in `database/migrations`, run `.\jtmk vercel migrate --force` **before** pushing.
+
+On the Hobby plan, Vercel only deploys commits whose author is the owner of the Vercel account. Its rules are unclear for other authors in a public repository. If a deployment is blocked for that reason, the Vercel account must belong to the person who makes the commits, or be on a paid plan.
 
 ## Differences from the other servers
 
-- **The container keeps no files.** Photos, documents and attachments are therefore stored in the database, in pieces. They use the storage of the TiDB cluster. Vercel also limits the size of a request, so a large upload can be refused there.
+- **The container keeps no files.** Photos, documents and attachments are therefore stored in the database, in pieces. They use the storage of the TiDB cluster. Vercel also limits a request to about 4.5 MB, so a larger upload is refused there, even though the form allows more.
 - **No queue worker or scheduler.** Nothing uses them yet. Emails are sent during the request.
 - **TiDB ignores CHECK constraints by default**, so the database does not stop an attendance record from ending before it starts. The code that saves attendance must check this itself.
 - **IDs can have gaps.** This is normal in TiDB.

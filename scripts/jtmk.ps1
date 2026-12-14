@@ -90,10 +90,49 @@ function Start-Docker([string[]] $arguments) {
     Write-Host 'Open http://localhost:8000. Emails: http://localhost:8025. To stop: .\jtmk docker stop' -ForegroundColor Green
 }
 
+# Runs Artisan on this PC against the Vercel database. See docs\VERCEL.md.
+function Invoke-Vercel([string[]] $arguments) {
+    $path = Join-Path $root '.env.vercel'
+    if (-not $arguments) { Stop-WithMessage 'Say what to run, for example: .\jtmk vercel migrate --force' }
+    if ($arguments[0] -eq 'init') {
+        if (Test-Path $path) { Stop-WithMessage '.env.vercel is already there. It was not changed.' }
+        $key = & php artisan key:generate --show --no-ansi
+        if ($LASTEXITCODE -ne 0 -or $key -notlike 'base64:*') { Stop-WithMessage 'The key could not be made.' }
+        $text = [IO.File]::ReadAllText((Join-Path $root '.env.vercel.example')) -replace '(?m)^APP_KEY=', "APP_KEY=$key"
+        [IO.File]::WriteAllText($path, $text)
+        Write-Host '.env.vercel was made, with a new key. Fill in the rest. Never commit it.' -ForegroundColor Green
+        return
+    }
+    if (-not (Test-Path $path)) { Stop-WithMessage 'There is no .env.vercel. Run ".\jtmk vercel init" first.' }
+    if (Test-Path 'bootstrap\cache\config.php') { Stop-WithMessage 'The local configuration is cached and would be used instead. Run ".\jtmk artisan config:clear" first.' }
+
+    $values = @{}
+    foreach ($line in [IO.File]::ReadAllLines($path)) {
+        if ($line -match '^\s*([A-Z][A-Z0-9_]*)=(.*)$') { $values[$Matches[1]] = $Matches[2].Trim() }
+    }
+    # An empty value would be taken from .env, which is the database of this PC.
+    foreach ($name in 'APP_KEY', 'APP_URL', 'DB_HOST', 'DB_PORT', 'DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD') {
+        if (-not $values[$name]) { Stop-WithMessage "$name is empty in .env.vercel." }
+    }
+    # The same as in Dockerfile.vercel. Windows PHP has no list of trusted certificates, so Git's is used when php.ini names none.
+    $certificates = & php -r 'echo ini_get(''openssl.cafile'');'
+    if (-not $certificates) { $certificates = Join-Path $env:ProgramFiles 'Git\mingw64\etc\ssl\certs\ca-bundle.crt' }
+    if (-not (Test-Path $certificates)) { Stop-WithMessage "The list of trusted certificates was not found: $certificates" }
+    $fixed = @{
+        APP_ENV = 'production'; APP_DEBUG = 'false'; APP_LOCALE = 'ms'; APP_FALLBACK_LOCALE = 'en'; LOG_CHANNEL = 'single'
+        DB_CONNECTION = 'mysql'; DB_URL = ''; MYSQL_ATTR_SSL_CA = $certificates
+        SESSION_DRIVER = 'database'; CACHE_STORE = 'database'; QUEUE_CONNECTION = 'sync'
+    }
+    foreach ($entry in @($values.GetEnumerator()) + @($fixed.GetEnumerator())) { [Environment]::SetEnvironmentVariable($entry.Key, $entry.Value) }
+
+    Write-Host "Database: $($values.DB_DATABASE) at $($values.DB_HOST)" -ForegroundColor Yellow
+    Invoke-Step 'php' (@('artisan') + $arguments)
+}
+
 $command = $args[0]
 $rest = @($args | Select-Object -Skip 1)
 
-if ($command -in 'setup', 'dev', 'migrate', 'seed', 'test', 'artisan', 'composer', 'npm') { Assert-Tools }
+if ($command -in 'setup', 'dev', 'migrate', 'seed', 'test', 'artisan', 'composer', 'npm', 'vercel') { Assert-Tools }
 
 switch ($command) {
     'docker' { Start-Docker $rest }
@@ -119,6 +158,7 @@ switch ($command) {
         Invoke-Step 'php' @('artisan', 'db:seed', '--class=Database\Seeders\Demo\DemoSeeder')
     }
     'test' { Assert-Database; Invoke-Step 'composer' @('ci:check') }
+    'vercel' { Invoke-Vercel $rest }
     'logs' { Get-Content 'storage\logs\laravel.log' -Tail 50 -Wait }
     { $_ -in 'artisan', 'composer', 'npm' } {
         if ($command -eq 'artisan') { Invoke-Step 'php' (@('artisan') + $rest) } else { Invoke-Step $command $rest }
@@ -136,6 +176,8 @@ Usage: .\jtmk <command>
   seed       Add reference data and invented demo data
   test       Run every check and test
   logs       Follow the application log
+
+  vercel     Run an Artisan command on the Vercel database (docs\VERCEL.md)
 
   artisan, composer, npm    Run these tools with the right versions
 '@
