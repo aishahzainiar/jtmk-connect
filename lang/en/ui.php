@@ -69,6 +69,7 @@ return [
     ],
     'slider' => ['label' => 'Department pictures', 'previous' => 'Previous picture', 'next' => 'Next picture', 'go' => 'Picture :number of :total', 'placeholder' => 'Sample picture :number'],
     'notifications' => [
+        'whatsapp_by' => 'By :name',
         'bell' => 'Notifications, :count unread', 'unread' => 'Unread', 'none' => 'No notifications', 'read_all' => 'Mark all as read',
         'waiting' => ':count notices wait for your approval',
         'waiting_attendance' => ':count attendance records wait for your verification',

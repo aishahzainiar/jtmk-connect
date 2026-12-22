@@ -25,6 +25,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $password
  * @property int|null $staff_id
  * @property bool $is_active
+ * @property bool $whatsapp_notifications
  * @property Carbon|null $last_login_at
  * @property-read Staff|null $staff
  * @property string|null $two_factor_secret
@@ -41,6 +42,11 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable, SoftDeletes, TwoFactorAuthenticatable;
 
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'whatsapp_notifications' => true,
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -52,6 +58,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'whatsapp_notifications' => 'boolean',
             'last_login_at' => 'datetime',
             'two_factor_confirmed_at' => 'datetime',
         ];

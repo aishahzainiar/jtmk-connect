@@ -28,6 +28,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Notifications are sent to WhatsApp too. Driver: fonnte, wablas, or none.
+    'whatsapp' => [
+        'driver' => env('WHATSAPP_DRIVER', 'none'),
+        'token' => env('WHATSAPP_TOKEN'),
+        // Only for Wablas: the server of the account, such as https://texas.wablas.com.
+        'wablas_url' => env('WHATSAPP_WABLAS_URL'),
+        'country_code' => env('WHATSAPP_COUNTRY_CODE', '60'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

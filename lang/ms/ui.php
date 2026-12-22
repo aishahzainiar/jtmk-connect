@@ -69,6 +69,7 @@ return [
     ],
     'slider' => ['label' => 'Gambar jabatan', 'previous' => 'Gambar sebelumnya', 'next' => 'Gambar seterusnya', 'go' => 'Gambar :number daripada :total', 'placeholder' => 'Gambar contoh :number'],
     'notifications' => [
+        'whatsapp_by' => 'Oleh :name',
         'bell' => 'Notifikasi, :count belum dibaca', 'unread' => 'Belum dibaca', 'none' => 'Tiada notifikasi', 'read_all' => 'Tanda semua sudah dibaca',
         'waiting' => ':count notis menunggu pengesahan anda',
         'waiting_attendance' => ':count rekod kehadiran menunggu pengesahan anda',

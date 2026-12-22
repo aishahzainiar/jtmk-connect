@@ -6,6 +6,7 @@ use App\Enums\PlanDocumentKind;
 use App\Enums\PlanDocumentStatus;
 use App\Enums\PublicationStatus;
 use App\Enums\RecordStatus;
+use App\Jobs\SendWhatsAppNotification;
 use App\Models\ActionPlan;
 use App\Models\ActionPlanDocument;
 use App\Models\Announcement;
@@ -216,6 +217,11 @@ class Notifier
 
         // One query for everyone.
         UserNotification::query()->insert($rows);
+
+        if ($rows !== []) {
+            SendWhatsAppNotification::dispatch(array_column($rows, 'user_id'), $type, Str::limit($title, 250), $actor?->name);
+        }
+
         UserNotification::query()->where('created_at', '<', now()->subDays(self::KEEP_DAYS))->delete();
     }
 }

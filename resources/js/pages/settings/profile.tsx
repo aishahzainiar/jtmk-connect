@@ -10,10 +10,11 @@ import type { Auth } from '@/types';
 
 type PageProps = {
     auth: Auth;
+    whatsapp: { enabled: boolean; phone: string | null };
 };
 
 export default function Profile() {
-    const { auth } = usePage<PageProps>().props;
+    const { auth, whatsapp } = usePage<PageProps>().props;
 
     return (
         <>
@@ -75,6 +76,39 @@ export default function Profile() {
                                 <InputError
                                     className="mt-2"
                                     message={errors.email}
+                                />
+                            </div>
+
+                            <div className="grid gap-1">
+                                <input
+                                    type="hidden"
+                                    name="whatsapp_notifications"
+                                    value="0"
+                                />
+                                <label className="flex min-h-11 items-center gap-2 text-sm font-medium md:min-h-9">
+                                    <input
+                                        type="checkbox"
+                                        name="whatsapp_notifications"
+                                        value="1"
+                                        defaultChecked={whatsapp.enabled}
+                                        aria-describedby="whatsapp_notifications_hint"
+                                        className="size-5 accent-primary md:size-4"
+                                    />
+                                    {t('account.whatsapp_notifications')}
+                                </label>
+                                <p
+                                    id="whatsapp_notifications_hint"
+                                    className="text-sm text-muted-foreground"
+                                >
+                                    {whatsapp.phone
+                                        ? t(
+                                              'account.whatsapp_notifications_hint',
+                                              { phone: whatsapp.phone },
+                                          )
+                                        : t('account.whatsapp_no_phone')}
+                                </p>
+                                <InputError
+                                    message={errors.whatsapp_notifications}
                                 />
                             </div>
 
