@@ -5,6 +5,9 @@ use App\Models\AuditLog;
 use App\Models\DocumentLink;
 use Inertia\Testing\AssertableInertia as Assert;
 
+// The sample links of the migration are left out, so each test sees only its own.
+beforeEach(fn () => DocumentLink::query()->forceDelete());
+
 /**
  * @param  array<string, mixed>  $changes
  * @return array<string, mixed>
