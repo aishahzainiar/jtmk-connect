@@ -21,6 +21,7 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\RoomBookingController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\StaffController;
@@ -37,6 +38,7 @@ use App\Models\DocumentLink;
 use App\Models\InfoArticle;
 use App\Models\Invitation;
 use App\Models\Notice;
+use App\Models\RoomBooking;
 use App\Models\Staff;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +59,14 @@ Route::middleware('auth')->group(function () {
     Route::put('experts/{staff}', [StaffProfileController::class, 'update'])->whereNumber('staff')->middleware(['can:updateProfile,staff', 'throttle:30,1'])->name('staff.profile.update');
     Route::get('facilities', [RoomController::class, 'index'])->middleware('can:dashboard.view')->name('facilities');
     Route::put('facilities/{room}', [RoomController::class, 'update'])->whereNumber('room')->middleware(['can:info.manage', 'throttle:30,1'])->name('facilities.update');
+    Route::prefix('bookings')->name('bookings.')->group(function () {
+        Route::get('/', [RoomBookingController::class, 'index'])->middleware('can:viewAny,'.RoomBooking::class)->name('index');
+        Route::post('/', [RoomBookingController::class, 'store'])->middleware(['can:create,'.RoomBooking::class, 'throttle:30,1'])->name('store');
+        Route::put('approvers', [RoomBookingController::class, 'approvers'])->middleware(['can:manage,'.RoomBooking::class, 'throttle:30,1'])->name('approvers');
+        Route::put('{booking}', [RoomBookingController::class, 'update'])->whereNumber('booking')->middleware(['can:update,booking', 'throttle:30,1'])->name('update');
+        Route::patch('{booking}/approve', [RoomBookingController::class, 'approve'])->whereNumber('booking')->middleware(['can:approve,booking', 'throttle:30,1'])->name('approve');
+        Route::delete('{booking}', [RoomBookingController::class, 'destroy'])->whereNumber('booking')->middleware(['can:delete,booking', 'throttle:30,1'])->name('destroy');
+    });
     Route::post('staff', [StaffController::class, 'store'])->middleware(['can:create,'.Staff::class, 'throttle:30,1'])->name('staff.store');
     Route::put('staff/{staff}', [StaffController::class, 'update'])->whereNumber('staff')->middleware(['can:update,staff', 'throttle:30,1'])->name('staff.update');
     Route::get('staff/{staff}/photo', [StaffController::class, 'photo'])->whereNumber('staff')->middleware('can:view,staff')->name('staff.photo');

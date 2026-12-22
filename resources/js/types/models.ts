@@ -48,7 +48,10 @@ export type NotificationItem = {
         | 'plan_submitted'
         | 'plan_verified'
         | 'plan_returned'
-        | 'plan_progress';
+        | 'plan_progress'
+        | 'booking_waiting'
+        | 'booking_approved'
+        | 'booking_refused';
     title: string;
     actor: string | null;
     is_read: boolean;
@@ -65,6 +68,8 @@ export type NotificationSummary = {
     waiting_reports: number;
     /** Proposals and reports of programs that this user can verify. */
     waiting_plans: number;
+    /** Room booking applications that this user can approve. */
+    waiting_bookings: number;
     /** Programs for which this user has to do something. */
     plan_tasks: number;
     latest: NotificationItem[];

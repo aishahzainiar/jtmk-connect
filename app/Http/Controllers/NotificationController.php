@@ -6,6 +6,7 @@ use App\Models\ActionPlan;
 use App\Models\Announcement;
 use App\Models\AnnouncementFile;
 use App\Models\AttendanceRecord;
+use App\Models\RoomBooking;
 use App\Models\User;
 use App\Models\UserNotification;
 use App\Services\Notifier;
@@ -59,6 +60,12 @@ class NotificationController extends Controller
             $plan = ActionPlan::query()->find($item->subject_id);
 
             return to_route('action-plans.index', $plan === null ? [] : ['year' => $plan->start_date->year, 'search' => $plan->title]);
+        }
+
+        if (in_array($item->type, UserNotification::BOOKING_TYPES, true)) {
+            $booking = RoomBooking::query()->find($item->subject_id);
+
+            return to_route('bookings.index', $booking === null ? [] : ['room' => $booking->room_id, 'week' => $booking->date->startOfWeek()->toDateString()]);
         }
 
         return match ($item->type) {

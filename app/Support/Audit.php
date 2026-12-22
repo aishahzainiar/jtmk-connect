@@ -15,6 +15,7 @@ use App\Models\InfoArticle;
 use App\Models\Invitation;
 use App\Models\Notice;
 use App\Models\Room;
+use App\Models\RoomBooking;
 use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -37,7 +38,7 @@ class Audit
             $subject instanceof Invitation => $subject->email,
             $subject instanceof Staff => $subject->full_name,
             $subject instanceof CalendarEvent, $subject instanceof Announcement, $subject instanceof Notice, $subject instanceof InfoArticle, $subject instanceof Document, $subject instanceof DocumentLink, $subject instanceof ActionPlan => $subject->title,
-            $subject instanceof AttendanceReport => $subject->label(),
+            $subject instanceof AttendanceReport, $subject instanceof RoomBooking => $subject->label(),
             $subject instanceof AttendanceRecord => $subject->staff->full_name,
             $subject instanceof Contact, $subject instanceof Room => $subject->name,
             default => null,

@@ -62,5 +62,9 @@ enum AuditEvent: string
     case PlanDocumentReturned = 'plan_document_returned';
     case PlanExported = 'plan_exported';
     case RoomUpdated = 'room_updated';
+    case BookingCreated = 'booking_created';
+    case BookingUpdated = 'booking_updated';
+    case BookingApproved = 'booking_approved';
+    case BookingDeleted = 'booking_deleted';
     case SettingsUpdated = 'settings_updated';
 }

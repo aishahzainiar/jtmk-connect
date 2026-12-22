@@ -28,6 +28,7 @@ function NavLink({ item }: { item: NavItem }) {
         waiting_attendance,
         waiting_reports,
         waiting_plans,
+        waiting_bookings,
         plan_tasks,
     } = usePage().props.notifications;
     // What this user still has to do there.
@@ -37,6 +38,7 @@ function NavLink({ item }: { item: NavItem }) {
             attendance: waiting_attendance,
             attendance_reports: waiting_reports,
             action_plans: waiting_plans + plan_tasks,
+            bookings: waiting_bookings,
         }[item.key] ?? 0;
 
     return (

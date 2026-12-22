@@ -14,6 +14,7 @@ import { t } from '@/lib/i18n';
 import actionPlans from '@/routes/action-plans';
 import attendance from '@/routes/attendance';
 import attendanceReports from '@/routes/attendance-reports';
+import bookings from '@/routes/bookings';
 import notices from '@/routes/notices';
 import { index, open, read } from '@/routes/notifications';
 
@@ -24,6 +25,7 @@ export function NotificationBell() {
         waiting_attendance,
         waiting_reports,
         waiting_plans,
+        waiting_bookings,
         plan_tasks,
         latest,
     } = useNotifications();
@@ -47,6 +49,11 @@ export function NotificationBell() {
             text: 'notifications.waiting_plans',
             count: waiting_plans,
             href: actionPlans.index({ query: { show: 'waiting' } }),
+        },
+        {
+            text: 'notifications.waiting_bookings',
+            count: waiting_bookings,
+            href: bookings.index(),
         },
         {
             text: 'notifications.plan_tasks',

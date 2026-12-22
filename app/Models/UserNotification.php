@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property int $id
  * @property int $user_id
  * @property string $type
- * @property int $subject_id A notice, an attendance record, an attendance report, a program, or an announcement for ACTION_REQUIRED.
+ * @property int $subject_id A notice, an attendance record, an attendance report, a program, a room booking, or an announcement for ACTION_REQUIRED.
  * @property string $title
  * @property string|null $actor The name of the person who caused it.
  * @property CarbonImmutable|null $read_at
@@ -67,6 +67,18 @@ class UserNotification extends Model
 
     /** For Super Admins: a program took place, has a new date or was cancelled. */
     public const string PLAN_PROGRESS = 'plan_progress';
+
+    /** For the people who approve bookings: someone applied for a room. */
+    public const string BOOKING_WAITING = 'booking_waiting';
+
+    /** For the applicant. */
+    public const string BOOKING_APPROVED = 'booking_approved';
+
+    /** For the applicant: refused, and deleted. */
+    public const string BOOKING_REFUSED = 'booking_refused';
+
+    /** Everything about a room booking. */
+    public const array BOOKING_TYPES = [self::BOOKING_WAITING, self::BOOKING_APPROVED, self::BOOKING_REFUSED];
 
     /** Everything about a program. */
     public const array PLAN_TYPES = [self::PLAN_ASSIGNED, self::PLAN_SUBMITTED, self::PLAN_VERIFIED, self::PLAN_RETURNED, self::PLAN_PROGRESS];

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\BookingStatus;
 use App\Enums\PlanDocumentKind;
 use App\Enums\PlanDocumentStatus;
 use App\Enums\PublicationStatus;
@@ -13,6 +14,7 @@ use App\Models\Announcement;
 use App\Models\AttendanceRecord;
 use App\Models\AttendanceReport;
 use App\Models\Notice;
+use App\Models\RoomBooking;
 use App\Models\User;
 use App\Models\UserNotification;
 use Illuminate\Support\Collection;
@@ -152,10 +154,32 @@ class Notifier
         $this->forget($plan->id, UserNotification::PLAN_TYPES);
     }
 
+    public function bookingWaiting(RoomBooking $booking): void
+    {
+        $this->forget($booking->id, UserNotification::BOOKING_TYPES);
+        $this->send(UserNotification::BOOKING_WAITING, $booking->id, $booking->label().': '.$booking->purpose, $this->users()->filter(fn (User $user): bool => $user->can('decide', RoomBooking::class)));
+    }
+
+    public function bookingApproved(RoomBooking $booking): void
+    {
+        $this->forget($booking->id, UserNotification::BOOKING_TYPES);
+        $this->send(UserNotification::BOOKING_APPROVED, $booking->id, $booking->label().': '.$booking->purpose, $this->users()->where('id', $booking->requested_by));
+    }
+
+    /** An application that is deleted by somebody else was refused. */
+    public function bookingDeleted(RoomBooking $booking, bool $wasPending): void
+    {
+        $this->forget($booking->id, UserNotification::BOOKING_TYPES);
+
+        if ($wasPending) {
+            $this->send(UserNotification::BOOKING_REFUSED, $booking->id, $booking->label().': '.$booking->purpose, $this->users()->where('id', $booking->requested_by));
+        }
+    }
+
     /**
      * What the bell shows.
      *
-     * @return array{unread: int, waiting: int, waiting_attendance: int, waiting_reports: int, waiting_plans: int, plan_tasks: int, latest: list<array<string, mixed>>}
+     * @return array{unread: int, waiting: int, waiting_attendance: int, waiting_reports: int, waiting_plans: int, waiting_bookings: int, plan_tasks: int, latest: list<array<string, mixed>>}
      */
     public function summaryFor(User $user): array
     {
@@ -171,6 +195,8 @@ class Notifier
             'waiting_reports' => $user->can('sign', new AttendanceReport) ? AttendanceReport::query()->whereNull('signed_at')->count() : 0,
             // Proposals and reports of programs that this user can verify.
             'waiting_plans' => $user->can('action-plans.manage') ? ActionPlanDocument::query()->where('status', PlanDocumentStatus::Submitted)->has('plan')->count() : 0,
+            // Room bookings that this user can approve.
+            'waiting_bookings' => $user->can('decide', RoomBooking::class) ? RoomBooking::query()->where('status', BookingStatus::Pending)->count() : 0,
             'plan_tasks' => $this->planTasks($user),
             'latest' => array_values($mine()->latest('id')->limit(self::LATEST)->get()->map(fn (UserNotification $item): array => $item->summary())->all()),
         ];

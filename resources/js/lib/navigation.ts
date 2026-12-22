@@ -2,6 +2,7 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import {
     BarChart3,
     Building2,
+    CalendarClock,
     CalendarDays,
     ClipboardCheck,
     Download,
@@ -26,6 +27,7 @@ import announcements from '@/routes/announcements';
 import attendance from '@/routes/attendance';
 import attendanceReports from '@/routes/attendance-reports';
 import audit from '@/routes/audit';
+import bookings from '@/routes/bookings';
 import calendar from '@/routes/calendar';
 import info from '@/routes/info';
 import links from '@/routes/links';
@@ -92,6 +94,7 @@ const groups: { title: string; items: NavItem[] }[] = [
                 ListChecks,
                 'action-plans.view',
             ),
+            item('bookings', bookings.index(), CalendarClock, 'dashboard.view'),
         ],
     },
     {
