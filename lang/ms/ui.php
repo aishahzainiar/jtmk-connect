@@ -632,7 +632,7 @@ return [
             'room_description' => 'Info ringkas',
             'room_equipment' => 'Kelengkapan',
             'room_supervisor' => 'Penyelia',
-            'booking' => 'Tempahan', 'booking_purpose' => 'Tujuan', 'booking_status' => 'Status', 'booking_approvers' => 'Pelulus tempahan',
+            'booking' => 'Tempahan', 'booking_purpose' => 'Tujuan', 'booking_status' => 'Status', 'booking_approver_ids' => 'Pelulus tempahan',
             'info_category' => 'Kategori',
             'info_title' => 'Tajuk',
             'info_name' => 'Nama',

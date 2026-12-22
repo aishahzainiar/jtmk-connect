@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use App\Support\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -77,6 +78,16 @@ class RoomBooking extends Model
         return self::query()->where('room_id', $roomId)->whereDate('date', $date)
             ->where('start_hour', '<', $endHour)->where('end_hour', '>', $startHour)
             ->when($except, fn (Builder $query, int $id) => $query->whereKeyNot($id));
+    }
+
+    /**
+     * The users a Super Admin appointed to approve bookings, besides the Super Admins.
+     *
+     * @return list<int>
+     */
+    public static function approverIds(): array
+    {
+        return array_values(array_map(intval(...), (array) app(Settings::class)->get('booking_approver_ids')));
     }
 
     /** For example "Makmal 1, 23/12/2026 08:00–10:00". */

@@ -6,7 +6,6 @@ use App\Enums\BookingStatus;
 use App\Enums\Role;
 use App\Models\RoomBooking;
 use App\Models\User;
-use App\Support\Settings;
 
 /**
  * Everyone sees who uses a room and applies for a free slot. Super Admins add, change and delete
@@ -33,7 +32,7 @@ class RoomBookingPolicy
     /** Approves or refuses applications. */
     public function decide(User $user): bool
     {
-        return $this->manage($user) || in_array($user->id, self::approverIds(), true);
+        return $this->manage($user) || in_array($user->id, RoomBooking::approverIds(), true);
     }
 
     public function update(User $user, RoomBooking $booking): bool
@@ -51,15 +50,5 @@ class RoomBookingPolicy
     {
         return $this->manage($user)
             || ($booking->status === BookingStatus::Pending && ($this->decide($user) || $booking->requested_by === $user->id));
-    }
-
-    /**
-     * The users a Super Admin appointed to approve bookings.
-     *
-     * @return list<int>
-     */
-    public static function approverIds(): array
-    {
-        return array_values(array_map(intval(...), (array) app(Settings::class)->get('booking_approver_ids')));
     }
 }

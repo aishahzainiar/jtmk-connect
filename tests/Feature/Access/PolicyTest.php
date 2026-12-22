@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AnnouncementStatus;
+use App\Enums\BookingStatus;
 use App\Enums\EmploymentStatus;
 use App\Enums\PublicationStatus;
 use App\Enums\RecordStatus;
@@ -18,6 +19,7 @@ use App\Models\DocumentLink;
 use App\Models\InfoArticle;
 use App\Models\Invitation;
 use App\Models\Notice;
+use App\Models\RoomBooking;
 use App\Models\Staff;
 use App\Models\User;
 use Illuminate\Support\Facades\File;
@@ -52,6 +54,9 @@ function accessMatrix(): array
         [new Contact($public), $managed()],
         [new DocumentLink($public), ['viewAny' => EVERYONE, 'create' => ADMINS, 'update' => ADMINS, 'delete' => ADMINS]],
         [new Invitation(['role' => Role::Staff]), ['create' => OWNERS, 'update' => OWNERS, 'delete' => OWNERS]],
+        // Super Admins also appoint other people who approve. See RoomBookingTest.
+        [(new RoomBooking)->forceFill(['status' => BookingStatus::Pending]), ['viewAny' => EVERYONE, 'create' => EVERYONE, 'manage' => OWNERS, 'decide' => OWNERS, 'update' => OWNERS, 'approve' => OWNERS, 'delete' => OWNERS]],
+        [(new RoomBooking)->forceFill(['status' => BookingStatus::Approved]), ['update' => OWNERS, 'approve' => [], 'delete' => OWNERS]],
     ];
 }
 

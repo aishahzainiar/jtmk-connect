@@ -23,7 +23,8 @@ class RoomController extends Controller
         $isManager = $request->user()?->can('info.manage') ?? false;
 
         return Inertia::render('facilities', [
-            'rooms' => Room::query()
+            // The meeting room is only booked, in RoomBookingController.
+            'rooms' => Room::query()->whereIn('type', ['lab', 'lecture'])
                 ->with(['supervisor.photo' => fn ($q) => $q->select(['staff_id', 'updated_at'])])
                 ->orderBy('sort_order')->orderBy('id')->get()
                 ->map(fn (Room $room): array => [

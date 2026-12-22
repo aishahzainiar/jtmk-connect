@@ -8,7 +8,6 @@ use App\Http\Requests\Bookings\BookingRequest;
 use App\Models\Room;
 use App\Models\RoomBooking;
 use App\Models\User;
-use App\Policies\RoomBookingPolicy;
 use App\Services\Notifier;
 use App\Support\Audit;
 use App\Support\Settings;
@@ -63,7 +62,7 @@ class RoomBookingController extends Controller
             'can' => ['manage' => $canManage, 'decide' => $canDecide],
             // Super Admins choose who else approves.
             'approvers' => $canManage ? [
-                'chosen' => RoomBookingPolicy::approverIds(),
+                'chosen' => RoomBooking::approverIds(),
                 'users' => User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name'])
                     ->reject(fn (User $item): bool => $item->can('manage', RoomBooking::class))
                     ->map(fn (User $item): array => ['id' => $item->id, 'name' => $item->name])->values(),
@@ -163,12 +162,12 @@ class RoomBookingController extends Controller
             'users.*' => ['integer', 'distinct', Rule::exists(User::class, 'id')->where('is_active', true)->whereNull('deleted_at')],
         ])['users'] ?? [];
 
-        $old = User::query()->whereKey(RoomBookingPolicy::approverIds())->orderBy('name')->pluck('name')->implode(', ');
+        $old = User::query()->whereKey(RoomBooking::approverIds())->orderBy('name')->pluck('name')->implode(', ');
         $settings->set('booking_approver_ids', array_values(array_map(intval(...), $ids)), $this->user($request)->id);
         $new = User::query()->whereKey($ids)->orderBy('name')->pluck('name')->implode(', ');
 
         if ($old !== $new) {
-            Audit::record(AuditEvent::SettingsUpdated, old: ['booking_approvers' => $old], new: ['booking_approvers' => $new]);
+            Audit::record(AuditEvent::SettingsUpdated, old: ['booking_approver_ids' => $old], new: ['booking_approver_ids' => $new]);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('ui.bookings.approvers_saved')]);

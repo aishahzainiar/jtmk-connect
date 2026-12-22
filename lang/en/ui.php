@@ -632,7 +632,7 @@ return [
             'room_description' => 'About',
             'room_equipment' => 'Equipment',
             'room_supervisor' => 'Supervisor',
-            'booking' => 'Booking', 'booking_purpose' => 'Purpose', 'booking_status' => 'Status', 'booking_approvers' => 'Booking approvers',
+            'booking' => 'Booking', 'booking_purpose' => 'Purpose', 'booking_status' => 'Status', 'booking_approver_ids' => 'Booking approvers',
             'info_category' => 'Category',
             'info_title' => 'Title',
             'info_name' => 'Name',
